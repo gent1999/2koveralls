@@ -65,7 +65,7 @@ export default async function handler(req, res) {
     };
 
     const description = stripMarkdown(article.content).substring(0, 160) + '...';
-    const url = `https://www.2koveralls.com/article/${slug}`;
+    const url = `https://2koveralls.com/article/${slug}`;
 
     // Resize image to 1200x630 for optimal Open Graph display
     let ogImage = '';
@@ -91,7 +91,7 @@ export default async function handler(req, res) {
         "name": "2koveralls",
         "logo": {
           "@type": "ImageObject",
-          "url": "https://www.2koveralls.com/og-image.png"
+          "url": "https://2koveralls.com/2koveralls_banner.png"
         }
       },
       "mainEntityOfPage": {

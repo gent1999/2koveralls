@@ -7,7 +7,7 @@ Disallow: /admin/
 Disallow: /api/
 
 # Sitemap location
-Sitemap: https://www.2koveralls.com/sitemap.xml
+Sitemap: https://2koveralls.com/sitemap.xml
 
 # Crawl-delay for polite crawling
 Crawl-delay: 1

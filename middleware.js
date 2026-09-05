@@ -11,10 +11,10 @@ export default function middleware(request) {
     return; // Let Vercel serve index.html normally for regular users
   }
 
-  const siteUrl = 'https://www.2koveralls.com/';
+  const siteUrl = 'https://2koveralls.com/';
   const title = '2koveralls - Underground Hip Hop News & 2K Rapper Ratings';
   const description = 'Your source for underground hip-hop news, 2K rapper overall ratings, exclusive interviews, and music culture. Stay updated with daily rap & hip-hop content.';
-  const image = 'https://www.2koveralls.com/2koveralls_banner.png';
+  const image = 'https://2koveralls.com/2koveralls_banner.png';
 
   const html = `<!DOCTYPE html>
 <html lang="en">
