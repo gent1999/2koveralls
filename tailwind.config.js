@@ -32,6 +32,7 @@ export default {
         fadeIn: 'fadeIn 0.5s ease-in-out',
         slideIn: 'slideIn 0.5s ease-out forwards',
         ticker: 'ticker 30s linear infinite',
+        skeletonPulse: 'skeletonPulse 2.2s ease-in-out infinite',
       },
       keyframes: {
         fadeIn: {
@@ -45,6 +46,10 @@ export default {
         ticker: {
           '0%': { transform: 'translateX(0)' },
           '100%': { transform: 'translateX(-50%)' },
+        },
+        skeletonPulse: {
+          '0%, 100%': { opacity: '0.55' },
+          '50%': { opacity: '0.85' },
         },
       },
     },

@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 import heroBanner from '../assets/hero_banner.webp';
+import { Skeleton } from './HomeSkeletons';
 
 // The banner already contains the "RAP HAS STATS NOW." headline (left) and the
 // rapper/crowd visual (right) — this component only adds the live overlay:
 // supporting copy + CTAs under the baked-in headline, and the real featured
 // Overall card floating in the banner's intentionally empty center.
-export default function Hero({ hero, isTopRanked }) {
+export default function Hero({ hero, isTopRanked, loading }) {
   const viewRatingHref = hero ? `/overalls/${hero.slug}` : '/overalls';
   const readWhyHref = hero ? `/overalls/${hero.slug}#why` : '/overalls';
 
@@ -48,7 +49,7 @@ export default function Hero({ hero, isTopRanked }) {
           </div>
 
           {/* Featured Overall card, floating in the banner's open center */}
-          {hero && (
+          {hero ? (
             <div className="mt-8 flex flex-col items-center md:absolute md:left-[33%] md:top-1/2 md:mt-0 md:w-[34%] md:-translate-y-1/2">
               <span className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-brand drop-shadow-sm md:mb-3">
                 {isTopRanked ? 'Current #1' : 'Featured Overall'}
@@ -68,7 +69,12 @@ export default function Hero({ hero, isTopRanked }) {
                 />
               </Link>
             </div>
-          )}
+          ) : loading ? (
+            <div className="mt-8 flex flex-col items-center md:absolute md:left-[33%] md:top-1/2 md:mt-0 md:w-[34%] md:-translate-y-1/2">
+              <Skeleton className="mb-2 h-3 w-28 md:mb-3" />
+              <Skeleton className="aspect-[3/4] w-44 flex-shrink-0 border border-ink-line sm:w-48 md:w-36 lg:w-44 xl:w-52" />
+            </div>
+          ) : null}
         </div>
       </div>
     </section>

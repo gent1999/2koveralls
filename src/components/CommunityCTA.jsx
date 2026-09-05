@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Skeleton } from './HomeSkeletons';
 
 const API_URL = import.meta.env.VITE_API_URL;
 const INSTAGRAM_URL = 'https://www.instagram.com/2koveralls';
@@ -11,7 +12,7 @@ const InstagramIcon = ({ className }) => (
 
 // Final homepage CTA — newsletter signup + Instagram, homepage-only (not the
 // shared Footer, which stays limited to the link bar + copyright).
-export default function CommunityCTA({ thumbnails = [] }) {
+export default function CommunityCTA({ thumbnails = [], homeLoading = false }) {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState(null); // 'ok' | 'error' | null
   const [message, setMessage] = useState('');
@@ -99,7 +100,13 @@ export default function CommunityCTA({ thumbnails = [] }) {
                 Follow on Instagram →
               </a>
 
-              {thumbnails.length > 0 && (
+              {homeLoading && thumbnails.length === 0 ? (
+                <div className="mt-4 flex gap-2">
+                  {[0, 1, 2, 3, 4].map((i) => (
+                    <Skeleton key={i} className="h-14 w-14 flex-shrink-0 border border-ink-line sm:h-16 sm:w-16" />
+                  ))}
+                </div>
+              ) : thumbnails.length > 0 && (
                 <div className="scrollbar-none mt-4 flex gap-2 overflow-x-auto">
                   {thumbnails.map((t) => (
                     <a
