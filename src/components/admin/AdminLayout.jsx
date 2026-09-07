@@ -15,6 +15,11 @@ const NAV_GROUPS = [
     { label: 'New Trend', icon: 'add', to: '/admin/articles/create', match: (p) => p === '/admin/articles/create' },
     { label: 'All Trends', icon: 'list', to: '/admin/articles', match: (p) => p === '/admin/articles' || p.startsWith('/admin/articles/edit') },
   ]],
+  ['Finance', [
+    { label: 'Overview', icon: 'finance', to: '/admin/finance', match: (p) => p === '/admin/finance' },
+    { label: 'Transactions', icon: 'receipt', to: '/admin/finance/transactions', match: (p) => p === '/admin/finance/transactions' },
+    { label: 'Sources', icon: 'stack', to: '/admin/finance/sources', match: (p) => p === '/admin/finance/sources' },
+  ]],
   ['Config', [
     { label: 'Spotify Manager', icon: 'spotify', to: '/admin/spotify', match: (p) => p === '/admin/spotify' },
   ]],

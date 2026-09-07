@@ -11,6 +11,9 @@ const ICONS = {
   logout: 'M10 6H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9',
   pulse: 'M4 12h4l2-7 4 14 2-7h4',
   article: 'M6 4h9l4 4v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z M14 4v5h5 M9 12h6 M9 16h6',
+  finance: 'M12 3v18M8 7h6a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h6',
+  receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2V3Z M9 8h6 M9 12h6 M9 16h4',
+  stack: 'M12 3 3 8l9 5 9-5-9-5Z M3 13l9 5 9-5 M3 18l9 5 9-5',
 };
 
 export function Icon({ name, size = 18, className = '' }) {
@@ -58,6 +61,7 @@ export function Panel({ title, subtitle, icon, right, children, className = '' }
 const TONES = {
   slate: 'text-bone bg-ink',
   up: 'text-up bg-ink',
+  down: 'text-down bg-ink',
   brand: 'text-brand bg-ink',
 };
 
