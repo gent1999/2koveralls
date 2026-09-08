@@ -60,7 +60,13 @@ const AdminDashboard = () => {
         });
 
         if (!response.ok) {
-          throw new Error('Session expired');
+          // Only a real 401 means the token is actually invalid/expired —
+          // anything else (a cold-start timeout, a 5xx) is transient and
+          // shouldn't wipe out a perfectly good session.
+          if (response.status === 401) {
+            throw { sessionInvalid: true };
+          }
+          throw new Error(`Server returned ${response.status}. Please try again.`);
         }
 
         const adminInfo = localStorage.getItem('adminInfo');
@@ -75,10 +81,14 @@ const AdminDashboard = () => {
         // Fetch search console data
         fetchSearchConsole(token);
       } catch (err) {
-        setError('Session expired. Please login again.');
-        setTimeout(() => {
-          handleLogout();
-        }, 2000);
+        if (err?.sessionInvalid) {
+          setError('Session expired. Please login again.');
+          setTimeout(() => {
+            handleLogout();
+          }, 2000);
+        } else {
+          setError(err.message || 'Could not reach the server. Please try again.');
+        }
       } finally {
         setLoading(false);
       }
@@ -265,9 +275,18 @@ const AdminDashboard = () => {
   }
 
   if (error) {
+    const isSessionExpired = error.startsWith('Session expired');
     return (
-      <div className="flex min-h-screen items-center justify-center bg-ink text-down">
-        {error}
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-ink text-down">
+        <span>{error}</span>
+        {!isSessionExpired && (
+          <button
+            onClick={() => window.location.reload()}
+            className="border border-down/40 px-4 py-2 text-xs font-bold uppercase tracking-wider text-down transition-colors hover:bg-down/10"
+          >
+            Retry
+          </button>
+        )}
       </div>
     );
   }
