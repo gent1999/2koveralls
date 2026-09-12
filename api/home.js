@@ -1,22 +1,7 @@
+// middleware.js rewrites only crawler user agents here (search engines,
+// AdSense's reviewer, and social preview bots) — humans never reach this
+// function, so there's no UA check needed.
 export default async function handler(req, res) {
-  const userAgent = req.headers['user-agent'] || '';
-
-  // Only detect social media preview bots (NOT search engine crawlers like Googlebot)
-  const isSocialBot = /facebookexternalhit|twitterbot|slackbot|telegrambot|whatsapp|linkedinbot|discordbot|pinterestbot/i.test(userAgent);
-
-  if (!isSocialBot) {
-    // Serve the React SPA for regular users
-    try {
-      const indexResponse = await fetch(`https://${req.headers.host}/index.html`);
-      const indexHtml = await indexResponse.text();
-      res.setHeader('Content-Type', 'text/html');
-      return res.status(200).send(indexHtml);
-    } catch (error) {
-      res.setHeader('Content-Type', 'text/html');
-      return res.status(200).send('<html><body><script>window.location.href="/"</script></body></html>');
-    }
-  }
-
   const url = 'https://2koveralls.com/';
   const title = '2koveralls - Underground Hip Hop News & 2K Rapper Ratings';
   const description = 'Your source for underground hip-hop news, 2K rapper overall ratings, exclusive interviews, and music culture. Stay updated with daily rap & hip-hop content.';
@@ -58,5 +43,6 @@ export default async function handler(req, res) {
 </html>`;
 
   res.setHeader('Content-Type', 'text/html');
+  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
   res.status(200).send(html);
 }

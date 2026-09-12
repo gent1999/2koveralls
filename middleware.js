@@ -1,55 +1,48 @@
+// Vercel Routing Middleware — runs before static file resolution and before
+// vercel.json's rewrites are evaluated, so it's the only reliable place to
+// split crawler traffic from human traffic here. Previously this file only
+// handled "/" and only for social-preview bots, using an inline Response —
+// meanwhile /article/:id, /news/:id and /overalls/:slug decided bot-vs-human
+// *inside* their own serverless functions, keyed on the same URL for every
+// visitor. That's unsafe for edge caching: whichever response (bot HTML or
+// the plain SPA shell) got cached first for a given URL would then be served
+// to everyone else hitting that URL, regardless of who they actually are.
+//
+// Crawlers (search engines, AdSense's reviewer, and social preview bots) get
+// rewritten to the matching /api/* function for real meta tags / SEO / OG
+// content. Everyone else falls through untouched to the static SPA shell —
+// zero function invocation, zero cost, and a cache-safe split since the
+// audience for a given URL is now fixed before any caching decision happens.
+import { rewrite, next } from '@vercel/functions';
+
+const CRAWLER_RE = /facebookexternalhit|twitterbot|slackbot|telegrambot|whatsapp|linkedinbot|discordbot|pinterestbot|googlebot|mediapartners-google|adsbot-google|apis-google|storebot-google/i;
+
 export const config = {
-  matcher: '/',
+  matcher: ['/', '/article/:id', '/news/:id', '/overalls/:slug'],
 };
 
 export default function middleware(request) {
   const userAgent = request.headers.get('user-agent') || '';
+  if (!CRAWLER_RE.test(userAgent)) return next();
 
-  const isSocialBot = /facebookexternalhit|twitterbot|slackbot|telegrambot|whatsapp|linkedinbot|discordbot|pinterestbot/i.test(userAgent);
+  const url = new URL(request.url);
 
-  if (!isSocialBot) {
-    return; // Let Vercel serve index.html normally for regular users
+  if (url.pathname === '/') return rewrite(new URL('/api/home', request.url));
+
+  if (url.pathname.startsWith('/article/')) {
+    const slug = url.pathname.slice('/article/'.length);
+    return rewrite(new URL(`/api/article/${slug}`, request.url));
   }
 
-  const siteUrl = 'https://2koveralls.com/';
-  const title = '2koveralls - Underground Hip Hop News & 2K Rapper Ratings';
-  const description = 'Your source for underground hip-hop news, 2K rapper overall ratings, exclusive interviews, and music culture. Stay updated with daily rap & hip-hop content.';
-  const image = 'https://2koveralls.com/2koveralls_banner.png';
+  if (url.pathname.startsWith('/news/')) {
+    const slug = url.pathname.slice('/news/'.length);
+    return rewrite(new URL(`/api/news/${slug}`, request.url));
+  }
 
-  const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${title}</title>
-  <meta name="description" content="${description}">
-  <link rel="canonical" href="${siteUrl}">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="${siteUrl}">
-  <meta property="og:title" content="${title}">
-  <meta property="og:description" content="${description}">
-  <meta property="og:image" content="${image}">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1672">
-  <meta property="og:image:height" content="941">
-  <meta property="og:site_name" content="2koveralls">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:url" content="${siteUrl}">
-  <meta name="twitter:title" content="${title}">
-  <meta name="twitter:description" content="${description}">
-  <meta name="twitter:image" content="${image}">
-</head>
-<body>
-  <h1>${title}</h1>
-  <p>${description}</p>
-</body>
-</html>`;
+  if (url.pathname.startsWith('/overalls/')) {
+    const slug = url.pathname.slice('/overalls/'.length);
+    return rewrite(new URL(`/api/overalls/${slug}`, request.url));
+  }
 
-  return new Response(html, {
-    status: 200,
-    headers: {
-      'Content-Type': 'text/html',
-      'Cache-Control': 'no-cache',
-    },
-  });
+  return next();
 }

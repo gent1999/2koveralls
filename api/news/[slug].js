@@ -1,11 +1,12 @@
+// middleware.js rewrites only crawler user agents here — humans never reach
+// this function, so there's no UA check needed. serveIndex() below is now
+// only an error fallback (backend fetch failure), not a UA branch.
 export default async function handler(req, res) {
   const { slug } = req.query;
-  const userAgent = req.headers['user-agent'] || '';
 
   // Extract numeric ID from slug (e.g., "170-drake-new-album" -> "170")
   const articleId = slug ? slug.split('-')[0] : null;
 
-  // Helper to serve the SPA index.html
   const serveIndex = async () => {
     try {
       const indexResponse = await fetch(`https://${req.headers.host}/index.html`);
@@ -20,14 +21,6 @@ export default async function handler(req, res) {
   };
 
   if (!articleId) {
-    return serveIndex();
-  }
-
-  // Only detect social media preview bots (NOT search engine crawlers like Googlebot)
-  const isSocialBot = /facebookexternalhit|twitterbot|slackbot|telegrambot|whatsapp|linkedinbot|discordbot|pinterestbot/i.test(userAgent);
-
-  // If not a social media bot, serve the React SPA
-  if (!isSocialBot) {
     return serveIndex();
   }
 
@@ -151,6 +144,7 @@ export default async function handler(req, res) {
 </html>`;
 
     res.setHeader('Content-Type', 'text/html');
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
     res.status(200).send(html);
   } catch (error) {
     console.error('Error fetching news article for crawler:', error);
