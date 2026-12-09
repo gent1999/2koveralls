@@ -3,6 +3,10 @@ import { Skeleton } from './HomeSkeletons';
 
 const API_URL = import.meta.env.VITE_API_URL;
 const INSTAGRAM_URL = 'https://www.instagram.com/2koveralls';
+// Newsletter signup is hidden until Server2K can send and unsubscribe
+// (its /api/newsletter/subscribe answers 503 meanwhile). Set
+// VITE_NEWSLETTER_SIGNUP=true at build time to show the form again.
+const NEWSLETTER_SIGNUP = import.meta.env.VITE_NEWSLETTER_SIGNUP === 'true';
 
 const InstagramIcon = ({ className }) => (
   <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -46,8 +50,9 @@ export default function CommunityCTA({ thumbnails = [], homeLoading = false }) {
     <section className="border-t border-ink-line">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="border border-ink-line bg-ink-soft">
-          <div className="grid grid-cols-1 lg:grid-cols-2">
+          <div className={`grid grid-cols-1 ${NEWSLETTER_SIGNUP ? 'lg:grid-cols-2' : ''}`}>
             {/* NEWSLETTER */}
+            {NEWSLETTER_SIGNUP && (
             <div className="p-6 lg:border-b-0 lg:border-r lg:border-ink-line">
               <h2 className="font-display text-xl uppercase tracking-wide text-bone sm:text-2xl">
                 Join the 2K Community
@@ -81,9 +86,10 @@ export default function CommunityCTA({ thumbnails = [], homeLoading = false }) {
                 <p className={`mt-2 text-xs ${status === 'ok' ? 'text-up' : 'text-down'}`}>{message}</p>
               )}
             </div>
+            )}
 
             {/* INSTAGRAM */}
-            <div className="border-t border-ink-line p-6 lg:border-t-0">
+            <div className={NEWSLETTER_SIGNUP ? 'border-t border-ink-line p-6 lg:border-t-0' : 'p-6'}>
               <h2 className="font-display text-xl uppercase tracking-wide text-bone sm:text-2xl">
                 @2koveralls
               </h2>
