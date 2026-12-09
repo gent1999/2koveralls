@@ -184,6 +184,11 @@ export default function DataGrid({
     setLoading(false);
   }, [artistId, view, parent]);
   useEffect(() => { load(); }, [load]);
+  // Keep the selected cell visible; the scroll padding keeps it clear of the
+  // frozen columns and the sticky header.
+  useEffect(() => {
+    wrapRef.current?.querySelector(`[data-cell="${sel.r}:${sel.c}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [sel.r, sel.c]);
 
   const visibleRows = useMemo(() => {
     const f = filter.trim().toLowerCase();
@@ -434,6 +439,7 @@ export default function DataGrid({
         onKeyDown={onKeyDown}
         onPaste={onPaste}
         className={`${height} overflow-auto outline-none focus-visible:ring-1 focus-visible:ring-brand/40`}
+        style={{ scrollPaddingLeft: 52 + (parseInt(columns[0]?.width, 10) || 160), scrollPaddingTop: 34 }}
       >
         <table className="border-collapse text-[13px]" style={{ minWidth: '100%' }}>
           <thead className="sticky top-0 z-10 bg-ink">
@@ -504,6 +510,7 @@ export default function DataGrid({
                     return (
                       <td
                         key={c.key}
+                        data-cell={`${ri}:${ci}`}
                         onMouseDown={() => { if (!isEditing) setSel({ r: ri, c: ci }); }}
                         onDoubleClick={() => { setSel({ r: ri, c: ci }); setTimeout(() => startEdit(), 0); }}
                         title={fieldErr || (typeof content === 'string' && content.length > 30 ? content : undefined)}
