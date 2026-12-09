@@ -30,14 +30,14 @@ function AddArtist({ onCreated }) {
     <div className="border border-ink-line bg-ink-soft p-3">
       <div className="mb-2 font-display text-sm uppercase tracking-wide text-bone">Add an artist to research</div>
       <div className="flex gap-2">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Stage name" className="flex-1 border border-ink-line bg-ink px-2.5 py-1.5 text-[13px] text-bone outline-none focus:border-brand/60" />
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Stage name" className="min-w-0 flex-1 border border-ink-line bg-ink px-2.5 py-1.5 text-[13px] text-bone outline-none focus:border-brand/60" />
         <select value={kind} onChange={(e) => setKind(e.target.value)} className="border border-ink-line bg-ink px-2 text-[13px] text-bone">
           <option value="person">Person</option><option value="group">Group</option><option value="collective">Collective</option>
         </select>
         <button
           disabled={busy || !name.trim()}
           onClick={() => create({ stage_name: name.trim(), kind, confirm_distinct: cands.length > 0 })}
-          className="border border-brand/50 bg-brand/10 px-3 text-[13px] font-medium text-brand hover:bg-brand/20 disabled:opacity-40"
+          className="shrink-0 border border-brand/50 bg-brand/10 px-3 text-[13px] font-medium text-brand hover:bg-brand/20 disabled:opacity-40"
         >
           {cands.length ? 'Create anyway' : 'Create'}
         </button>
