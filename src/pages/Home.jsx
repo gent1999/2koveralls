@@ -58,26 +58,10 @@ export default function Home() {
         setTrends(Array.isArray(trendsRes) ? trendsRes : []);
         setPlaylists(playlistsRes?.embeds || []);
 
-        // Native 2koveralls write-ups first; only fall back to Cry808's
-        // cross-promoted article/interview content when there's nothing
-        // native yet, so "The Latest" is never empty.
-        const nativeWriteUps = Array.isArray(koverallsWriteUpsRes) ? koverallsWriteUpsRes : [];
-        if (nativeWriteUps.length > 0) {
-          setWriteUps(nativeWriteUps);
-        } else {
-          const fallbackRes = await fetch(`${API_URL}/api/lowkeygrid/articles/writeups`).then(r => r.json()).catch(() => []);
-          setWriteUps(Array.isArray(fallbackRes) ? fallbackRes : []);
-        }
-
-        // 2koveralls' own featured write-up first; fall back to Cry808's featured article
-        if (koverallsFeaturedRes?.article) {
-          setFeaturedArticle(koverallsFeaturedRes.article);
-        } else {
-          // This endpoint returns { articles: [...] } (up to 5 featured, or 3
-          // latest as a fallback) — take the first one.
-          const cryRes = await fetch(`${API_URL}/api/articles/featured/article`).then(r => r.json()).catch(() => ({ articles: [] }));
-          setFeaturedArticle(cryRes?.articles?.[0] || null);
-        }
+        // 2koveralls' own write-ups and featured write-up only. (Until the
+        // Server2K separation this fell back to Cry808 articles when empty.)
+        setWriteUps(Array.isArray(koverallsWriteUpsRes) ? koverallsWriteUpsRes : []);
+        setFeaturedArticle(koverallsFeaturedRes?.article || null);
       } catch (error) {
         console.error('Error fetching home data:', error);
       } finally {
