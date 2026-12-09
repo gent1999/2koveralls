@@ -438,7 +438,7 @@ export default function DataGrid({
         <table className="border-collapse text-[13px]" style={{ minWidth: '100%' }}>
           <thead className="sticky top-0 z-10 bg-ink">
             <tr>
-              <th className="w-8 border-b border-r border-ink-line px-1.5 py-1.5">
+              <th className="sticky left-0 z-20 w-8 min-w-8 border-b border-r border-ink-line bg-ink px-1.5 py-1.5">
                 <input
                   type="checkbox"
                   aria-label="Select all"
@@ -447,12 +447,12 @@ export default function DataGrid({
                   className="accent-brand"
                 />
               </th>
-              <th className="w-5 border-b border-r border-ink-line" />
+              <th className="sticky left-8 z-20 w-5 min-w-5 border-b border-r border-ink-line bg-ink" />
               {columns.map((c, ci) => (
                 <th
                   key={c.key}
                   style={{ width: c.width, minWidth: c.width }}
-                  className={`border-b border-r border-ink-line px-2 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wide ${sel.c === ci ? 'text-brand' : 'text-bone-dim'} ${NUMERIC.has(c.type) ? 'text-right' : ''}`}
+                  className={`${ci === 0 ? 'sticky left-[52px] z-20 bg-ink shadow-[1px_0_0_rgba(255,255,255,.08)]' : ''} border-b border-r border-ink-line px-2 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wide ${sel.c === ci ? 'text-brand' : 'text-bone-dim'} ${NUMERIC.has(c.type) ? 'text-right' : ''}`}
                   title={c.readOnly ? 'Calculated / read-only' : c.required ? 'Required' : ''}
                 >
                   {c.label}{c.required ? <span className="text-brand">*</span> : null}
@@ -472,7 +472,7 @@ export default function DataGrid({
               const stale = isRow && row.verification_status === 'verified' && row.verified_at && (now - new Date(row.verified_at).getTime()) / 864e5 > staleDays;
               return [
                 <tr key={entry.key} className={`${entry.kind === 'blank' ? 'bg-ink/40' : entry.kind === 'draft' ? 'bg-brand/[.04]' : ''} ${st?.status === 'error' ? 'bg-down/[.06]' : ''}`}>
-                  <td className="border-b border-r border-ink-line px-1.5 text-center">
+                  <td className="sticky left-0 z-[5] w-8 min-w-8 border-b border-r border-ink-line bg-ink-soft px-1.5 text-center">
                     {isRow && (
                       <input
                         type="checkbox"
@@ -484,7 +484,7 @@ export default function DataGrid({
                     )}
                     {entry.kind === 'blank' && <span className="text-bone-dim/50">+</span>}
                   </td>
-                  <td className="border-b border-r border-ink-line px-1 text-center"><StatusDot state={st} /></td>
+                  <td className="sticky left-8 z-[5] w-5 min-w-5 border-b border-r border-ink-line bg-ink-soft px-1 text-center"><StatusDot state={st} /></td>
                   {columns.map((c, ci) => {
                     const selected = sel.r === ri && sel.c === ci;
                     const isEditing = editing && editing.r === ri && editing.c === ci;
@@ -507,7 +507,7 @@ export default function DataGrid({
                         onMouseDown={() => { if (!isEditing) setSel({ r: ri, c: ci }); }}
                         onDoubleClick={() => { setSel({ r: ri, c: ci }); setTimeout(() => startEdit(), 0); }}
                         title={fieldErr || (typeof content === 'string' && content.length > 30 ? content : undefined)}
-                        className={`relative h-8 border-b border-r border-ink-line p-0 align-middle ${c.readOnly ? 'bg-ink/30 text-bone-dim' : 'text-bone'} ${fieldErr ? 'bg-down/10' : ''} ${selected ? 'outline outline-1 -outline-offset-1 outline-brand' : ''}`}
+                        className={`${ci === 0 ? 'sticky left-[52px] z-[5] bg-ink-soft shadow-[1px_0_0_rgba(255,255,255,.08)]' : 'relative'} h-8 border-b border-r border-ink-line p-0 align-middle ${c.readOnly ? 'bg-ink/30 text-bone-dim' : 'text-bone'} ${fieldErr ? 'bg-down/10' : ''} ${selected ? 'outline outline-1 -outline-offset-1 outline-brand' : ''}`}
                       >
                         {isEditing ? (
                           <CellEditor
