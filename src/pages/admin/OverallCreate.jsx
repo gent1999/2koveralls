@@ -29,6 +29,8 @@ function OverallCreate() {
   const [imagePreview, setImagePreview] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // Phase 2: a rating belongs to one artist identity; the API asks when the name is ambiguous.
+  const [artistCandidates, setArtistCandidates] = useState([]);
   const navigate = useNavigate();
   const API_URL = import.meta.env.VITE_API_URL;
 
@@ -60,8 +62,8 @@ function OverallCreate() {
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (e, artistChoice = {}) => {
+    e?.preventDefault?.();
     setError('');
     setLoading(true);
 
@@ -101,6 +103,8 @@ function OverallCreate() {
         formData.append('attributes', JSON.stringify(attributesObj));
       }
       formData.append('koveralls_article_ids', linkedArticleIds.join(','));
+      if (artistChoice.artist_id) formData.append('artist_id', String(artistChoice.artist_id));
+      if (artistChoice.confirm_new) formData.append('confirm_new_artist', 'true');
 
       const response = await fetch(`${API_URL}/api/overalls`, {
         method: 'POST',
@@ -112,6 +116,7 @@ function OverallCreate() {
 
       if (!response.ok) {
         const data = await response.json();
+        setArtistCandidates(response.status === 409 && Array.isArray(data.candidates) ? data.candidates : []);
         throw new Error(data.error || 'Failed to create overall');
       }
 
@@ -141,6 +146,24 @@ function OverallCreate() {
         {error && (
           <div className="mb-4 border border-down/30 bg-down/10 px-4 py-3 text-sm text-down">
             {error}
+          </div>
+        )}
+        {artistCandidates.length > 0 && (
+          <div className="mb-4 border border-brand/30 bg-brand/[.05] p-3 text-sm">
+            <div className="mb-2 text-bone">Which artist is this rating for?</div>
+            <div className="flex flex-wrap gap-2">
+              {artistCandidates.filter((c) => !c.has_overall).map((c) => (
+                <button key={c.id} type="button" disabled={loading} onClick={() => { setArtistCandidates([]); handleSubmit(null, { artist_id: c.id }); }} className="border border-ink-line px-2.5 py-1 text-bone hover:border-brand/60">
+                  {c.stage_name} #{c.id}{c.is_research_subject ? '' : ' (stub)'}
+                </button>
+              ))}
+              {artistCandidates.filter((c) => c.has_overall).map((c) => (
+                <span key={c.id} className="px-2.5 py-1 text-bone-dim">{c.stage_name} #{c.id} is already rated</span>
+              ))}
+              <button type="button" disabled={loading} onClick={() => { setArtistCandidates([]); handleSubmit(null, { confirm_new: true }); }} className="border border-brand/50 px-2.5 py-1 text-brand hover:bg-brand/10">
+                A different artist: create a new identity
+              </button>
+            </div>
           </div>
         )}
 

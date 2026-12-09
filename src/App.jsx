@@ -32,6 +32,9 @@ import SpotifyManager from './pages/admin/SpotifyManager';
 import FinanceOverview from './pages/admin/FinanceOverview';
 import FinanceTransactions from './pages/admin/FinanceTransactions';
 import FinanceSources from './pages/admin/FinanceSources';
+import ResearchHome from './pages/admin/research/ResearchHome';
+import ArtistWorkspace from './pages/admin/research/ArtistWorkspace';
+import DuplicatesPage from './pages/admin/research/DuplicatesPage';
 
 // The admin "command center" owns its own dark sidebar shell — the public
 // marketing nav (sticky, z-50) would stack on top of it and doesn't belong
@@ -73,6 +76,9 @@ function AppShell() {
         <Route path="/admin/writeups/create" element={<WriteupCreate />} />
         <Route path="/admin/writeups/edit/:id" element={<WriteupEdit />} />
         <Route path="/admin/spotify" element={<SpotifyManager />} />
+        <Route path="/admin/research" element={<ResearchHome />} />
+        <Route path="/admin/research/artists/:id" element={<ArtistWorkspace />} />
+        <Route path="/admin/research/duplicates" element={<DuplicatesPage />} />
         <Route path="/admin/finance" element={<FinanceOverview />} />
         <Route path="/admin/finance/transactions" element={<FinanceTransactions />} />
         <Route path="/admin/finance/sources" element={<FinanceSources />} />

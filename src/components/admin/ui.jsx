@@ -14,6 +14,8 @@ const ICONS = {
   finance: 'M12 3v18M8 7h6a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h6',
   receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2V3Z M9 8h6 M9 12h6 M9 16h4',
   stack: 'M12 3 3 8l9 5 9-5-9-5Z M3 13l9 5 9-5 M3 18l9 5 9-5',
+  research: 'M4 5h10M4 10h6M4 15h5M15 19a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM18 18l3 3',
+  merge: 'M6 3v6a6 6 0 0 0 6 6h6M18 15l-3-3M18 15l-3 3M6 21v-6',
 };
 
 export function Icon({ name, size = 18, className = '' }) {
