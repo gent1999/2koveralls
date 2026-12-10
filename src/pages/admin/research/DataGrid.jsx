@@ -230,6 +230,16 @@ export default function DataGrid({
     { kind: 'blank', key: blank.key, draft: blank, row: blank.values },
   ], [visibleRows, drafts, blank]);
   const editable = (c) => !c.readOnly;
+  // A column the server limits to some rows (onlyWhen), e.g. "Primary artist"
+  // only where Credit is featured. Paste mapping stays column-level (the server
+  // checks those rows); typing, Delete and single-cell paste check the row.
+  const allowedAt = (c, row) => {
+    const w = c.onlyWhen;
+    if (!w) return true;
+    const v = row?.[w.key] ?? w.default;
+    return w.values ? w.values.includes(v) : !(w.not || []).includes(v);
+  };
+  const editableAt = (c, row) => editable(c) && allowedAt(c, row);
   const required = columns.filter((c) => c.required).map((c) => c.key);
   const missingRequired = (values) => required.filter((k) => values[k] === undefined || values[k] === null || values[k] === '');
 
@@ -323,7 +333,7 @@ export default function DataGrid({
     const toValues = (cells) => Object.fromEntries(cells.map((v, i) => [mapping[i]?.key, v.trim()]).filter(([k, v]) => k && v !== ''));
     if (grid.length === 1 && grid[0].length === 1 && allRows[sel.r]) { // a single value: edit the selected cell
       const col = columns[sel.c];
-      if (editable(col)) commitCell(allRows[sel.r], col, grid[0][0]);
+      if (editableAt(col, allRows[sel.r].row)) commitCell(allRows[sel.r], col, grid[0][0]);
       return;
     }
     const startRow = allRows[sel.r]?.kind === 'row' ? sel.r : allRows.length;
@@ -362,7 +372,7 @@ export default function DataGrid({
   }));
   const startEdit = (initial) => {
     const entry = allRows[sel.r]; const col = columns[sel.c];
-    if (!entry || !col || !editable(col)) return;
+    if (!entry || !col || !editableAt(col, entry.row)) return;
     if (col.type === 'bool') { commitCell(entry, col, !entry.row[col.key]); return; }
     const cur = col.type === 'ref' ? (entry.row[col.key] ?? '') : (entry.kind === 'row' ? display(col, entry.row) : entry.row[col.key] ?? '');
     setEditing({ r: sel.r, c: sel.c, typed: initial !== undefined, initial: initial ?? (col.type === 'enum' ? (entry.row[col.key] ?? '') : String(cur).replace(/,/g, NUMERIC.has(col.type) ? '' : ',')) });
@@ -376,13 +386,13 @@ export default function DataGrid({
     else if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); startEdit(); }
     else if ((e.key === 'Delete' || e.key === 'Backspace')) {
       const col = columns[sel.c]; const entry = allRows[sel.r];
-      if (entry && editable(col) && !col.required) { e.preventDefault(); commitCell(entry, col, null); }
+      if (entry && editableAt(col, entry.row) && !col.required) { e.preventDefault(); commitCell(entry, col, null); }
     } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
       const entry = allRows[sel.r];
       if (entry) navigator.clipboard?.writeText(display(columns[sel.c], entry.row));
     } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const col = columns[sel.c];
-      if (col && editable(col) && col.type !== 'enum' && col.type !== 'bool') { e.preventDefault(); startEdit(e.key); }
+      if (col && editableAt(col, allRows[sel.r]?.row) && col.type !== 'enum' && col.type !== 'bool') { e.preventDefault(); startEdit(e.key); }
       else if (col?.type === 'enum' || col?.type === 'bool') { e.preventDefault(); startEdit(); }
     }
   };
@@ -523,6 +533,7 @@ export default function DataGrid({
                     const selected = sel.r === ri && sel.c === ci;
                     const isEditing = editing && editing.r === ri && editing.c === ci;
                     const fieldErr = st?.fields?.[c.key];
+                    const locked = !c.readOnly && !allowedAt(c, row);
                     let content = display(c, row);
                     if (c.key === 'verification_status' && row.verification_status) {
                       content = <span className={VSTYLE[row.verification_status]}>{row.verification_status}</span>;
@@ -541,8 +552,8 @@ export default function DataGrid({
                         data-cell={`${ri}:${ci}`}
                         onMouseDown={() => { if (!isEditing) setSel({ r: ri, c: ci }); }}
                         onDoubleClick={() => { setSel({ r: ri, c: ci }); setTimeout(() => startEdit(), 0); }}
-                        title={fieldErr || (typeof content === 'string' && content.length > 30 ? content : undefined)}
-                        className={`${ci === 0 ? 'sticky left-[52px] z-[5] bg-ink-soft shadow-[1px_0_0_rgba(255,255,255,.08)]' : 'relative'} h-8 border-b border-r border-ink-line p-0 align-middle ${c.readOnly ? 'bg-ink/30 text-bone-dim' : 'text-bone'} ${fieldErr ? 'bg-down/10' : ''} ${selected ? 'outline outline-1 -outline-offset-1 outline-brand' : ''}`}
+                        title={fieldErr || (locked ? c.onlyWhen.hint : undefined) || (typeof content === 'string' && content.length > 30 ? content : undefined)}
+                        className={`${ci === 0 ? 'sticky left-[52px] z-[5] bg-ink-soft shadow-[1px_0_0_rgba(255,255,255,.08)]' : 'relative'} h-8 border-b border-r border-ink-line p-0 align-middle ${c.readOnly || locked ? 'bg-ink/30 text-bone-dim' : 'text-bone'} ${fieldErr ? 'bg-down/10' : ''} ${selected ? 'outline outline-1 -outline-offset-1 outline-brand' : ''}`}
                       >
                         {isEditing ? (
                           <CellEditor
