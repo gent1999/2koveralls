@@ -28,7 +28,7 @@ function display(col, row) {
   const v = row[col.key];
   if (v === null || v === undefined) return '';
   if (col.type === 'bool') return v ? '✓' : '';
-  if (NUMERIC.has(col.type)) return fmtNum(v);
+  if (NUMERIC.has(col.type)) return col.key === 'year' ? String(v) : fmtNum(v); // years: 2018, not 2,018
   if (col.key === 'verified_at') return isoDay(v);
   if (col.type === 'enum') return String(v).replace(/_/g, ' ');
   return String(v);
