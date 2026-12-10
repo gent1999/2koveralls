@@ -61,7 +61,9 @@ function RefEditor({ col, initial, typed, row, artistId, workType, onCommit, onC
   const isWork = col.ref === 'work' || col.ref === 'song' || col.ref === 'release';
   const defaultHi = (list, q) => {
     const k = normName(q);
-    const exact = list.findIndex((r) => normName(r.label) === k || normName(String(r.label).replace(/\s*[([][^)\]]*[)\]]$/, '')) === k);
+    // Songs/releases: only one already credited to this artist (r.mine). Another
+    // artist's work with the same title is never picked by default.
+    const exact = list.findIndex((r) => (!isWork || r.mine) && (normName(r.label) === k || normName(String(r.label).replace(/\s*[([][^)\]]*[)\]]$/, '')) === k));
     if (exact >= 0) return exact;
     if (!isWork && k && list.length && normName(list[0].label).startsWith(k)) return 0;
     return TYPED;
