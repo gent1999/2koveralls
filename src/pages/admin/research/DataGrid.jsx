@@ -34,36 +34,64 @@ function display(col, row) {
   return String(v);
 }
 
+// Focus a new editor. Started by typing a character: caret after it (selecting
+// it would make the next keystroke replace it). Opened with Enter/F2/double
+// click: select the existing value so typing replaces it.
+const focusEditor = (el, typed) => {
+  if (!el) return;
+  el.focus();
+  if (typed && el.setSelectionRange) { const n = el.value.length; el.setSelectionRange(n, n); } else el.select?.();
+};
+// Same rules as the server's research_normalize(), for exact-match checks.
+const normName = (t) => String(t ?? '').toLowerCase().replace(/[’‘]/g, "'").replace(/['.]/g, '').replace(/&/g, ' and ')
+  .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const TYPED = Number.MAX_SAFE_INTEGER; // highlight = "use as typed"
+
 // ── Reference picker (search as you type) ───────────────────────────────────
-function RefEditor({ col, initial, row, artistId, workType, onCommit, onCancel }) {
+// Enter/Tab never silently swaps what was typed for a similar record (e.g.
+// "A Love Letter To You 3" → "…4"): the default is an exact name match, else
+// (names only, not songs/releases) a suggestion that starts with the typed
+// text, else the text as typed. Arrow keys still pick any suggestion.
+function RefEditor({ col, initial, typed, row, artistId, workType, onCommit, onCancel }) {
   const [text, setText] = useState(initial ?? '');
-  const [results, setResults] = useState([]);
-  const [hi, setHi] = useState(0);
+  const [results, setResults] = useState({ q: '', list: [] });
+  const [hi, setHi] = useState(TYPED);
   const inputRef = useRef(null);
-  useEffect(() => { inputRef.current?.focus(); inputRef.current?.select(); }, []);
+  useEffect(() => { focusEditor(inputRef.current, typed); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const isWork = col.ref === 'work' || col.ref === 'song' || col.ref === 'release';
+  const defaultHi = (list, q) => {
+    const k = normName(q);
+    const exact = list.findIndex((r) => normName(r.label) === k || normName(String(r.label).replace(/\s*[([][^)\]]*[)\]]$/, '')) === k);
+    if (exact >= 0) return exact;
+    if (!isWork && k && list.length && normName(list[0].label).startsWith(k)) return 0;
+    return TYPED;
+  };
   useEffect(() => {
     const qs = text.trim();
-    if (!qs) { setResults([]); return undefined; }
+    if (!qs) { setResults({ q: '', list: [] }); return undefined; }
     const ref = col.ref === 'work' ? 'work' : col.ref;
     const params = new URLSearchParams({ q: qs, artist_id: String(artistId) });
     if (ref === 'work') params.set('work_type', workType || row.work_type || row.subject_type || 'song');
     if (col.ref === 'award_category' && row.organization_id) params.set('org_id', row.organization_id);
     const t = setTimeout(() => {
-      rapi('GET', `/lookup/${ref}?${params}`).then((d) => { setResults(d.results || []); setHi(0); }).catch(() => setResults([]));
+      rapi('GET', `/lookup/${ref}?${params}`).then((d) => { const list = d.results || []; setResults({ q: qs, list }); setHi(defaultHi(list, qs)); }).catch(() => setResults({ q: qs, list: [] }));
     }, 180);
     return () => clearTimeout(t);
   }, [text, col.ref, artistId, workType, row.work_type, row.subject_type, row.organization_id]);
+  // suggestions for older text (search still running) are shown, never auto-picked
+  const list = results.list;
+  const fresh = results.q === text.trim();
   const pick = (r) => onCommit(r ? r.id : text.trim() || null, r ? r.label : text);
   return (
     <div className="relative">
       <input
         ref={inputRef}
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => { setText(e.target.value); setHi(TYPED); }}
         onKeyDown={(e) => {
-          if (e.key === 'ArrowDown') { e.preventDefault(); setHi((h) => Math.min(h + 1, results.length)); }
-          else if (e.key === 'ArrowUp') { e.preventDefault(); setHi((h) => Math.max(h - 1, 0)); }
-          else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); pick(hi < results.length ? results[hi] : null); }
+          if (e.key === 'ArrowDown') { e.preventDefault(); setHi((h) => (h >= list.length ? 0 : h + 1)); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); setHi((h) => Math.max(Math.min(h, list.length) - 1, 0)); }
+          else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); pick(fresh && hi < list.length ? list[hi] : null); }
           else if (e.key === 'Escape') { e.preventDefault(); onCancel(); }
           e.stopPropagation();
         }}
@@ -72,7 +100,7 @@ function RefEditor({ col, initial, row, artistId, workType, onCommit, onCancel }
       />
       {text.trim() && (
         <div className="absolute left-0 top-full z-40 mt-0.5 max-h-72 w-[340px] overflow-y-auto border border-ink-line bg-ink-raised shadow-2xl">
-          {results.map((r, i) => (
+          {list.map((r, i) => (
             <button
               key={r.id}
               type="button"
@@ -86,7 +114,7 @@ function RefEditor({ col, initial, row, artistId, workType, onCommit, onCancel }
           <button
             type="button"
             onMouseDown={(e) => { e.preventDefault(); pick(null); }}
-            className={`block w-full px-2.5 py-1.5 text-left text-[12px] ${hi === results.length ? 'bg-brand/15 text-bone' : 'text-bone-dim hover:bg-ink-soft'}`}
+            className={`block w-full px-2.5 py-1.5 text-left text-[12px] ${hi >= list.length ? 'bg-brand/15 text-bone' : 'text-bone-dim hover:bg-ink-soft'}`}
           >
             Use “{text.trim()}” as typed {['artist', 'label', 'genre', 'award_org', 'award_category'].includes(col.ref) ? '(matched or created by name)' : '(matched by title)'}
           </button>
@@ -96,14 +124,14 @@ function RefEditor({ col, initial, row, artistId, workType, onCommit, onCancel }
   );
 }
 
-function CellEditor({ col, initial, row, artistId, workType, onCommit: commit, onCancel: cancel }) {
+function CellEditor({ col, initial, typed, row, artistId, workType, onCommit: commit, onCancel: cancel }) {
   const ref = useRef(null);
   const done = useRef(false);
   const onCommit = (...a) => { if (done.current) return; done.current = true; commit(...a); };
   const onCancel = () => { if (done.current) return; done.current = true; cancel(); };
   const [val, setVal] = useState(initial ?? '');
-  useEffect(() => { ref.current?.focus(); if (ref.current?.select) ref.current.select(); }, []);
-  if (col.type === 'ref') return <RefEditor col={col} initial={initial} row={row} artistId={artistId} workType={workType} onCommit={onCommit} onCancel={onCancel} />;
+  useEffect(() => { if (col.type !== 'ref') focusEditor(ref.current, typed); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (col.type === 'ref') return <RefEditor col={col} initial={initial} typed={typed} row={row} artistId={artistId} workType={workType} onCommit={onCommit} onCancel={onCancel} />;
   const keys = (e) => {
     if (e.key === 'Enter' && !(col.type === 'longtext' && e.shiftKey)) { e.preventDefault(); onCommit(val, val, e.key); }
     else if (e.key === 'Tab') { e.preventDefault(); onCommit(val, val, e.shiftKey ? 'ShiftTab' : 'Tab'); }
@@ -337,7 +365,7 @@ export default function DataGrid({
     if (!entry || !col || !editable(col)) return;
     if (col.type === 'bool') { commitCell(entry, col, !entry.row[col.key]); return; }
     const cur = col.type === 'ref' ? (entry.row[col.key] ?? '') : (entry.kind === 'row' ? display(col, entry.row) : entry.row[col.key] ?? '');
-    setEditing({ r: sel.r, c: sel.c, initial: initial ?? (col.type === 'enum' ? (entry.row[col.key] ?? '') : String(cur).replace(/,/g, NUMERIC.has(col.type) ? '' : ',')) });
+    setEditing({ r: sel.r, c: sel.c, typed: initial !== undefined, initial: initial ?? (col.type === 'enum' ? (entry.row[col.key] ?? '') : String(cur).replace(/,/g, NUMERIC.has(col.type) ? '' : ',')) });
   };
   const onKeyDown = (e) => {
     if (editing) return;
@@ -523,6 +551,7 @@ export default function DataGrid({
                             artistId={artistId}
                             workType={workType}
                             initial={editing.initial}
+                            typed={editing.typed}
                             onCommit={(v, label, key) => finishEdit(v, label, key)}
                             onCancel={() => { setEditing(null); requestAnimationFrame(() => wrapRef.current?.focus()); }}
                           />
