@@ -555,7 +555,7 @@ export default function DataGrid({
                         onMouseDown={() => { if (!isEditing) setSel({ r: ri, c: ci }); }}
                         onDoubleClick={() => { setSel({ r: ri, c: ci }); setTimeout(() => startEdit(), 0); }}
                         title={fieldErr || (locked ? c.onlyWhen.hint : undefined) || (typeof content === 'string' && content.length > 30 ? content : undefined)}
-                        className={`${ci === 0 ? 'sticky left-[52px] z-[5] bg-ink-soft shadow-[1px_0_0_rgba(255,255,255,.08)]' : 'relative'} h-8 border-b border-r border-ink-line p-0 align-middle ${c.readOnly || locked ? 'bg-ink/30 text-bone-dim' : 'text-bone'} ${fieldErr ? 'bg-down/10' : ''} ${selected ? 'outline outline-1 -outline-offset-1 outline-brand' : ''}`}
+                        className={`${ci === 0 ? 'sticky left-[52px] z-[5] bg-ink-soft shadow-[1px_0_0_rgba(255,255,255,.08)]' : 'relative'} h-8 border-b border-r border-ink-line p-0 align-middle ${locked ? 'cursor-not-allowed bg-ink/70 text-bone-dim' : c.readOnly ? 'bg-ink/30 text-bone-dim' : 'text-bone'} ${fieldErr ? 'bg-down/10' : ''} ${selected ? 'outline outline-1 -outline-offset-1 outline-brand' : ''}`}
                       >
                         {isEditing ? (
                           <CellEditor
@@ -570,7 +570,7 @@ export default function DataGrid({
                           />
                         ) : (
                           <div className={`truncate px-2 py-1 ${NUMERIC.has(c.type) || c.key === 'source_count' ? 'text-right tabular-nums' : ''}`} style={{ maxWidth: c.width }}>
-                            {content || (entry.kind === 'blank' && ci === 0 ? <span className="text-bone-dim/40">Type or paste to add…</span> : '')}
+                            {content || (locked ? <span className="text-bone-dim/30">—</span> : entry.kind === 'blank' && ci === 0 ? <span className="text-bone-dim/40">Type or paste to add…</span> : '')}
                           </div>
                         )}
                       </td>
