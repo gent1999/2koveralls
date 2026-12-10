@@ -20,6 +20,7 @@ function OverallDetail() {
   const [overall, setOverall] = useState(null);
   const [history, setHistory] = useState(null);
   const [related, setRelated] = useState({ articles: [], artists: [] });
+  const [honors, setHonors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const API_URL = import.meta.env.VITE_API_URL;
@@ -37,12 +38,15 @@ function OverallDetail() {
         if (cancelled) return;
         setOverall(data);
 
-        const [historyData, relatedData] = await Promise.all([
+        const [historyData, relatedData, honorsData] = await Promise.all([
           fetch(`${API_URL}/api/overalls/slug/${slug}/history`).then(r => r.json()).catch(() => null),
           fetch(`${API_URL}/api/overalls/slug/${slug}/related`).then(r => r.json()).catch(() => ({ articles: [], artists: [] })),
+          // published, verified Honors & Recognitions only (none -> the section stays hidden)
+          fetch(`${API_URL}/api/overalls/slug/${slug}/honors`).then(r => (r.ok ? r.json() : null)).catch(() => null),
         ]);
         if (cancelled) return;
         setHistory(historyData);
+        setHonors(Array.isArray(honorsData?.honors) ? honorsData.honors : []);
         setRelated(relatedData || { articles: [], artists: [] });
       } catch (err) {
         if (!cancelled) setError(err.message);
@@ -163,6 +167,27 @@ function OverallDetail() {
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-12 lg:flex-row">
           <div className="min-w-0 flex-1 space-y-12">
+            {/* HONORS & RECOGNITIONS (published, verified research only; hidden when none) */}
+            {honors.length > 0 && (
+              <div id="honors" className="scroll-mt-24">
+                <h2 className="font-display text-2xl uppercase text-bone">Honors &amp; Recognitions</h2>
+                <ul className="mt-4 divide-y divide-ink-line border border-ink-line bg-ink-soft">
+                  {honors.map((h) => (
+                    <li key={`${h.program_slug}-${h.year}-${h.edition || ''}`} className="flex items-baseline gap-4 px-4 py-3">
+                      <span className="w-12 shrink-0 font-display text-xl text-brand">{h.year}</span>
+                      <div className="min-w-0">
+                        <div className="font-bold text-bone">
+                          {h.program}{h.edition ? <span className="font-normal text-bone-dim"> · {h.edition}</span> : null}
+                          {h.distinction ? <span className="font-normal text-bone-dim"> — {h.distinction}</span> : null}
+                        </div>
+                        <div className="mt-0.5 text-xs uppercase tracking-wide text-bone-dim">{h.organization}</div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             {/* WHY */}
             <div id="why" className="scroll-mt-24">
               <h2 className="font-display text-2xl uppercase text-bone">Why {overall.overall ?? ''}?</h2>

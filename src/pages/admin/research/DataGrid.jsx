@@ -74,7 +74,7 @@ function RefEditor({ col, initial, typed, row, artistId, workType, onCommit, onC
     const ref = col.ref === 'work' ? 'work' : col.ref;
     const params = new URLSearchParams({ q: qs, artist_id: String(artistId) });
     if (ref === 'work') params.set('work_type', workType || row.work_type || row.subject_type || 'song');
-    if (col.ref === 'award_category' && row.organization_id) params.set('org_id', row.organization_id);
+    if ((col.ref === 'award_category' || col.ref === 'honor_program') && row.organization_id) params.set('org_id', row.organization_id);
     const t = setTimeout(() => {
       rapi('GET', `/lookup/${ref}?${params}`).then((d) => { const list = d.results || []; setResults({ q: qs, list }); setHi(defaultHi(list, qs)); }).catch(() => setResults({ q: qs, list: [] }));
     }, 180);
@@ -118,7 +118,7 @@ function RefEditor({ col, initial, typed, row, artistId, workType, onCommit, onC
             onMouseDown={(e) => { e.preventDefault(); pick(null); }}
             className={`block w-full px-2.5 py-1.5 text-left text-[12px] ${hi >= list.length ? 'bg-brand/15 text-bone' : 'text-bone-dim hover:bg-ink-soft'}`}
           >
-            Use “{text.trim()}” as typed {['artist', 'label', 'genre', 'award_org', 'award_category'].includes(col.ref) ? '(matched or created by name)' : '(matched by title)'}
+            Use “{text.trim()}” as typed {['artist', 'label', 'genre', 'award_org', 'award_category', 'honor_org', 'honor_program'].includes(col.ref) ? '(matched or created by name)' : '(matched by title)'}
           </button>
         </div>
       )}

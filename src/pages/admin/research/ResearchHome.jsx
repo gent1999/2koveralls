@@ -130,7 +130,7 @@ export default function ResearchHome() {
             <thead className="bg-ink text-[11px] uppercase tracking-wide text-bone-dim">
               <tr>
                 <th className="px-3 py-1.5 text-left">Artist</th>
-                <th className="px-2 py-1.5 text-left">Research progress (11 sections)</th>
+                <th className="px-2 py-1.5 text-left">Research progress ({SECTION_KEYS.length} sections)</th>
                 <th className="px-2 py-1.5 text-right">Releases</th>
                 <th className="px-2 py-1.5 text-right">Credits</th>
                 <th className="px-2 py-1.5 text-right">2K</th>

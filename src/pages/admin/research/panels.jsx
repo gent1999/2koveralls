@@ -219,7 +219,7 @@ const ENTITY_LABEL = {
   artists: 'artist', artist_aliases: 'alias', artist_genres: 'genre', artist_images: 'image', artist_links: 'link', artist_external_ids: 'external id',
   group_memberships: 'membership', labels: 'label', artist_label_affiliations: 'label affiliation', releases: 'release', release_credits: 'release credit',
   songs: 'song', song_credits: 'song credit', release_tracks: 'track', release_labels: 'release label', chart_entries: 'chart run', chart_weeks: 'chart week',
-  award_nominations: 'nomination', award_nomination_recipients: 'nominee', certifications: 'certification', release_sales_reports: 'sales report',
+  award_nominations: 'nomination', award_nomination_recipients: 'nominee', honor_recipients: 'honor', certifications: 'certification', release_sales_reports: 'sales report',
   streaming_snapshots: 'streaming snapshot', artist_aggregate_stats: 'aggregate', research_sections: 'section', research_notes: 'note',
   sources: 'source', source_citations: 'citation',
 };

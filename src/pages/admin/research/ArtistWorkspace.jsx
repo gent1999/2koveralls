@@ -8,7 +8,7 @@ import { StatsPanel, SourcesPanel, NotesPanel, ActivityPanel, CitationsDialog, B
 
 export const SECTION_LABELS = {
   info: 'Artist info', discography: 'Discography', songs: 'Songs & credits', hot100: 'Hot 100', billboard200: 'Billboard 200',
-  awards: 'Awards', certifications: 'Certifications', sales: 'Sales', streaming: 'Streaming', labels: 'Labels', sources: 'Sources & totals',
+  awards: 'Awards', honors: 'Honors', certifications: 'Certifications', sales: 'Sales', streaming: 'Streaming', labels: 'Labels', sources: 'Sources & totals',
 };
 const SECTION_HINTS = {
   info: 'Identity facts. Imported values from the 2K Overall are unverified until you check them.',
@@ -17,6 +17,7 @@ const SECTION_HINTS = {
   hot100: 'One run per song. A run is shared by every credited artist — enter it once (from any of them). Open “Weekly” to derive the run from chart weeks.',
   billboard200: 'One run per base release (editions chart with their base release).',
   awards: 'Shared nominations are stored once; adding the same nomination from a co-nominee just adds them as a recipient.',
+  honors: 'Career honors outside awards, charts and certifications (XXL Freshman Class, 21 Under 21, Hall of Fame…). One row per class; everyone in the same class shares one class record. Pick a known program and its organization fills in; a new program needs its organization. Only verified rows of a published section appear on the public profile.',
   certifications: 'Enter every award (Gold, then Platinum…). Only the current highest level counts in totals; units are never added across upgrades.',
   sales: 'First-week and cumulative figures per release, with who reported them.',
   streaming: 'Point-in-time snapshots. Totals use the latest value, never a sum over time.',
@@ -180,7 +181,7 @@ function SectionBar({ artistId, section, state, links, onChanged }) {
             <button
               disabled={!state.verified_at}
               onClick={() => publish(true)}
-              title={state.verified_at ? 'Make this section available to future public pages' : 'Only a complete, verified section can be published'}
+              title={state.verified_at ? (section === 'honors' ? 'Show the verified honors on the artist’s public 2K Overall page' : 'Make this section available to future public pages') : 'Only a complete, verified section can be published'}
               className="border border-ink-line px-2 py-0.5 text-bone-dim hover:text-bone disabled:cursor-not-allowed disabled:opacity-40"
             >Publish section</button>
           )}
