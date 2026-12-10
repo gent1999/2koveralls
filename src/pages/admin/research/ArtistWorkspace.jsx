@@ -286,7 +286,7 @@ export default function ArtistWorkspace() {
       admin={admin}
       onLogout={logout}
       title={artist.stage_name}
-      subtitle={`${artist.kind}${artist.is_research_subject ? '' : ' · stub'} · ${doneCount}/11 sections complete · last research ${artist.research_updated_at ? ago(artist.research_updated_at) : 'never'}`}
+      subtitle={`${artist.kind}${artist.is_research_subject ? '' : ' · stub'} · ${doneCount}/${Object.keys(SECTION_LABELS).length} sections complete · last research ${artist.research_updated_at ? ago(artist.research_updated_at) : 'never'}`}
       actions={(
         <>
           {artist.overall_id ? (

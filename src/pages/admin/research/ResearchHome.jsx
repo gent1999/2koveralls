@@ -156,11 +156,11 @@ export default function ResearchHome() {
                       {p ? (
                         <div className="flex items-center gap-2">
                           <div className="flex h-2 w-44 gap-px">
-                            {Array.from({ length: 11 }).map((_, i) => (
+                            {Array.from({ length: SECTION_KEYS.length }).map((_, i) => (
                               <span key={i} className={`flex-1 ${i < p.complete ? (i < p.verified ? 'bg-up' : 'bg-up/50') : i < p.complete + p.in_progress ? 'bg-brand/70' : 'bg-ink-line'}`} />
                             ))}
                           </div>
-                          <span className="text-[11px] tabular-nums text-bone-dim">{p.complete}/11{p.published ? ` · ${p.published} pub` : ''}</span>
+                          <span className="text-[11px] tabular-nums text-bone-dim">{p.complete}/{SECTION_KEYS.length}{p.published ? ` · ${p.published} pub` : ''}</span>
                         </div>
                       ) : <span className="text-[11px] text-bone-dim">not a research subject</span>}
                     </td>
