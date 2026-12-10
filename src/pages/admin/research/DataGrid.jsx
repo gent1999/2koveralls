@@ -160,7 +160,7 @@ function CellEditor({ col, initial, typed, row, artistId, workType, onCommit: co
       onChange={(e) => setVal(e.target.value)}
       onKeyDown={keys}
       onBlur={() => onCommit(val, val, 'blur')}
-      placeholder={col.type === 'pdate' ? 'YYYY / YYYY-MM / YYYY-MM-DD' : col.type === 'date' ? 'YYYY-MM-DD' : ''}
+      placeholder={col.type === 'pdate' ? `YYYY / YYYY-MM / YYYY-MM-DD${col.present ? ' / present' : ''}` : col.type === 'date' ? 'YYYY-MM-DD' : ''}
       className={`h-full w-full bg-ink px-2 py-1 text-[13px] text-bone outline-none ring-1 ring-brand ${NUMERIC.has(col.type) ? 'text-right tabular-nums' : ''}`}
     />
   );
