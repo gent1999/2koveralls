@@ -79,12 +79,21 @@ function RefEditor({ col, initial, typed, row, artistId, workType, onCommit, onC
     const ref = col.ref === 'work' ? 'work' : col.ref;
     const params = new URLSearchParams({ q: qs, artist_id: String(artistId) });
     if (ref === 'work') params.set('work_type', workType || row.work_type || row.subject_type || 'song');
-    if ((col.ref === 'award_category' || col.ref === 'honor_program') && row.organization_id) params.set('org_id', row.organization_id);
+    // Categories and programs belong to an organization: search within the
+    // row's organization, whether it was picked (id) or typed (name). A typed
+    // organization that does not exist yet matches nothing, so the name is
+    // used as typed and the program is created under that organization.
+    if (col.ref === 'award_category' || col.ref === 'honor_program') {
+      const org = row.organization;
+      if (typeof org === 'number') params.set('org_id', String(org));
+      else if (col.ref === 'honor_program' && typeof org === 'string' && org.trim()) params.set('org', org.trim());
+      else if (row.organization_id && org !== null && org !== '') params.set('org_id', row.organization_id);
+    }
     const t = setTimeout(() => {
       rapi('GET', `/lookup/${ref}?${params}`).then((d) => { const list = d.results || []; setResults({ q: qs, list }); setHi(defaultHi(list, qs)); }).catch(() => setResults({ q: qs, list: [] }));
     }, 180);
     return () => clearTimeout(t);
-  }, [text, col.ref, artistId, workType, row.work_type, row.subject_type, row.organization_id]);
+  }, [text, col.ref, artistId, workType, row.work_type, row.subject_type, row.organization_id, row.organization]);
   // suggestions for older text (search still running) are shown, never auto-picked
   const list = results.list;
   const fresh = results.q === text.trim();
