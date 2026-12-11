@@ -79,11 +79,11 @@ export default function Home() {
               const inner = (
                 <>
                   <dd className="font-display text-[2rem] leading-none text-brand tabular-nums">{data ? (v != null ? num(v) : '—') : <span className="inline-block h-7 w-12 animate-pulse bg-ink-raised" />}</dd>
-                  <dt className="mt-1 truncate text-[10px] font-bold uppercase tracking-[0.1em] text-bone-dim">{c.label}</dt>
+                  <dt className="mt-1 truncate text-[10px] font-bold uppercase tracking-[0.06em] text-bone-dim 2xl:tracking-[0.12em]">{c.label}</dt>
                 </>
               );
               return (
-                <div key={c.key} className={`flex flex-col-reverse border-ink-line px-3 py-3 ${i ? 'sm:border-l' : ''} ${i < 4 ? 'border-b sm:border-b-0' : 'col-span-2 sm:col-span-1'} ${i % 2 ? 'border-l' : ''}`}>
+                <div key={c.key} className={`flex flex-col-reverse border-ink-line px-2.5 py-3 ${i ? 'sm:border-l' : ''} ${i < 4 ? 'border-b sm:border-b-0' : 'col-span-2 sm:col-span-1'} ${i % 2 ? 'border-l' : ''}`}>
                   {c.to ? <Link to={c.to} className="flex flex-col-reverse hover:[&_dd]:text-bone">{inner}</Link> : inner}
                 </div>
               );
