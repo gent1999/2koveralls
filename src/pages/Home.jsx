@@ -47,7 +47,7 @@ export default function Home() {
     <div className="bg-ink text-bone">
       <PageMeta path="/" description="The hip-hop reference database and publication. Artist career statistics, discographies, chart history, certifications, awards and articles." jsonLd={ld} />
 
-      <div className={`${WRAP} grid gap-6 py-6 lg:grid-cols-2 lg:gap-5 lg:py-8`}>
+      <div className={`${WRAP} grid gap-8 py-6 xl:grid-cols-2 xl:gap-5 xl:py-8`}>
         {/* ── LEFT: the database ── */}
         <section className="flex min-w-0 flex-col" aria-labelledby="home-db">
           <div className="flex items-end justify-between gap-4">
@@ -73,13 +73,13 @@ export default function Home() {
           {data && !artists.length && <p className="mt-3 text-sm text-bone-dim">Artist profiles appear here as research is added.</p>}
 
           {/* database overview (public records, live from Server2K) */}
-          <dl className="mt-5 grid grid-cols-2 border border-ink-line sm:grid-cols-5 lg:mt-auto">
+          <dl className="mt-5 grid grid-cols-2 border border-ink-line sm:grid-cols-5 xl:mt-auto">
             {COUNTERS.map((c, i) => {
               const v = data?.counters?.[c.key];
               const inner = (
                 <>
                   <dd className="font-display text-[2rem] leading-none text-brand tabular-nums">{data ? (v != null ? num(v) : '—') : <span className="inline-block h-7 w-12 animate-pulse bg-ink-raised" />}</dd>
-                  <dt className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-bone-dim">{c.label}</dt>
+                  <dt className="mt-1 truncate text-[10px] font-bold uppercase tracking-[0.1em] text-bone-dim">{c.label}</dt>
                 </>
               );
               return (
@@ -123,10 +123,10 @@ export default function Home() {
 function ArtistCard({ a }) {
   return (
     <Link to={`/artists/${a.slug}`} className="group block min-w-0">
-      {a.image ? <Portrait image={a.image} name={a.name} className="aspect-[4/5] w-full" sizes="(min-width: 1024px) 130px, 45vw" /> : (
+      {a.image ? <Portrait image={a.image} name={a.name} className="aspect-[4/5] w-full" sizes="(min-width: 640px) 20vw, 45vw" /> : (
         <div className="relative flex aspect-[4/5] w-full items-end overflow-hidden border border-ink-line bg-[#141414] p-2" role="img" aria-label={`${a.name} (no portrait yet)`}>
           <span className="absolute right-0 top-0 h-3 w-3 bg-brand" aria-hidden />
-          <span className="line-clamp-3 font-display text-2xl uppercase leading-[0.9] text-bone/25">{a.name}</span>
+          <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-bone-dim/60">No portrait yet</span>
         </div>
       )}
       <div className="mt-1.5 flex items-start gap-1">
