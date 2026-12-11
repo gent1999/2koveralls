@@ -106,7 +106,7 @@ export default function Home() {
                   <Link key={r.id} to={`/albums/${r.slug}`} className="group block">
                     <Cover url={r.cover_url} title={r.title} type={r.release_type} className="transition-opacity group-hover:opacity-80" />
                     <p className="mt-2 line-clamp-2 text-sm font-semibold leading-snug text-bone group-hover:text-brand">{r.title}</p>
-                    <p className="mt-0.5 truncate text-xs text-bone-dim">{(r.primary_artists || []).map((a) => a.name).join(', ') || '—'}</p>
+                    <p className="mt-0.5 truncate text-xs text-bone-dim">{(r.primary_artists || []).map((a) => a.name).join(', ') || (r.featured_artists?.length ? `feat. ${r.featured_artists.map((a) => a.name).join(', ')}` : '—')}</p>
                     <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.12em] text-bone-dim/80">{[yearOf(r.date), releaseType(r.release_type)].filter(Boolean).join(' · ')}</p>
                   </Link>
                 ))}

@@ -1,5 +1,5 @@
 // Public header: logo -> home, database navigation, global search, slogan strip.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import logo from '../../assets/logo_2koveralls.png';
 import GlobalSearch from './GlobalSearch';
@@ -19,6 +19,13 @@ export default function SiteHeader() {
   const [menu, setMenu] = useState(false);
   const [previewAvailable, setPreviewAvailable] = useState(false);
   const { pathname } = useLocation();
+  const hdr = useRef(null);
+  // Real header height (banner + bar + open menu) for sticky children and anchor offsets.
+  useEffect(() => {
+    const el = hdr.current; if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--hdr', `${el.offsetHeight}px`));
+    ro.observe(el); return () => ro.disconnect();
+  }, []);
   useEffect(() => { setMenu(false); }, [pathname]);
   // Rehearsal review: is draft preview available on this API? (never in production)
   useEffect(() => {
@@ -29,7 +36,7 @@ export default function SiteHeader() {
   const navCls = ({ isActive }) => `relative px-3 py-2 text-[13px] font-bold uppercase tracking-[0.12em] transition-colors ${isActive ? 'text-bone after:absolute after:inset-x-3 after:-bottom-[13px] after:h-[3px] after:bg-brand' : 'text-bone-dim hover:text-bone'}`;
 
   return (
-    <header className="sticky top-0 z-50 border-b-2 border-brand bg-ink/95 backdrop-blur supports-[backdrop-filter]:bg-ink/85">
+    <header ref={hdr} className="sticky top-0 z-50 border-b-2 border-brand bg-ink/95 backdrop-blur supports-[backdrop-filter]:bg-ink/85">
       {previewAvailable && <PreviewBanner preview mode={mode} onToggle={toggle} />}
       <div className={`${WRAP} flex h-14 items-center gap-4 lg:gap-8`}>
         <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="2K Overalls home">

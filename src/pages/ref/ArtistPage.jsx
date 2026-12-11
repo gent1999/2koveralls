@@ -85,7 +85,7 @@ function Profile({ d }) {
       </div>
 
       {/* HEADER */}
-      <header id="overview" className={`${WRAP} scroll-mt-32 pt-4`}>
+      <header id="overview" className={`${WRAP} scroll-mt-[calc(var(--hdr,56px)+56px)] pt-4`}>
         <div className="grid gap-6 sm:grid-cols-[180px_1fr] lg:grid-cols-[220px_1fr_260px]">
           <Portrait image={a.image} name={a.name} eager className="aspect-[4/5] w-40 sm:w-full" />
           <div className="min-w-0">

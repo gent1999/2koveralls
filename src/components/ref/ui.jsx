@@ -53,7 +53,7 @@ export function Breadcrumbs({ items }) {
 /** Condensed heading with the orange tick; `id` anchors the section nav. */
 export function SectionTitle({ id, children, count, right, as: Tag = 'h2' }) {
   return (
-    <div id={id} className="flex scroll-mt-32 items-end justify-between gap-4 border-b-2 border-bone/90 pb-1.5">
+    <div id={id} className="flex scroll-mt-[calc(var(--hdr,56px)+56px)] items-end justify-between gap-4 border-b-2 border-bone/90 pb-1.5">
       <Tag className="flex items-baseline gap-2 font-display text-xl uppercase leading-none tracking-wide text-bone sm:text-2xl">
         <span className="inline-block h-3.5 w-1.5 -translate-y-px bg-brand" aria-hidden />
         {children}
@@ -216,9 +216,9 @@ export function DataTable({ columns, rows, defaultSort, defaultDir = 'asc', empt
         </thead>
         <tbody>
           {sorted.map((r, ri) => (
-            <tr key={rowKey(r)} className={`border-b border-ink-line/60 last:border-0 hover:bg-brand/[0.06] ${ri % 2 ? 'bg-[#0e0e0e]' : 'bg-ink'}`}>
+            <tr key={rowKey(r)} className={`group border-b border-ink-line/60 last:border-0 hover:bg-brand/[0.06] ${ri % 2 ? 'bg-[#0e0e0e]' : 'bg-ink'}`}>
               {columns.map((c, i) => (
-                <td key={c.key} className={`${align(c)} ${i === 0 ? `sticky left-0 z-[1] ${ri % 2 ? 'bg-[#0e0e0e]' : 'bg-ink'}` : ''} ${c.hideSm ? 'hidden md:table-cell' : ''} ${dense ? 'py-1' : 'py-1.5'} px-2.5 align-top text-bone/90 ${c.className || ''}`}>
+                <td key={c.key} className={`${align(c)} ${i === 0 ? `sticky left-0 z-[1] group-hover:bg-[#1c140e] ${ri % 2 ? 'bg-[#0e0e0e]' : 'bg-ink'}` : ''} ${c.hideSm ? 'hidden md:table-cell' : ''} ${dense ? 'py-1' : 'py-1.5'} px-2.5 align-top text-bone/90 ${c.className || ''}`}>
                   {c.render ? c.render(r) : (r[c.key] ?? <span className="text-bone-dim/60">—</span>)}
                 </td>
               ))}

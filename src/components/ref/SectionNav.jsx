@@ -10,12 +10,12 @@ export default function SectionNav({ items }) {
     const obs = new IntersectionObserver((entries) => {
       const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
       if (vis[0]) setActive(vis[0].target.id);
-    }, { rootMargin: '-140px 0px -60% 0px' });
+    }, { rootMargin: '-160px 0px -60% 0px' });
     els.forEach((el) => obs.observe(el));
     return () => obs.disconnect();
   }, [items]);
   return (
-    <nav aria-label="Sections" className="sticky top-14 z-40 mt-8 border-y border-ink-line bg-ink/95 backdrop-blur">
+    <nav aria-label="Sections" style={{ top: 'var(--hdr, 56px)' }} className="sticky z-40 mt-8 border-y border-ink-line bg-ink/95 backdrop-blur">
       <div className={`${WRAP} flex gap-0.5 overflow-x-auto [scrollbar-width:none]`}>
         {items.map((it) => (
           <a key={it.id} href={`#${it.id}`}
