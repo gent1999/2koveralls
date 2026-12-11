@@ -5,7 +5,8 @@ import { Helmet } from 'react-helmet-async';
 import { SITE, releaseType } from '../../lib/ref';
 
 // ── Layout ──────────────────────────────────────────────────────────────────
-export const WRAP = 'mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8';
+// Content beside the sidebar: wide, with comfortable gutters.
+export const WRAP = 'mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-8';
 
 export function PageMeta({ title, description, path, image, type = 'website', jsonLd, noindex = false }) {
   const url = `${SITE}${path}`;
@@ -36,7 +37,7 @@ export function Breadcrumbs({ items }) {
     itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.label, ...(it.to ? { item: `${SITE}${it.to}` } : {}) })),
   };
   return (
-    <nav aria-label="Breadcrumb" className="text-[11px] uppercase tracking-[0.12em] text-bone-dim">
+    <nav aria-label="Breadcrumb" className="text-[13px] text-bone-dim">
       <Helmet><script type="application/ld+json">{JSON.stringify(ld)}</script></Helmet>
       <ol className="flex flex-wrap items-center gap-1.5">
         {items.map((it, i) => (
@@ -54,10 +55,10 @@ export function Breadcrumbs({ items }) {
 export function SectionTitle({ id, children, count, right, as: Tag = 'h2' }) {
   return (
     <div id={id} className="flex scroll-mt-[calc(var(--hdr,56px)+56px)] items-end justify-between gap-4 border-b-2 border-bone/90 pb-1.5">
-      <Tag className="flex items-baseline gap-2 font-display text-xl uppercase leading-none tracking-wide text-bone sm:text-2xl">
+      <Tag className="flex items-baseline gap-2 text-lg font-bold leading-tight tracking-tight text-bone sm:text-xl">
         <span className="inline-block h-3.5 w-1.5 -translate-y-px bg-brand" aria-hidden />
         {children}
-        {count !== undefined && count !== null && <span className="font-sans text-xs font-semibold tracking-normal text-bone-dim">{count}</span>}
+        {count !== undefined && count !== null && <span className="text-xs font-semibold text-bone-dim">{count}</span>}
       </Tag>
       {right}
     </div>
@@ -86,7 +87,7 @@ export function NotFound({ kind = 'page', backTo = '/', backLabel = 'Home' }) {
     <div className={`${WRAP} py-24 text-center`}>
       <PageMeta title="Not found" path="/404" noindex />
       <p className="font-display text-6xl text-brand">404</p>
-      <h1 className="mt-3 font-display text-2xl uppercase text-bone">No public {kind} here</h1>
+      <h1 className="mt-3 text-2xl font-bold text-bone">No public {kind} here</h1>
       <p className="mt-2 text-sm text-bone-dim">It may have been removed, or the address changed.</p>
       <Link to={backTo} className="mt-6 inline-block border border-brand px-4 py-2 text-xs font-bold uppercase tracking-wider text-brand hover:bg-brand hover:text-ink">{backLabel}</Link>
     </div>
@@ -94,17 +95,22 @@ export function NotFound({ kind = 'page', backTo = '/', backLabel = 'Home' }) {
 }
 
 // ── Media ───────────────────────────────────────────────────────────────────
-const initials = (name) => String(name || '?').split(/\s+/).map((w) => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
 
-/** Artist portrait (crop from the Research Center), or a monogram. */
+/** Neutral head-and-shoulders placeholder for artists without a portrait. */
+export function Silhouette({ name, className = '' }) {
+  return (
+    <div className={`relative overflow-hidden bg-[#161616] ${className}`} role="img" aria-label={name ? `${name} (no portrait)` : 'No portrait'}>
+      <svg viewBox="0 0 100 125" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full text-[#2a2a2a]" aria-hidden>
+        <circle cx="50" cy="50" r="19" fill="currentColor" />
+        <path d="M12 125c0-25 17-41 38-41s38 16 38 41z" fill="currentColor" />
+      </svg>
+    </div>
+  );
+}
+
+/** Artist portrait (crop from the Research Center), or a neutral silhouette. */
 export function Portrait({ image, name, className = '', eager = false, sizes }) {
-  if (!image?.url) {
-    return (
-      <div className={`flex items-center justify-center bg-ink-raised font-display text-bone-dim/50 ${className}`} aria-label={name}>
-        <span className="text-[clamp(1rem,30%,3rem)]">{initials(name)}</span>
-      </div>
-    );
-  }
+  if (!image?.url) return <Silhouette name={name} className={className} />;
   const zoom = (image.zoom || 100) / 100;
   return (
     <div className={`overflow-hidden bg-ink-raised ${className}`}>
@@ -120,7 +126,7 @@ export function Cover({ url, title, type, className = '', eager = false }) {
   return (
     <div className={`relative flex aspect-square w-full flex-col justify-between overflow-hidden border border-ink-line bg-[#141414] p-[8%] ${className}`} role="img" aria-label={`${title} (no artwork)`}>
       <span className="absolute right-0 top-0 h-[14%] w-[14%] bg-brand" aria-hidden />
-      <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-bone-dim">{type ? releaseType(type) : 'Release'}</span>
+      <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-bone-dim">{type ? releaseType(type) : 'Release'}</span>
       <span className="line-clamp-4 font-display text-[clamp(0.8rem,12cqw,1.6rem)] uppercase leading-[0.95] text-bone/85 [container-type:inline-size]">{title}</span>
     </div>
   );
@@ -201,7 +207,7 @@ export function DataTable({ columns, rows, defaultSort, defaultDir = 'asc', empt
               const active = sort.key === c.key;
               return (
                 <th key={c.key} scope="col" aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
-                  className={`${align(c)} ${i === 0 ? 'sticky left-0 z-10 bg-[#151515]' : ''} ${c.hideSm ? 'hidden md:table-cell' : ''} whitespace-nowrap px-2.5 py-2 text-[10px] font-bold uppercase tracking-[0.1em] ${active ? 'text-brand' : 'text-bone-dim'}`}>
+                  className={`${align(c)} ${i === 0 ? 'sticky left-0 z-10 bg-[#151515]' : ''} ${c.hideSm ? 'hidden md:table-cell' : ''} whitespace-nowrap px-2.5 py-2 text-[11.5px] font-semibold uppercase tracking-[0.06em] ${active ? 'text-brand' : 'text-bone-dim'}`}>
                   {c.sort ? (
                     <button type="button" onClick={() => setSort({ key: c.key, dir: active && sort.dir === 'asc' ? 'desc' : active ? 'asc' : (c.firstDir || 'asc') })}
                       className={`inline-flex items-center gap-1 uppercase hover:text-bone ${active ? 'border-b border-brand' : ''}`}>
@@ -270,7 +276,7 @@ export function Facts({ items }) {
     <dl className="grid grid-cols-1 gap-x-8 gap-y-1.5 text-sm sm:grid-cols-2">
       {shown.map((x) => (
         <div key={x.label} className="flex gap-3">
-          <dt className="w-28 shrink-0 text-[11px] font-bold uppercase tracking-[0.08em] text-bone-dim">{x.label}</dt>
+          <dt className="w-28 shrink-0 text-[12px] font-semibold uppercase tracking-[0.04em] text-bone-dim">{x.label}</dt>
           <dd className="min-w-0 text-bone">{x.value}</dd>
         </div>
       ))}

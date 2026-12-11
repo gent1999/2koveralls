@@ -1,7 +1,6 @@
 // /albums/:slug and /songs/:slug.
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import Footer from '../../components/Footer';
 import { ArtistList, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, PageMeta, SectionTitle, WorkName, WRAP } from '../../components/ref/ui';
 import { AwardTable, CertTable, ChartTable, StreamTable } from '../../components/ref/tables';
 import { SourceList } from './ArtistPage';
@@ -36,7 +35,7 @@ function Highlights({ charts, certs }) {
     <div className="mt-5 grid grid-cols-2 border-y-2 border-bone/90 sm:grid-cols-4">
       {cells.map((c) => (
         <div key={c.label} className="border-r border-ink-line px-3 py-2.5 last:border-r-0" title={c.hint}>
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-bone-dim">{c.label}</p>
+          <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-bone-dim">{c.label}</p>
           <p className="mt-1 font-display text-3xl leading-none">{typeof c.v === 'number' && c.label.includes('peak') ? `#${c.v}` : c.v}</p>
         </div>
       ))}
@@ -49,7 +48,7 @@ export function AlbumPage() {
   const st = useRefData(`/releases/${encodeURIComponent(slug)}`);
   if (st.loading) return <Loading />;
   if (st.error?.status === 301) return <Navigate to={`/albums/${st.error.redirect}`} replace />;
-  if (st.error) return <><NotFound kind="release" backTo="/albums" backLabel="All albums" /><Footer /></>;
+  if (st.error) return <><NotFound kind="release" backTo="/albums" backLabel="All albums" /></>;
   const { release: r, tracklist, labels, charts, certifications, sales, awards, streaming, sources } = st.d;
   const artists = r.primary_artists.map((a) => a.name).join(', ');
   const ld = {
@@ -70,8 +69,8 @@ export function AlbumPage() {
         <header className="mt-4 grid gap-6 sm:grid-cols-[200px_1fr] lg:grid-cols-[260px_1fr]">
           <Cover url={r.cover_url} title={r.title} type={r.release_type} eager />
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand">{releaseType(r.release_type)}{r.edition_name ? ` · ${r.edition_name}` : ''}</p>
-            <h1 className="mt-1 font-display text-[clamp(2.2rem,6vw,4.5rem)] uppercase leading-[0.9]">{r.title}</h1>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">{releaseType(r.release_type)}{r.edition_name ? ` · ${r.edition_name}` : ''}</p>
+            <h1 className="mt-1 text-[clamp(1.9rem,4vw,3.1rem)] font-extrabold leading-[1.08] tracking-tight">{r.title}</h1>
             <p className="mt-2 text-lg text-bone/90"><ArtistList list={r.primary_artists} empty="Unknown artist" />
               {r.featured_artists?.length > 0 && <span className="text-bone-dim"> feat. <ArtistList list={r.featured_artists} /></span>}</p>
             <div className="mt-5"><Facts items={[
@@ -116,7 +115,6 @@ export function AlbumPage() {
         <Block id="streaming" title="Streaming" rows={streaming}><StreamTable rows={streaming} /></Block>
         <section><SectionTitle id="sources" count={sources.length}>Sources</SectionTitle><div className="mt-3"><SourceList sources={sources} /></div></section>
       </main>
-      <Footer />
     </div>
   );
 }
@@ -126,7 +124,7 @@ export function SongPage() {
   const st = useRefData(`/songs/${encodeURIComponent(slug)}`);
   if (st.loading) return <Loading />;
   if (st.error?.status === 301) return <Navigate to={`/songs/${st.error.redirect}`} replace />;
-  if (st.error) return <><NotFound kind="song" backTo="/songs" backLabel="All songs" /><Footer /></>;
+  if (st.error) return <><NotFound kind="song" backTo="/songs" backLabel="All songs" /></>;
   const { song: s, releases, charts, certifications, awards, streaming, sources } = st.d;
   const lead = s.primary_artists.length ? s.primary_artists : s.featured_artists;
   const artists = s.primary_artists.map((a) => a.name).join(', ');
@@ -146,8 +144,8 @@ export function SongPage() {
         <header className="mt-4 grid gap-6 sm:grid-cols-[160px_1fr] lg:grid-cols-[200px_1fr]">
           <Cover url={s.artwork} title={s.title} type="single" eager />
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand">Song{s.version ? ` · ${s.version}` : ''}</p>
-            <h1 className="mt-1 font-display text-[clamp(2.2rem,6vw,4.5rem)] uppercase leading-[0.9]">{s.title}</h1>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">Song{s.version ? ` · ${s.version}` : ''}</p>
+            <h1 className="mt-1 text-[clamp(1.9rem,4vw,3.1rem)] font-extrabold leading-[1.08] tracking-tight">{s.title}</h1>
             <p className="mt-2 text-lg text-bone/90"><ArtistList list={s.primary_artists} empty="" />
               {s.featured_artists.length > 0 && <span className="text-bone-dim">{s.primary_artists.length ? ' feat. ' : 'Featuring '}<ArtistList list={s.featured_artists} /></span>}</p>
             <div className="mt-5"><Facts items={[
@@ -177,7 +175,6 @@ export function SongPage() {
         {!charts.length && !certifications.length && !releases.length && <Empty>No chart, certification or release records for this song yet.</Empty>}
         <section><SectionTitle id="sources" count={sources.length}>Sources</SectionTitle><div className="mt-3"><SourceList sources={sources} /></div></section>
       </main>
-      <Footer />
     </div>
   );
 }

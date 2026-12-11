@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import Footer from '../components/Footer';
 
 export default function SubmitMusic() {
   const [formData, setFormData] = useState({
@@ -180,7 +179,6 @@ export default function SubmitMusic() {
         </div>
       </div>
 
-      <Footer />
     </div>
   );
 }

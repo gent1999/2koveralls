@@ -1,7 +1,6 @@
 // /search?q= — full global search results.
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import Footer from '../../components/Footer';
 import GlobalSearch, { flattenResults } from '../../components/ref/GlobalSearch';
 import { Breadcrumbs, Empty, PageMeta, SectionTitle, WRAP } from '../../components/ref/ui';
 import { refGet } from '../../lib/ref';
@@ -22,7 +21,7 @@ export default function SearchPage() {
       <PageMeta title={q ? `Search: ${q}` : 'Search'} path="/search" noindex />
       <div className={`${WRAP} py-8`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Search' }]} />
-        <h1 className="mt-3 font-display text-5xl uppercase leading-none">{q ? <>Results for <span className="text-brand">“{q}”</span></> : 'Search'}</h1>
+        <h1 className="mt-3 text-4xl font-extrabold leading-tight tracking-tight">{q ? <>Results for <span className="text-brand">“{q}”</span></> : 'Search'}</h1>
         <div className="mt-5 max-w-2xl"><GlobalSearch size="lg" /></div>
         <div className="mt-8 space-y-10">
           {res === undefined && <p className="text-sm text-bone-dim">Searching…</p>}
@@ -39,7 +38,6 @@ export default function SearchPage() {
           ))}
         </div>
       </div>
-      <Footer />
     </div>
   );
 }

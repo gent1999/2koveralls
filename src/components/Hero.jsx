@@ -51,7 +51,7 @@ export default function Hero({ hero, isTopRanked, loading }) {
           {/* Featured Overall card, floating in the banner's open center */}
           {hero ? (
             <div className="mt-8 flex flex-col items-center md:absolute md:left-[33%] md:top-1/2 md:mt-0 md:w-[34%] md:-translate-y-1/2">
-              <span className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-brand drop-shadow-sm md:mb-3">
+              <span className="mb-2 text-[12px] font-semibold uppercase tracking-[0.1em] text-brand drop-shadow-sm md:mb-3">
                 {isTopRanked ? 'Current #1' : 'Featured Overall'}
               </span>
               <Link

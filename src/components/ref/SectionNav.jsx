@@ -20,7 +20,7 @@ export default function SectionNav({ items }) {
         {items.map((it) => (
           <a key={it.id} href={`#${it.id}`}
             onClick={(e) => { e.preventDefault(); document.getElementById(it.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); history.replaceState(null, '', `#${it.id}`); }}
-            className={`relative shrink-0 whitespace-nowrap px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] ${active === it.id ? 'text-bone after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-brand' : it.available ? 'text-bone-dim hover:text-bone' : 'text-bone-dim/40 hover:text-bone-dim'}`}>
+            className={`relative shrink-0 whitespace-nowrap px-3 py-2.5 text-[13px] font-semibold ${active === it.id ? 'text-bone after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-brand' : it.available ? 'text-bone-dim hover:text-bone' : 'text-bone-dim/40 hover:text-bone-dim'}`}>
             {it.label}
           </a>
         ))}

@@ -1,7 +1,6 @@
 // /labels and /labels/:slug.
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
-import Footer from '../../components/Footer';
 import { ArtistList, ArtistName, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, PageMeta, SectionTitle, WRAP } from '../../components/ref/ui';
 import { SourceList } from './ArtistPage';
 import { refGet, fmtDate, releaseType, AFFILIATION, titleCase, yearOf, SITE } from '../../lib/ref';
@@ -18,7 +17,7 @@ export function LabelsIndex() {
       <div className={`${WRAP} py-8`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Labels' }]} />
         <div className="mt-3 flex flex-wrap items-end justify-between gap-4 border-b-2 border-bone/90 pb-3">
-          <h1 className="font-display text-5xl uppercase leading-none sm:text-6xl">Labels</h1>
+          <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Labels</h1>
           <p className="text-sm text-bone-dim">{data ? `${data.total} labels` : ' '}</p>
         </div>
         <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Search labels…" aria-label="Search labels"
@@ -36,7 +35,6 @@ export function LabelsIndex() {
           )}
         </div>
       </div>
-      <Footer />
     </div>
   );
 }
@@ -54,7 +52,7 @@ export function LabelPage() {
   useEffect(() => { setSt({ loading: true }); refGet(`/labels/${encodeURIComponent(slug)}`).then((d) => setSt({ d })).catch((e) => setSt({ error: e })); }, [slug]);
   if (st.loading) return <Loading />;
   if (st.error?.status === 301) return <Navigate to={`/labels/${st.error.redirect}`} replace />;
-  if (st.error) return <><NotFound kind="label" backTo="/labels" backLabel="All labels" /><Footer /></>;
+  if (st.error) return <><NotFound kind="label" backTo="/labels" backLabel="All labels" /></>;
   const { label: l, roster, affiliations, releases, sources } = st.d;
   const ld = { '@context': 'https://schema.org', '@type': 'Organization', name: l.name, url: `${SITE}/labels/${l.slug}`, ...(l.founded_year ? { foundingDate: String(l.founded_year) } : {}) };
   return (
@@ -64,8 +62,8 @@ export function LabelPage() {
       <div className={`${WRAP} pt-6`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Labels', to: '/labels' }, { label: l.name }]} />
         <header className="mt-4 border-b-2 border-bone/90 pb-5">
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand">Record label{l.kind && l.kind !== 'other' ? ` · ${titleCase(l.kind)}` : ''}</p>
-          <h1 className="mt-1 font-display text-[clamp(2.4rem,6vw,4.5rem)] uppercase leading-[0.9]">{l.name}</h1>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">Record label{l.kind && l.kind !== 'other' ? ` · ${titleCase(l.kind)}` : ''}</p>
+          <h1 className="mt-1 text-[clamp(2rem,4.2vw,3.25rem)] font-extrabold leading-[1.05] tracking-tight">{l.name}</h1>
           <div className="mt-4"><Facts items={[
             { label: 'Parent label', value: l.parent ? (l.parent.slug ? <Link to={`/labels/${l.parent.slug}`} className="hover:text-brand hover:underline">{l.parent.name}</Link> : l.parent.name) : null },
             { label: 'Imprints', value: l.imprints?.length ? l.imprints.map((x, i) => <span key={x.id}>{i > 0 && ', '}<Link to={`/labels/${x.slug}`} className="hover:text-brand hover:underline">{x.name}</Link></span>) : null },
@@ -112,7 +110,6 @@ export function LabelPage() {
         </section>
         <section><SectionTitle id="sources" count={sources.length}>Sources</SectionTitle><div className="mt-3"><SourceList sources={sources} /></div></section>
       </main>
-      <Footer />
     </div>
   );
 }

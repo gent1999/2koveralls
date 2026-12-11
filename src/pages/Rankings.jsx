@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import Footer from '../components/Footer';
 import MovementBadge from '../components/MovementBadge';
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -61,7 +60,7 @@ export default function Rankings() {
       </Helmet>
 
       <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-        <h1 className="font-display text-4xl uppercase text-bone sm:text-5xl">Rankings</h1>
+        <h1 className="text-4xl font-extrabold tracking-tight text-bone sm:text-5xl">Rankings</h1>
         <p className="mt-2 text-sm text-bone-dim">The board, ranked.</p>
 
         <div className="scrollbar-none mt-8 flex gap-2 overflow-x-auto border-b border-ink-line pb-4">
@@ -115,7 +114,6 @@ export default function Rankings() {
         </div>
       </div>
 
-      <Footer />
     </div>
   );
 }

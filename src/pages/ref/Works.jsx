@@ -1,7 +1,6 @@
 // /albums and /songs directories.
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import Footer from '../../components/Footer';
 import { AlphaNav, ArtistList, Breadcrumbs, Cover, DataTable, Empty, PageMeta, Pager, WRAP } from '../../components/ref/ui';
 import { refGet, fmtDate, releaseType, yearOf, RELEASE_TYPES_PLURAL } from '../../lib/ref';
 
@@ -28,7 +27,7 @@ function Head({ title, crumbs, total, noun }) {
     <>
       <Breadcrumbs items={crumbs} />
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4 border-b-2 border-bone/90 pb-3">
-        <h1 className="font-display text-5xl uppercase leading-none sm:text-6xl">{title}</h1>
+        <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">{title}</h1>
         <p className="text-sm text-bone-dim">{total !== undefined ? `${total.toLocaleString('en-US')} ${noun}` : ' '}</p>
       </div>
     </>
@@ -87,7 +86,7 @@ export function Albums() {
                       <Link to={`/albums/${r.slug}`} className="group block"><Cover url={r.cover_url} title={r.title} type={r.release_type} className="group-hover:opacity-80" />
                         <p className="mt-2 line-clamp-2 text-sm font-semibold leading-snug text-bone group-hover:text-brand">{r.title}</p></Link>
                       <p className="mt-0.5 truncate text-xs text-bone-dim"><ArtistList list={r.primary_artists} max={2} /></p>
-                      <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.12em] text-bone-dim/80">{[yearOf(r.date), releaseType(r.release_type)].filter(Boolean).join(' · ')}</p>
+                      <p className="mt-1 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-bone-dim/80">{[yearOf(r.date), releaseType(r.release_type)].filter(Boolean).join(' · ')}</p>
                     </div>
                   ))}
                 </div>
@@ -95,7 +94,6 @@ export function Albums() {
         </div>
         {data && <div className="mt-6"><Pager page={data.page} per={data.per} total={data.total} onPage={(p) => set({ page: String(p) })} /></div>}
       </div>
-      <Footer />
     </div>
   );
 }
@@ -126,7 +124,6 @@ export function Songs() {
         </div>
         {data && <div className="mt-6"><Pager page={data.page} per={data.per} total={data.total} onPage={(p) => set({ page: String(p) })} /></div>}
       </div>
-      <Footer />
     </div>
   );
 }

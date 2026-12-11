@@ -3,7 +3,6 @@
 // grid / compact list, paging. State lives in the URL (shareable, crawlable).
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import Footer from '../../components/Footer';
 import { AlphaNav, Breadcrumbs, DataTable, Empty, PageMeta, Pager, Portrait, WRAP } from '../../components/ref/ui';
 import { refGet, CAREER_STATUS, KIND, yearsActive, fmtDate } from '../../lib/ref';
 import { locationOf } from '../../lib/place';
@@ -27,7 +26,7 @@ export default function Artists() {
   const f = data?.facets || {};
   const select = (key, label, options, fmt = (x) => x) => (
     <label className="flex flex-col gap-1">
-      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-bone-dim">{label}</span>
+      <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-bone-dim">{label}</span>
       <select value={params.get(key) || ''} onChange={(e) => set({ [key]: e.target.value })}
         className="border border-ink-line bg-ink px-2 py-1.5 text-sm text-bone focus:border-brand focus:outline-none">
         <option value="">All</option>
@@ -42,7 +41,7 @@ export default function Artists() {
       <div className={`${WRAP} py-8`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Artists' }]} />
         <div className="mt-3 flex flex-wrap items-end justify-between gap-4 border-b-2 border-bone/90 pb-3">
-          <h1 className="font-display text-5xl uppercase leading-none sm:text-6xl">Artists</h1>
+          <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Artists</h1>
           <p className="text-sm text-bone-dim">{data ? `${data.total.toLocaleString('en-US')} ${data.total === 1 ? 'artist' : 'artists'}` : ' '}</p>
         </div>
 
@@ -92,7 +91,7 @@ export default function Artists() {
                   {data.artists.map((a) => (
                     <Link key={a.id} to={`/artists/${a.slug}`} className="group block">
                       <Portrait image={a.image} name={a.name} className="aspect-[4/5] w-full" />
-                      <p className="mt-2 truncate font-display text-lg uppercase leading-tight text-bone group-hover:text-brand">{a.name}</p>
+                      <p className="mt-2 truncate text-[15px] font-semibold leading-tight text-bone group-hover:text-brand">{a.name}</p>
                       <p className="truncate text-xs text-bone-dim">{[yearsActive(a), a.hometown?.split(',')[0]].filter(Boolean).join(' · ') || KIND[a.kind]}</p>
                     </Link>
                   ))}
@@ -101,7 +100,6 @@ export default function Artists() {
         </div>
         {data && <div className="mt-6"><Pager page={data.page} per={data.per} total={data.total} onPage={(p) => set({ page: String(p) })} /></div>}
       </div>
-      <Footer />
     </div>
   );
 }

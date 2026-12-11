@@ -22,7 +22,7 @@ export default function PlaylistCard({ playlist }) {
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
       <div className="absolute bottom-0 left-0 right-0 p-4">
-        <h3 className="font-display text-xl uppercase tracking-wide text-bone drop-shadow-md">
+        <h3 className="text-lg font-bold leading-snug text-bone drop-shadow-md">
           {playlist.title}
         </h3>
         {playlist.description && (

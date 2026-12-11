@@ -3,7 +3,6 @@
 // of showing zeros.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import Footer from '../../components/Footer';
 import {
   ArtistList, ArtistName, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, Note, PageMeta, Portrait,
   SectionTitle, StatValue, WorkName, WRAP, BASIS,
@@ -56,7 +55,7 @@ export default function ArtistPage() {
   }, [slug]);
   if (state.loading) return <Loading />;
   if (state.error?.status === 301) return <Navigate to={`/artists/${state.error.redirect}`} replace />;
-  if (state.error) return <><NotFound kind="artist profile" backTo="/artists" backLabel="All artists" /><Footer /></>;
+  if (state.error) return <><NotFound kind="artist profile" backTo="/artists" backLabel="All artists" /></>;
   return <Profile d={state.d} />;
 }
 
@@ -89,8 +88,8 @@ function Profile({ d }) {
         <div className="grid gap-6 sm:grid-cols-[180px_1fr] lg:grid-cols-[220px_1fr_260px]">
           <Portrait image={a.image} name={a.name} eager className="aspect-[4/5] w-40 sm:w-full" />
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand">{KIND[a.kind] || 'Artist'}{a.career_status && a.career_status !== 'unknown' ? ` · ${CAREER_STATUS[a.career_status]}` : ''}</p>
-            <h1 className="mt-1 font-display text-[clamp(2.6rem,7vw,5rem)] uppercase leading-[0.88] text-bone">{a.name}</h1>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">{KIND[a.kind] || 'Artist'}{a.career_status && a.career_status !== 'unknown' ? ` · ${CAREER_STATUS[a.career_status]}` : ''}</p>
+            <h1 className="mt-1 text-[clamp(2.1rem,4.5vw,3.5rem)] font-extrabold leading-[1.05] tracking-tight text-bone">{a.name}</h1>
             {a.real_name && <p className="mt-2 text-sm text-bone-dim">{a.kind === 'person' ? 'Born ' : ''}<span className="text-bone">{a.real_name}</span></p>}
             <div className="mt-5">
               <Facts items={[
@@ -120,14 +119,14 @@ function Profile({ d }) {
             {d.overall && (
               <Link to={`/overalls/${d.overall.slug}`} className="group flex items-center justify-between border border-ink-line px-4 py-3 hover:border-brand">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-bone-dim">2K Overall rating</p>
+                  <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-bone-dim">2K Overall rating</p>
                   <p className="mt-0.5 text-[11px] text-bone-dim">Editorial opinion — not a statistic</p>
                 </div>
                 <span className="font-display text-4xl leading-none text-brand">{d.overall.overall}</span>
               </Link>
             )}
             <div className="border border-ink-line px-4 py-3 text-xs text-bone-dim">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em]">Profile</p>
+              <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em]">Profile</p>
               <p className="mt-1.5">{Object.values(d.sections || {}).filter((s) => s.status === 'complete').length} of 12 research sections complete{a.updated_at ? ` · updated ${fmtDate(a.updated_at.slice(0, 10), 'day')}` : ''}.</p>
               <Link to="/methodology" className="mt-1.5 inline-block font-bold uppercase tracking-wider text-brand hover:text-bone">How we research →</Link>
             </div>
@@ -143,7 +142,7 @@ function Profile({ d }) {
               const s = d.stats[c.key];
               return (
                 <div key={c.key} className="border-b border-r border-ink-line px-2.5 py-2.5 last:border-r-0 lg:border-b-0">
-                  <abbr title={c.label} className="block text-[10px] font-bold uppercase tracking-[0.12em] text-bone-dim no-underline">{c.abbr}</abbr>
+                  <abbr title={c.label} className="block text-[11.5px] font-semibold uppercase tracking-[0.06em] text-bone-dim no-underline">{c.abbr}</abbr>
                   <p className="mt-1 font-display text-[1.75rem] leading-none text-bone">
                     {c.compact && s?.value != null && s.basis !== 'unknown' ? <span title={`${num(s.value)} units`}>{compactUnits(s)}</span> : <StatValue s={s} />}
                   </p>
@@ -180,7 +179,6 @@ function Profile({ d }) {
         <Labels d={d} />
         <Sources d={d} />
       </main>
-      <Footer />
     </div>
   );
 }
@@ -317,7 +315,7 @@ function Awards({ d }) {
       </div>
       {d.honors && (
         <div>
-          <h3 className="font-display text-lg uppercase tracking-wide text-bone">Honors &amp; recognitions</h3>
+          <h3 className="text-[15px] font-bold text-bone">Honors &amp; recognitions</h3>
           <div className="mt-2">
             <DataTable rows={d.honors} defaultSort="year" defaultDir="desc" empty="No honors recorded." columns={[
               { key: 'year', label: 'Year', sort: (r) => r.year, firstDir: 'desc', render: (r) => `${r.year}${r.edition ? ` (${r.edition})` : ''}` },
@@ -422,7 +420,7 @@ function Labels({ d }) {
       </div>
       {groups.length > 0 && (
         <div>
-          <h3 className="font-display text-lg uppercase tracking-wide text-bone">Groups &amp; collectives</h3>
+          <h3 className="text-[15px] font-bold text-bone">Groups &amp; collectives</h3>
           <div className="mt-2">
             <DataTable rows={groups} defaultSort="from" columns={[
               { key: 'name', label: 'Name', sort: (g) => g.other?.name, render: (g) => <ArtistName a={g.other} className="font-semibold text-bone" /> },
@@ -471,7 +469,7 @@ function Sources({ d }) {
       <SourceList sources={d.sources} />
       {d.aggregates?.length > 0 && (
         <div>
-          <h3 className="font-display text-lg uppercase tracking-wide">Reported totals</h3>
+          <h3 className="text-[15px] font-bold">Reported totals</h3>
           <Note className="mt-1">Totals cited from a source while detailed research is incomplete. They are shown with <sup className="font-bold text-brand">R</sup> and never added to researched records.</Note>
           <div className="mt-2"><DataTable rows={d.aggregates} defaultSort="label" columns={[
             { key: 'label', label: 'Statistic', sort: (x) => x.label },
@@ -482,7 +480,7 @@ function Sources({ d }) {
         </div>
       )}
       <div>
-        <h3 className="font-display text-lg uppercase tracking-wide">Research status</h3>
+        <h3 className="text-[15px] font-bold">Research status</h3>
         <div className="mt-2 grid gap-px border border-ink-line bg-ink-line text-xs sm:grid-cols-3 lg:grid-cols-6">
           {Object.keys(SECTION_NAMES).map((k) => {
             const s = d.sections?.[k];

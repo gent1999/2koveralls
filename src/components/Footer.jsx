@@ -39,7 +39,7 @@ export default function Footer() {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
             {COLUMNS.map((c) => (
               <div key={c.title}>
-                <p className="border-b border-ink-line pb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-bone-dim">{c.title}</p>
+                <p className="border-b border-ink-line pb-2 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-bone-dim">{c.title}</p>
                 <ul className="mt-3 space-y-2">
                   {c.links.map((l) => <li key={l.to}><Link to={l.to} className="text-sm text-bone/85 hover:text-brand">{l.label}</Link></li>)}
                 </ul>

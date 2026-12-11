@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
-import Footer from '../components/Footer';
 import ArticleCard from '../components/ArticleCard';
 import { generateNewsUrl } from '../utils/slugify';
 
@@ -18,6 +17,7 @@ function News() {
     try {
       const response = await fetch(`${API_URL}/api/lowkeygrid/articles`);
       const data = await response.json();
+      if (!response.ok || !Array.isArray(data)) throw new Error(data?.message || `HTTP ${response.status}`);
       setArticles(data);
     } catch (error) {
       setError('Failed to fetch articles');
@@ -37,7 +37,7 @@ function News() {
       </Helmet>
 
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-        <h1 className="font-display text-4xl uppercase text-bone sm:text-5xl">Articles</h1>
+        <h1 className="text-4xl font-extrabold tracking-tight text-bone sm:text-5xl">Articles</h1>
         <p className="mt-2 text-sm text-bone-dim">News, rating updates, and rap culture coverage.</p>
 
         {loading ? (
@@ -59,7 +59,6 @@ function News() {
         )}
       </div>
 
-      <Footer />
     </div>
   );
 }

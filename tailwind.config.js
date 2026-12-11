@@ -19,7 +19,7 @@ export default {
         },
         bone: {
           DEFAULT: '#f4f2ee',
-          dim: '#a8a5a0',
+          dim: '#b3b0aa',
         },
         brand: {
           DEFAULT: '#f97316',

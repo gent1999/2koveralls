@@ -6,7 +6,6 @@ import remarkGfm from 'remark-gfm';
 import SpotifyEmbed from '../components/SpotifyEmbed';
 import HilltopMultiBanner from '../components/HilltopMultiBanner';
 import HilltopMobileBanner from '../components/HilltopMobileBanner';
-import Footer from '../components/Footer';
 import { CATEGORY_LABELS } from '../components/ArticleCard';
 import { generateNewsUrl } from '../utils/slugify';
 import { stripMarkdown } from '../utils/markdownUtils';
@@ -122,8 +121,8 @@ function NewsDetail() {
 
         <HilltopMobileBanner />
 
-        <span className="text-xs font-bold uppercase tracking-wider text-brand">{categoryLabel}</span>
-        <h1 className="mt-2 font-display text-4xl uppercase leading-tight text-bone sm:text-5xl">{article.title}</h1>
+        <span className="mt-6 block text-xs font-bold uppercase tracking-wider text-brand">{categoryLabel}</span>
+        <h1 className="mt-2 text-3xl font-extrabold leading-tight tracking-tight text-bone sm:text-[2.6rem] sm:leading-[1.12]">{article.title}</h1>
 
         <div className="mb-8 mt-4 flex items-center gap-4 text-sm">
           <p className="text-bone-dim">By <span className="font-medium text-bone">{article.author}</span></p>
@@ -201,7 +200,7 @@ function NewsDetail() {
 
           {article.spotify_url && (
             <div className="mt-8">
-              <h2 className="mb-4 font-display text-2xl uppercase text-bone">Listen on Spotify</h2>
+              <h2 className="mb-4 text-xl font-bold text-bone">Listen on Spotify</h2>
               <div className="overflow-hidden">
                 <iframe
                   src={article.spotify_url.replace('open.spotify.com', 'open.spotify.com/embed')}
@@ -217,7 +216,7 @@ function NewsDetail() {
 
           {article.youtube_url && (
             <div className="mt-8">
-              <h2 className="mb-4 font-display text-2xl uppercase text-bone">Watch on YouTube</h2>
+              <h2 className="mb-4 text-xl font-bold text-bone">Watch on YouTube</h2>
               <div className="aspect-video overflow-hidden">
                 <iframe
                   src={article.youtube_url.replace('watch?v=', 'embed/').replace('youtu.be/', 'youtube.com/embed/')}
@@ -234,7 +233,7 @@ function NewsDetail() {
 
           {article.soundcloud_url && (
             <div className="mt-8">
-              <h2 className="mb-4 font-display text-2xl uppercase text-bone">Listen on SoundCloud</h2>
+              <h2 className="mb-4 text-xl font-bold text-bone">Listen on SoundCloud</h2>
               <div className="overflow-hidden">
                 <iframe
                   width="100%"
@@ -271,7 +270,7 @@ function NewsDetail() {
 
       {moreArticles.length > 0 && (
         <div className="mx-auto max-w-6xl border-t border-ink-line px-4 py-16 sm:px-6 lg:px-8">
-          <h2 className="mb-8 font-display text-3xl uppercase text-bone">More Coverage</h2>
+          <h2 className="mb-8 text-2xl font-bold text-bone">More Coverage</h2>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {moreArticles.map((a) => (
               <Link
@@ -301,7 +300,6 @@ function NewsDetail() {
         </div>
       )}
 
-      <Footer />
     </div>
   );
 }

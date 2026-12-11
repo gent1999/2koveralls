@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { initGA } from './utils/analytics';
-import SiteHeader from './components/ref/SiteHeader';
+import PublicLayout from './components/ref/PublicLayout';
 import Home from './pages/Home';
 import About from './pages/About';
 import Contact from './pages/Contact';
@@ -43,17 +43,12 @@ import ResearchHome from './pages/admin/research/ResearchHome';
 import ArtistWorkspace from './pages/admin/research/ArtistWorkspace';
 import DuplicatesPage from './pages/admin/research/DuplicatesPage';
 
-// The admin "command center" owns its own dark sidebar shell — the public
-// marketing nav (sticky, z-50) would stack on top of it and doesn't belong
-// on an authenticated tool anyway.
 function AppShell() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith('/admin');
 
-  return (
-    <div className="min-h-screen bg-ink">
-      {!isAdmin && <SiteHeader />}
-      <Routes>
+  const routes = (
+    <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
@@ -103,6 +98,12 @@ function AppShell() {
         <Route path="/admin/finance/transactions" element={<FinanceTransactions />} />
         <Route path="/admin/finance/sources" element={<FinanceSources />} />
       </Routes>
+  );
+  // Public pages share the header, sidebar and footer; the admin panel and
+  // Research Center keep their own shell.
+  return (
+    <div className="min-h-screen bg-ink">
+      {isAdmin ? routes : <PublicLayout>{routes}</PublicLayout>}
     </div>
   );
 }

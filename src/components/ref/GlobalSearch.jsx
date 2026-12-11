@@ -72,7 +72,7 @@ export default function GlobalSearch({ size = 'md', placeholder = 'Search artist
             const head = it.group !== lastGroup; lastGroup = it.group;
             return (
               <div key={it.key}>
-                {head && <p className="border-t border-ink-line px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[0.14em] text-brand first:border-0">{it.group}</p>}
+                {head && <p className="border-t border-ink-line px-3 pb-1 pt-2 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-brand first:border-0">{it.group}</p>}
                 <Link to={it.to} role="option" aria-selected={hi === i} onClick={() => { setOpen(false); setQ(''); onNavigate?.(); }}
                   className={`flex items-baseline justify-between gap-3 px-3 py-1.5 text-sm ${hi === i ? 'bg-brand/15 text-bone' : 'text-bone hover:bg-ink-raised'}`}>
                   <span className="truncate font-semibold">{it.title}</span>

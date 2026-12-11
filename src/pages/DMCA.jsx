@@ -1,4 +1,3 @@
-import Footer from '../components/Footer';
 
 export default function DMCA() {
   return (
@@ -64,7 +63,6 @@ export default function DMCA() {
         </div>
       </div>
 
-      <Footer />
     </div>
   );
 }

@@ -6,7 +6,6 @@ import remarkGfm from 'remark-gfm';
 import SpotifyEmbed from '../components/SpotifyEmbed';
 import HilltopMultiBanner from '../components/HilltopMultiBanner';
 import HilltopMobileBanner from '../components/HilltopMobileBanner';
-import Footer from '../components/Footer';
 import OverallCard from '../components/OverallCard';
 import ArticleCard from '../components/ArticleCard';
 import MovementBadge from '../components/MovementBadge';
@@ -127,7 +126,7 @@ function OverallDetail() {
           </div>
 
           <div>
-            <h1 className="font-display text-4xl uppercase leading-none text-bone sm:text-5xl">{overall.title}</h1>
+            <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-bone sm:text-5xl">{overall.title}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-bone-dim">
               {overall.artist_tier && <TierBadge tier={overall.artist_tier} />}
               {overall.location && <span>{overall.location}</span>}
@@ -170,7 +169,7 @@ function OverallDetail() {
             {/* HONORS & RECOGNITIONS (published, verified research only; hidden when none) */}
             {honors.length > 0 && (
               <div id="honors" className="scroll-mt-24">
-                <h2 className="font-display text-2xl uppercase text-bone">Honors &amp; Recognitions</h2>
+                <h2 className="text-xl font-bold text-bone">Honors &amp; Recognitions</h2>
                 <ul className="mt-4 divide-y divide-ink-line border border-ink-line bg-ink-soft">
                   {honors.map((h) => (
                     <li key={`${h.program_slug}-${h.year}-${h.edition || ''}`} className="flex items-baseline gap-4 px-4 py-3">
@@ -190,7 +189,7 @@ function OverallDetail() {
 
             {/* WHY */}
             <div id="why" className="scroll-mt-24">
-              <h2 className="font-display text-2xl uppercase text-bone">Why {overall.overall ?? ''}?</h2>
+              <h2 className="text-xl font-bold text-bone">Why {overall.overall ?? ''}?</h2>
               <div className="mt-4 max-w-none">
                 <ReactMarkdown
                   remarkPlugins={[remarkGfm]}
@@ -215,7 +214,7 @@ function OverallDetail() {
             {/* ATTRIBUTES */}
             {attributes.length > 0 && (
               <div>
-                <h2 className="font-display text-2xl uppercase text-bone">Attributes</h2>
+                <h2 className="text-xl font-bold text-bone">Attributes</h2>
                 <div className="mt-4 space-y-3">
                   {attributes.map(([label, value]) => (
                     <div key={label}>
@@ -235,7 +234,7 @@ function OverallDetail() {
             {/* RATING HISTORY */}
             {history?.timeline?.length > 1 && (
               <div>
-                <h2 className="font-display text-2xl uppercase text-bone">Rating History</h2>
+                <h2 className="text-xl font-bold text-bone">Rating History</h2>
                 <div className="mt-4 border border-ink-line bg-ink-soft p-4">
                   <RatingHistoryChart timeline={history.timeline} />
                 </div>
@@ -245,7 +244,7 @@ function OverallDetail() {
             {/* RELATED COVERAGE */}
             {related.articles.length > 0 && (
               <div>
-                <h2 className="font-display text-2xl uppercase text-bone">Related Coverage</h2>
+                <h2 className="text-xl font-bold text-bone">Related Coverage</h2>
                 <div className="mt-4 flex flex-col gap-3">
                   {related.articles.map((a) => (
                     <ArticleCard key={a.id} article={a} to={generateNewsUrl(a.id, a.title)} />
@@ -257,7 +256,7 @@ function OverallDetail() {
             {/* RELATED ARTISTS */}
             {related.artists.length > 0 && (
               <div>
-                <h2 className="font-display text-2xl uppercase text-bone">Related Artists</h2>
+                <h2 className="text-xl font-bold text-bone">Related Artists</h2>
                 <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
                   {related.artists.map((o) => (
                     <OverallCard key={o.id} overall={o} size="small" />
@@ -279,7 +278,6 @@ function OverallDetail() {
         </div>
       </div>
 
-      <Footer />
     </div>
   );
 }

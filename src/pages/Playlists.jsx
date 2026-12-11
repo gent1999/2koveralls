@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
-import Footer from '../components/Footer';
 import PlaylistCard from '../components/PlaylistCard';
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -25,7 +24,7 @@ export default function Playlists() {
       </Helmet>
 
       <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-        <h1 className="font-display text-4xl uppercase text-bone sm:text-5xl">AUX</h1>
+        <h1 className="text-4xl font-extrabold tracking-tight text-bone sm:text-5xl">AUX</h1>
         <p className="mt-2 text-sm text-bone-dim">What we're playing right now.</p>
 
         <div className="mt-8">
@@ -47,7 +46,6 @@ export default function Playlists() {
         </div>
       </div>
 
-      <Footer />
     </div>
   );
 }

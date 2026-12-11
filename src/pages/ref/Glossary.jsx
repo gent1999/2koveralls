@@ -1,6 +1,5 @@
 // /glossary and /methodology — public definitions, from docs/STATISTICS.md (Server2K).
 import { Link } from 'react-router-dom';
-import Footer from '../../components/Footer';
 import { Breadcrumbs, PageMeta, SectionTitle, WRAP } from '../../components/ref/ui';
 
 const TERMS = [
@@ -36,7 +35,7 @@ export function Glossary() {
       <PageMeta title="Statistical Glossary" path="/glossary" description="Definitions of every statistic on 2K Overalls: Hot 100 entries, peaks, weeks, RIAA certifications, certified units, awards and more." />
       <div className={`${WRAP} max-w-5xl py-8`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Glossary' }]} />
-        <h1 className="mt-3 border-b-2 border-bone/90 pb-3 font-display text-5xl uppercase leading-none sm:text-6xl">Statistical glossary</h1>
+        <h1 className="mt-3 border-b-2 border-bone/90 pb-3 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Statistical glossary</h1>
         <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-bone/85">Every figure on 2K Overalls is counted from individually researched and cited records — never typed in as a total. These are the definitions behind the abbreviations used in the tables. See also <Link to="/methodology" className="text-brand hover:underline">data sources &amp; methodology</Link>.</p>
         <section className="mt-10">
           <SectionTitle>How sure is a number?</SectionTitle>
@@ -62,22 +61,21 @@ export function Glossary() {
           </dl>
         </section>
       </div>
-      <Footer />
     </div>
   );
 }
 
 export function Methodology() {
-  const Item = ({ title, children }) => (
-    <section className="mt-10"><SectionTitle>{title}</SectionTitle><div className="mt-3 space-y-3 text-[15px] leading-relaxed text-bone/85">{children}</div></section>
+  const Item = ({ id, title, children }) => (
+    <section className="mt-10"><SectionTitle id={id}>{title}</SectionTitle><div className="mt-3 space-y-3 text-[15px] leading-relaxed text-bone/85">{children}</div></section>
   );
   return (
     <div className="bg-ink text-bone">
       <PageMeta title="Data Sources & Methodology" path="/methodology" description="How 2K Overalls researches and cites hip-hop statistics — and how facts are kept separate from ratings." />
       <div className={`${WRAP} max-w-4xl py-8`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Methodology' }]} />
-        <h1 className="mt-3 border-b-2 border-bone/90 pb-3 font-display text-5xl uppercase leading-none sm:text-6xl">Data sources &amp; methodology</h1>
-        <Item title="Researched, not scraped">
+        <h1 className="mt-3 border-b-2 border-bone/90 pb-3 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Data sources &amp; methodology</h1>
+        <Item id="data-sources" title="Researched, not scraped">
           <p>Every record — a release, a chart run, a certification, an award nomination — is entered and checked by a researcher, with at least one cited source. Nothing is imported automatically, and no statistic is invented or estimated.</p>
           <p>Typical sources include Billboard chart archives, the RIAA Gold &amp; Platinum database, the Recording Academy, label and distributor announcements, and reputable music press. Each artist page lists the sources behind its records, with the date each was consulted.</p>
         </Item>
@@ -103,7 +101,6 @@ export function Methodology() {
           <p>Spotted an error or have a better source? <Link to="/contact" className="text-brand hover:underline">Contact us</Link> with a link to the source and we will review it.</p>
         </Item>
       </div>
-      <Footer />
     </div>
   );
 }
