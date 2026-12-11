@@ -24,14 +24,14 @@ export default function SiteHeader() {
     ro.observe(el); return () => ro.disconnect();
   }, []);
   useEffect(() => { setMenu(false); }, [pathname]);
-  const navCls = ({ isActive }) => `relative px-3 py-2 text-[13px] font-bold uppercase tracking-[0.12em] transition-colors ${isActive ? 'text-bone after:absolute after:inset-x-3 after:-bottom-[13px] after:h-[3px] after:bg-brand' : 'text-bone-dim hover:text-bone'}`;
+  const navCls = ({ isActive }) => `relative px-3 py-2 text-[13px] font-bold uppercase tracking-[0.12em] transition-colors ${isActive ? 'text-bone after:absolute after:inset-x-3 after:-bottom-[12px] after:h-[2px] after:bg-brand' : 'text-bone-dim hover:text-bone'}`;
 
   return (
-    <header ref={hdr} className="sticky top-0 z-50 border-b-2 border-brand bg-ink/95 backdrop-blur supports-[backdrop-filter]:bg-ink/85">
+    <header ref={hdr} className="sticky top-0 z-50 border-b border-brand bg-ink/95 backdrop-blur supports-[backdrop-filter]:bg-ink/85">
       <div className={`${WRAP} flex h-14 items-center gap-4 lg:gap-8`}>
         <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="2K Overalls home">
           <img src={logo} alt="" className="h-8 w-auto" width="32" height="32" />
-          <span className="hidden font-display text-xl uppercase leading-none tracking-wide text-bone sm:block">2K Overalls</span>
+          <span className="hidden whitespace-nowrap font-display text-lg uppercase leading-none tracking-wide text-brand sm:block">Rap has stats now.</span>
         </Link>
         <nav className="hidden items-center lg:flex" aria-label="Database">
           {PRIMARY_NAV.map((l) => <NavLink key={l.to} to={l.to} className={navCls}>{l.label}</NavLink>)}
