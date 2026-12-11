@@ -3,8 +3,8 @@
 // function, so there's no UA check needed.
 export default async function handler(req, res) {
   const url = 'https://2koveralls.com/';
-  const title = '2koveralls - Underground Hip Hop News & 2K Rapper Ratings';
-  const description = 'Your source for underground hip-hop news, 2K rapper overall ratings, exclusive interviews, and music culture. Stay updated with daily rap & hip-hop content.';
+  const title = '2K Overalls — The Hip-Hop Reference Database | Rap Has Stats Now';
+  const description = 'Explore the numbers behind the culture. Artist career statistics, discographies, chart history, certifications, awards and more.';
   const image = 'https://2koveralls.com/2koveralls_banner.png';
 
   const html = `<!DOCTYPE html>
@@ -25,7 +25,7 @@ export default async function handler(req, res) {
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1672">
   <meta property="og:image:height" content="941">
-  <meta property="og:site_name" content="2koveralls">
+  <meta property="og:site_name" content="2K Overalls">
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
@@ -38,7 +38,7 @@ export default async function handler(req, res) {
   <h1>${title}</h1>
   <p>${description}</p>
   <img src="${image}" alt="2koveralls" style="max-width: 100%; height: auto;">
-  <p><a href="/">Visit 2koveralls</a></p>
+  <nav><a href="/artists">Artists</a> · <a href="/albums">Albums</a> · <a href="/songs">Songs</a> · <a href="/labels">Labels</a> · <a href="/news">Articles</a> · <a href="/glossary">Glossary</a></nav>
 </body>
 </html>`;
 

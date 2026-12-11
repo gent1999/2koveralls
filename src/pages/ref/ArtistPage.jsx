@@ -233,7 +233,7 @@ function Discography({ d }) {
           { key: 'date', label: 'Released', sort: (r) => r.date, className: 'whitespace-nowrap', render: (r) => fmtDate(r.date, r.precision) || '—' },
           { key: 'title', label: 'Title', sort: (r) => r.title, render: (r) => (
             <span className="flex items-center gap-2.5">
-              <span className="w-8 shrink-0"><Cover url={r.cover_url} title={r.title} type={r.release_type} className="!p-0 [&>span]:hidden" /></span>
+              {r.cover_url && <img src={r.cover_url} alt="" loading="lazy" className="h-8 w-8 shrink-0 object-cover" />}
               <span className="min-w-0"><WorkName w={{ ...r, type: 'release' }} className="font-semibold text-bone" />{r.edition_name && <span className="ml-1 text-xs text-bone-dim">({r.edition_name})</span>}</span>
             </span>) },
           { key: 'type', label: 'Type', sort: (r) => r.release_type, render: (r) => releaseType(r.release_type) },

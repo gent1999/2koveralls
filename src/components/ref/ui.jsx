@@ -283,15 +283,16 @@ export function PreviewBanner({ preview, onToggle, mode }) {
   if (!preview && mode !== 'published') return null;
   return (
     <div className="border-b border-brand/60 bg-brand/15 text-[12px] text-bone">
-      <div className={`${WRAP} flex flex-wrap items-center justify-between gap-2 py-1.5`}>
-        <span>
+      <div className={`${WRAP} flex items-center justify-between gap-2 py-1.5`}>
+        <span className="min-w-0 flex-1">
           <b className="mr-1 uppercase tracking-wider text-brand">Review preview.</b>
-          {mode === 'published'
+          <span className="sm:hidden">{mode === 'published' ? 'Public view.' : 'Draft research shown.'}</span>
+          <span className="hidden sm:inline">{mode === 'published'
             ? 'Showing exactly what the public would see: published sections and verified records only.'
-            : 'Includes unpublished sections and unverified records so the design can be reviewed with real research. Production never shows these.'}
+            : 'Includes unpublished sections and unverified records so the design can be reviewed with real research. Production never shows these.'}</span>
         </span>
         <button type="button" onClick={onToggle} className="border border-brand px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-brand hover:bg-brand hover:text-ink">
-          {mode === 'published' ? 'Show draft research' : 'Show published only'}
+          {mode === 'published' ? 'Show drafts' : 'Published only'}
         </button>
       </div>
     </div>
