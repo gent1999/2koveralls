@@ -49,7 +49,7 @@ export default function Home() {
 
       <div className={`${WRAP} grid gap-6 py-6 lg:grid-cols-2 lg:gap-5 lg:py-8`}>
         {/* ── LEFT: the database ── */}
-        <section className="flex min-w-0 flex-col border border-ink-line bg-ink-soft/40 p-4 sm:p-5" aria-labelledby="home-db">
+        <section className="flex min-w-0 flex-col" aria-labelledby="home-db">
           <div className="flex items-end justify-between gap-4">
             <div>
               <p className={eyebrow}>The hip-hop reference database</p>
@@ -121,14 +121,19 @@ export default function Home() {
 }
 
 function ArtistCard({ a }) {
-  const sub = [yearsActive(a), a.releases ? `${a.releases} release${a.releases === 1 ? '' : 's'}` : null].filter(Boolean).join(' · ');
   return (
     <Link to={`/artists/${a.slug}`} className="group block min-w-0">
-      <Portrait image={a.image} name={a.name} className="aspect-[4/5] w-full" sizes="(min-width: 1024px) 130px, 45vw" />
+      {a.image ? <Portrait image={a.image} name={a.name} className="aspect-[4/5] w-full" sizes="(min-width: 1024px) 130px, 45vw" /> : (
+        <div className="relative flex aspect-[4/5] w-full items-end overflow-hidden border border-ink-line bg-[#141414] p-2" role="img" aria-label={`${a.name} (no portrait yet)`}>
+          <span className="absolute right-0 top-0 h-3 w-3 bg-brand" aria-hidden />
+          <span className="line-clamp-3 font-display text-2xl uppercase leading-[0.9] text-bone/25">{a.name}</span>
+        </div>
+      )}
       <div className="mt-1.5 flex items-start gap-1">
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-[17px] uppercase leading-tight text-bone group-hover:text-brand">{a.name}</p>
-          <p className="truncate text-[11px] text-bone-dim">{sub || ' '}</p>
+          <p className="truncate text-[11px] leading-snug text-bone-dim">{yearsActive(a) || ' '}</p>
+          <p className="truncate text-[11px] leading-snug text-bone-dim">{a.releases ? `${a.releases} release${a.releases === 1 ? '' : 's'}` : ' '}</p>
         </div>
         <span className="pt-0.5 text-sm font-bold text-brand transition-transform group-hover:translate-x-0.5" aria-hidden>→</span>
       </div>
