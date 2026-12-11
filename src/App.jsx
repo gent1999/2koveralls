@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { initGA } from './utils/analytics';
-import Navbar from './components/Navbar';
+import SiteHeader from './components/ref/SiteHeader';
 import Home from './pages/Home';
 import About from './pages/About';
 import Contact from './pages/Contact';
@@ -17,6 +17,13 @@ import Overalls from './pages/Overalls';
 import OverallDetail from './pages/OverallDetail';
 import Rankings from './pages/Rankings';
 import Playlists from './pages/Playlists';
+import Artists from './pages/ref/Artists';
+import ArtistPage from './pages/ref/ArtistPage';
+import { Albums, Songs } from './pages/ref/Works';
+import { AlbumPage, SongPage } from './pages/ref/WorkPages';
+import { LabelsIndex, LabelPage } from './pages/ref/Labels';
+import SearchPage from './pages/ref/SearchPage';
+import { Glossary, Methodology } from './pages/ref/Glossary';
 import AdminLogin from './pages/admin/AdminLogin';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import OverallsList from './pages/admin/OverallsList';
@@ -45,7 +52,7 @@ function AppShell() {
 
   return (
     <div className="min-h-screen bg-ink">
-      {!isAdmin && <Navbar />}
+      {!isAdmin && <SiteHeader />}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
@@ -61,6 +68,19 @@ function AppShell() {
         <Route path="/overalls/:slug" element={<OverallDetail />} />
         <Route path="/rankings" element={<Rankings />} />
         <Route path="/playlists" element={<Playlists />} />
+
+        {/* Reference database */}
+        <Route path="/artists" element={<Artists />} />
+        <Route path="/artists/:slug" element={<ArtistPage />} />
+        <Route path="/albums" element={<Albums />} />
+        <Route path="/albums/:slug" element={<AlbumPage />} />
+        <Route path="/songs" element={<Songs />} />
+        <Route path="/songs/:slug" element={<SongPage />} />
+        <Route path="/labels" element={<LabelsIndex />} />
+        <Route path="/labels/:slug" element={<LabelPage />} />
+        <Route path="/search" element={<SearchPage />} />
+        <Route path="/glossary" element={<Glossary />} />
+        <Route path="/methodology" element={<Methodology />} />
 
         {/* Admin Routes */}
         <Route path="/admin/login" element={<AdminLogin />} />

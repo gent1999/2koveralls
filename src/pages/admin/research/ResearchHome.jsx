@@ -5,6 +5,7 @@ import { MetricCard } from '../../../components/admin/ui';
 import { rapi } from './api';
 import { useAdmin, SECTION_LABELS, Toasts } from './ArtistWorkspace';
 import { ActivityList, ago } from './panels';
+import FeaturedPanel from './FeaturedPanel';
 
 const SECTION_KEYS = Object.keys(SECTION_LABELS);
 
@@ -177,6 +178,7 @@ export default function ResearchHome() {
         </div>
         <div className="space-y-3">
           <AddArtist onCreated={open} />
+          <FeaturedPanel />
           <div className="border border-ink-line bg-ink-soft">
             <div className="border-b border-ink-line px-3 py-2 font-display text-sm uppercase tracking-wide text-bone">Needs attention</div>
             <div className="max-h-56 overflow-y-auto">

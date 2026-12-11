@@ -1,0 +1,183 @@
+// /albums/:slug and /songs/:slug.
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import Footer from '../../components/Footer';
+import { ArtistList, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, PageMeta, SectionTitle, WorkName, WRAP } from '../../components/ref/ui';
+import { AwardTable, CertTable, ChartTable, StreamTable } from '../../components/ref/tables';
+import { SourceList } from './ArtistPage';
+import { refGet, fmtDate, releaseType, num, titleCase, SITE, certLevel, yearOf } from '../../lib/ref';
+
+function useRefData(path) {
+  const [state, setState] = useState({ loading: true });
+  useEffect(() => {
+    setState({ loading: true });
+    refGet(path).then((d) => setState({ d })).catch((e) => setState({ error: e }));
+  }, [path]);
+  return state;
+}
+const dur = (s) => (s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : null);
+
+function Block({ id, title, rows, children }) {
+  if (!rows?.length) return null;
+  return <section><SectionTitle id={id} count={rows.length}>{title}</SectionTitle><div className="mt-3">{children}</div></section>;
+}
+
+function Highlights({ charts, certs }) {
+  const best = (slug) => charts.filter((c) => c.chart === slug && c.peak_position).sort((a, b) => a.peak_position - b.peak_position)[0];
+  const cur = certs.filter((c) => c.is_current).sort((a, b) => (b.units || 0) - (a.units || 0))[0];
+  const cells = [
+    { label: 'Billboard 200 peak', v: best('billboard-200')?.peak_position },
+    { label: 'Hot 100 peak', v: best('billboard-hot-100')?.peak_position },
+    { label: 'Chart weeks', v: charts.length ? charts.reduce((n, c) => n + (c.weeks_on_chart || 0), 0) || null : null, hint: 'Total weeks across listed chart runs' },
+    { label: 'RIAA', v: cur ? certLevel(cur) : null },
+  ].filter((c) => c.v !== null && c.v !== undefined);
+  if (!cells.length) return null;
+  return (
+    <div className="mt-5 grid grid-cols-2 border-y-2 border-bone/90 sm:grid-cols-4">
+      {cells.map((c) => (
+        <div key={c.label} className="border-r border-ink-line px-3 py-2.5 last:border-r-0" title={c.hint}>
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-bone-dim">{c.label}</p>
+          <p className="mt-1 font-display text-3xl leading-none">{typeof c.v === 'number' && c.label.includes('peak') ? `#${c.v}` : c.v}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function AlbumPage() {
+  const { slug } = useParams();
+  const st = useRefData(`/releases/${encodeURIComponent(slug)}`);
+  if (st.loading) return <Loading />;
+  if (st.error?.status === 301) return <Navigate to={`/albums/${st.error.redirect}`} replace />;
+  if (st.error) return <><NotFound kind="release" backTo="/albums" backLabel="All albums" /><Footer /></>;
+  const { release: r, tracklist, labels, charts, certifications, sales, awards, streaming, sources } = st.d;
+  const artists = r.primary_artists.map((a) => a.name).join(', ');
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'MusicAlbum', name: r.title, url: `${SITE}/albums/${r.slug}`,
+    ...(artists ? { byArtist: r.primary_artists.map((a) => ({ '@type': 'MusicGroup', name: a.name, ...(a.slug ? { url: `${SITE}/artists/${a.slug}` } : {}) })) } : {}),
+    ...(r.date && r.precision === 'day' ? { datePublished: r.date } : {}),
+    ...(r.cover_url ? { image: r.cover_url } : {}),
+    albumReleaseType: { studio_album: 'AlbumRelease', ep: 'EPRelease', single: 'SingleRelease' }[r.release_type] ? `https://schema.org/${{ studio_album: 'AlbumRelease', ep: 'EPRelease', single: 'SingleRelease' }[r.release_type]}` : undefined,
+    ...(tracklist.length ? { numTracks: tracklist.length } : {}),
+  };
+  const discs = new Set(tracklist.map((t) => t.disc)).size > 1;
+  return (
+    <div className="bg-ink text-bone">
+      <PageMeta title={`${r.title}${artists ? ` by ${artists}` : ''} — ${releaseType(r.release_type)}${yearOf(r.date) ? ` (${yearOf(r.date)})` : ''}`} path={`/albums/${r.slug}`} image={r.cover_url}
+        description={`${r.title}${artists ? ` by ${artists}` : ''}: ${releaseType(r.release_type).toLowerCase()} released ${fmtDate(r.date, r.precision, { long: true }) || 'date unknown'}. Tracklist, chart history and certifications.`} type="music.album" jsonLd={ld} />
+      <div className={`${WRAP} pt-6`}>
+        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Albums', to: '/albums' }, ...(r.primary_artists[0]?.slug ? [{ label: r.primary_artists[0].name, to: `/artists/${r.primary_artists[0].slug}` }] : []), { label: r.title }]} />
+        <header className="mt-4 grid gap-6 sm:grid-cols-[200px_1fr] lg:grid-cols-[260px_1fr]">
+          <Cover url={r.cover_url} title={r.title} type={r.release_type} eager />
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand">{releaseType(r.release_type)}{r.edition_name ? ` · ${r.edition_name}` : ''}</p>
+            <h1 className="mt-1 font-display text-[clamp(2.2rem,6vw,4.5rem)] uppercase leading-[0.9]">{r.title}</h1>
+            <p className="mt-2 text-lg text-bone/90"><ArtistList list={r.primary_artists} empty="Unknown artist" />
+              {r.featured_artists?.length > 0 && <span className="text-bone-dim"> feat. <ArtistList list={r.featured_artists} /></span>}</p>
+            <div className="mt-5"><Facts items={[
+              { label: 'Released', value: fmtDate(r.date, r.precision, { long: true }) },
+              { label: 'Labels', value: labels.length ? labels.map((l, i) => <span key={l.id}>{i > 0 && ', '}<Link to={`/labels/${l.slug}`} className="hover:text-brand hover:underline">{l.name}</Link>{l.role && l.role !== 'label' ? <span className="text-bone-dim"> ({titleCase(l.role)})</span> : null}</span>) : null },
+              { label: 'Tracks', value: tracklist.length ? `${tracklist.length}${tracklist.some((t) => t.duration) ? ` · ${dur(tracklist.reduce((n, t) => n + (t.duration || 0), 0))}` : ''}` : null },
+              { label: 'Edition of', value: r.parent ? <WorkName w={r.parent} /> : null },
+              { label: 'Editions', value: r.editions?.length ? r.editions.map((e, i) => <span key={e.id}>{i > 0 && ', '}<WorkName w={e} />{e.edition_name ? ` (${e.edition_name})` : ''}</span>) : null },
+              { label: 'UPC', value: r.upc },
+            ]} /></div>
+            <Highlights charts={charts} certs={certifications} />
+          </div>
+        </header>
+      </div>
+      <main className={`${WRAP} mt-10 space-y-12`}>
+        <section>
+          <SectionTitle id="tracklist" count={tracklist.length || undefined}>Tracklist</SectionTitle>
+          <div className="mt-3">{tracklist.length ? (
+            <DataTable rows={tracklist} defaultSort="n" dense columns={[
+              { key: 'n', label: '#', align: 'right', sort: (t) => t.disc * 1000 + t.number, render: (t) => <span className="text-bone-dim">{discs ? `${t.disc}-` : ''}{t.number}</span> },
+              { key: 'title', label: 'Title', render: (t) => <><WorkName w={t.song} className="font-semibold text-bone" />{t.version && <span className="ml-1 text-xs text-bone-dim">({t.version})</span>}{t.bonus && <span className="ml-1.5 text-[10px] font-bold uppercase text-brand">Bonus</span>}</> },
+              { key: 'feat', label: 'Featuring', render: (t) => <ArtistList list={t.featured_artists} max={3} /> },
+              { key: 'prod', label: 'Producers', render: (t) => <ArtistList list={t.producers} max={3} />, hideSm: true },
+              { key: 'dur', label: 'Length', align: 'right', render: (t) => dur(t.duration) || <span className="text-bone-dim/60">—</span> },
+            ]} />
+          ) : <Empty>Tracklist not published yet.</Empty>}</div>
+        </section>
+        <Block id="charts" title="Chart history" rows={charts}><ChartTable rows={charts} /></Block>
+        <Block id="certifications" title="Certifications" rows={certifications}><CertTable rows={certifications} /></Block>
+        <Block id="sales" title="Sales" rows={sales}>
+          <DataTable rows={sales} defaultSort="end" columns={[
+            { key: 'period', label: 'Period', render: (x) => titleCase(x.period) },
+            { key: 'units', label: 'Equivalent album units', abbr: 'UNITS', align: 'right', render: (x) => num(x.equivalent_units) },
+            { key: 'pure', label: 'Pure sales', abbr: 'SALES', align: 'right', render: (x) => num(x.pure_sales) },
+            { key: 'sea', label: 'Streaming equivalent albums', abbr: 'SEA', align: 'right', render: (x) => num(x.sea_units) },
+            { key: 'tea', label: 'Track equivalent albums', abbr: 'TEA', align: 'right', render: (x) => num(x.tea_units) },
+            { key: 'by', label: 'Reported by', render: (x) => x.reported_by || '—' },
+            { key: 'end', label: 'Week ending', sort: (x) => x.tracking_end_date, render: (x) => fmtDate(x.tracking_end_date, 'day') || '—' },
+          ]} />
+        </Block>
+        <Block id="awards" title="Awards" rows={awards}><AwardTable rows={awards} /></Block>
+        <Block id="streaming" title="Streaming" rows={streaming}><StreamTable rows={streaming} /></Block>
+        <section><SectionTitle id="sources" count={sources.length}>Sources</SectionTitle><div className="mt-3"><SourceList sources={sources} /></div></section>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+export function SongPage() {
+  const { slug } = useParams();
+  const st = useRefData(`/songs/${encodeURIComponent(slug)}`);
+  if (st.loading) return <Loading />;
+  if (st.error?.status === 301) return <Navigate to={`/songs/${st.error.redirect}`} replace />;
+  if (st.error) return <><NotFound kind="song" backTo="/songs" backLabel="All songs" /><Footer /></>;
+  const { song: s, releases, charts, certifications, awards, streaming, sources } = st.d;
+  const lead = s.primary_artists.length ? s.primary_artists : s.featured_artists;
+  const artists = s.primary_artists.map((a) => a.name).join(', ');
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'MusicRecording', name: s.title, url: `${SITE}/songs/${s.slug}`,
+    ...(artists ? { byArtist: s.primary_artists.map((a) => ({ '@type': 'MusicGroup', name: a.name })) } : {}),
+    ...(s.isrc ? { isrcCode: s.isrc } : {}),
+    ...(s.duration ? { duration: `PT${Math.floor(s.duration / 60)}M${s.duration % 60}S` } : {}),
+    ...(releases[0] ? { inAlbum: { '@type': 'MusicAlbum', name: releases[0].title, ...(releases[0].slug ? { url: `${SITE}/albums/${releases[0].slug}` } : {}) } } : {}),
+  };
+  return (
+    <div className="bg-ink text-bone">
+      <PageMeta title={`${s.title}${artists ? ` by ${artists}` : ''} — Chart History & Certifications`} path={`/songs/${s.slug}`} image={s.artwork}
+        description={`${s.title}${artists ? ` by ${artists}` : ''}${s.featured_artists.length ? ` featuring ${s.featured_artists.map((a) => a.name).join(', ')}` : ''}: credits, chart history and certifications.`} type="music.song" jsonLd={ld} />
+      <div className={`${WRAP} pt-6`}>
+        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Songs', to: '/songs' }, ...(lead[0]?.slug ? [{ label: lead[0].name, to: `/artists/${lead[0].slug}` }] : []), { label: s.title }]} />
+        <header className="mt-4 grid gap-6 sm:grid-cols-[160px_1fr] lg:grid-cols-[200px_1fr]">
+          <Cover url={s.artwork} title={s.title} type="single" eager />
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand">Song{s.version ? ` · ${s.version}` : ''}</p>
+            <h1 className="mt-1 font-display text-[clamp(2.2rem,6vw,4.5rem)] uppercase leading-[0.9]">{s.title}</h1>
+            <p className="mt-2 text-lg text-bone/90"><ArtistList list={s.primary_artists} empty="" />
+              {s.featured_artists.length > 0 && <span className="text-bone-dim">{s.primary_artists.length ? ' feat. ' : 'Featuring '}<ArtistList list={s.featured_artists} /></span>}</p>
+            <div className="mt-5"><Facts items={[
+              { label: 'Released', value: fmtDate(s.date, s.precision, { long: true }) },
+              { label: 'Appears on', value: releases.length ? releases.map((x, i) => <span key={x.id}>{i > 0 && ', '}<WorkName w={x} /></span>) : null },
+              { label: 'Producers', value: s.producers.length ? <ArtistList list={s.producers} /> : null },
+              { label: 'Length', value: dur(s.duration) },
+              { label: 'ISRC', value: s.isrc },
+            ]} /></div>
+            <Highlights charts={charts} certs={certifications} />
+          </div>
+        </header>
+      </div>
+      <main className={`${WRAP} mt-10 space-y-12`}>
+        <Block id="releases" title="Releases" rows={releases}>
+          <DataTable rows={releases} defaultSort="date" columns={[
+            { key: 'title', label: 'Release', sort: (x) => x.title, render: (x) => <WorkName w={x} className="font-semibold text-bone" /> },
+            { key: 'type', label: 'Type', render: (x) => releaseType(x.release_type) },
+            { key: 'track', label: 'Track', align: 'right', render: (x) => (x.track_number ? `${x.disc_number > 1 ? `${x.disc_number}-` : ''}${x.track_number}` : '—') },
+            { key: 'date', label: 'Released', sort: (x) => x.date, render: (x) => fmtDate(x.date, x.precision) || '—' },
+          ]} />
+        </Block>
+        <Block id="charts" title="Chart history" rows={charts}><ChartTable rows={charts} showWork={false} /></Block>
+        <Block id="certifications" title="Certifications" rows={certifications}><CertTable rows={certifications} /></Block>
+        <Block id="awards" title="Awards" rows={awards}><AwardTable rows={awards} /></Block>
+        <Block id="streaming" title="Streaming" rows={streaming}><StreamTable rows={streaming} /></Block>
+        {!charts.length && !certifications.length && !releases.length && <Empty>No chart, certification or release records are published for this song yet.</Empty>}
+        <section><SectionTitle id="sources" count={sources.length}>Sources</SectionTitle><div className="mt-3"><SourceList sources={sources} /></div></section>
+      </main>
+      <Footer />
+    </div>
+  );
+}

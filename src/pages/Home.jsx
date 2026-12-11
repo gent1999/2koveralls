@@ -1,319 +1,179 @@
-import { useState, useEffect } from 'react';
+// Home: search-first hero, live database counters, featured artists, recently
+// added releases, recently updated artists, then (secondary) latest articles.
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import Footer from '../components/Footer';
-import Hero from '../components/Hero';
-import OverallCard from '../components/OverallCard';
-import BoardCarousel from '../components/BoardCarousel';
-import TrendCard from '../components/TrendCard';
-import MovementBadge from '../components/MovementBadge';
-import { TIER_LABELS } from '../components/TierBadge';
-import SectionHeader from '../components/SectionHeader';
-import TrendingTicker from '../components/TrendingTicker';
-import ArticleCard from '../components/ArticleCard';
-import LatestSideCard from '../components/LatestSideCard';
-import PlaylistCard from '../components/PlaylistCard';
-import SpotifyEmbed from '../components/SpotifyEmbed';
-import CommunityCTA from '../components/CommunityCTA';
-import {
-  BoardSkeletonRow, TrendCardSkeleton, TickerSkeleton, FeaturedArticleSkeleton,
-  LatestSideCardSkeleton, StockRowSkeleton, OverallCardSkeleton, PlaylistCardSkeleton,
-} from '../components/HomeSkeletons';
+import GlobalSearch from '../components/ref/GlobalSearch';
+import { Cover, PageMeta, Portrait, SectionTitle, WRAP, Empty } from '../components/ref/ui';
+import { refGet, num, releaseType, yearOf, fmtDate, CAREER_STATUS, yearsActive } from '../lib/ref';
 import { generateNewsUrl } from '../utils/slugify';
-import { stripMarkdown } from '../utils/markdownUtils';
 
 const API_URL = import.meta.env.VITE_API_URL;
-
-const TIER_FILTERS = ['mainstream', 'underground', 'rising', 'legend'];
+const QUICK = [
+  { to: '/artists', label: 'Explore Artists' },
+  { to: '/albums', label: 'Explore Albums' },
+  { to: '/songs', label: 'Explore Songs' },
+  { to: '/labels', label: 'Explore Labels' },
+];
+const COUNTERS = [
+  { key: 'artists', label: 'Artists', to: '/artists' },
+  { key: 'releases', label: 'Releases', to: '/albums' },
+  { key: 'songs', label: 'Songs', to: '/songs' },
+  { key: 'chart_runs', label: 'Chart runs' },
+  { key: 'certifications', label: 'Certifications' },
+];
 
 export default function Home() {
-  const [hero, setHero] = useState(null);
-  const [overalls, setOveralls] = useState([]);
-  const [stockWatch, setStockWatch] = useState({ up: [], down: [] });
-  const [featuredArticle, setFeaturedArticle] = useState(null);
-  const [writeUps, setWriteUps] = useState([]);
-  const [trends, setTrends] = useState([]);
-  const [playlists, setPlaylists] = useState([]);
-  const [boardTier, setBoardTier] = useState('all');
-  const [loading, setLoading] = useState(true);
-
+  const [data, setData] = useState(null);
+  const [articles, setArticles] = useState(null);
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [
-          heroRes, overallsRes, stockRes, koverallsFeaturedRes, koverallsWriteUpsRes, trendsRes, playlistsRes,
-        ] = await Promise.all([
-          fetch(`${API_URL}/api/overalls/featured/hero`).then(r => r.json()).catch(() => null),
-          fetch(`${API_URL}/api/overalls`).then(r => r.json()).catch(() => []),
-          fetch(`${API_URL}/api/overalls/stock-watch`).then(r => r.json()).catch(() => ({ up: [], down: [] })),
-          fetch(`${API_URL}/api/koveralls-articles/featured/article`).then(r => r.json()).catch(() => ({ article: null })),
-          fetch(`${API_URL}/api/koveralls-articles`).then(r => r.json()).catch(() => []),
-          fetch(`${API_URL}/api/lowkeygrid/articles`).then(r => r.json()).catch(() => []),
-          fetch(`${API_URL}/api/spotify-embeds?site=lowkeygrid&page_type=playlist`).then(r => r.json()).catch(() => ({ embeds: [] })),
-        ]);
-
-        setHero(heroRes);
-        setOveralls(Array.isArray(overallsRes) ? overallsRes : []);
-        setStockWatch(stockRes || { up: [], down: [] });
-        setTrends(Array.isArray(trendsRes) ? trendsRes : []);
-        setPlaylists(playlistsRes?.embeds || []);
-
-        // 2koveralls' own write-ups and featured write-up only. (Until the
-        // Server2K separation this fell back to Cry808 articles when empty.)
-        setWriteUps(Array.isArray(koverallsWriteUpsRes) ? koverallsWriteUpsRes : []);
-        setFeaturedArticle(koverallsFeaturedRes?.article || null);
-      } catch (error) {
-        console.error('Error fetching home data:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
+    refGet('/home').then(setData).catch(() => setData({ error: true }));
+    fetch(`${API_URL}/api/koveralls-articles`).then((r) => r.json()).then((a) => setArticles(Array.isArray(a) ? a.slice(0, 4) : [])).catch(() => setArticles([]));
   }, []);
-
-  const availableTiers = TIER_FILTERS.filter(t => overalls.some(o => o.artist_tier === t));
-
-  const boardOveralls = (boardTier === 'all' ? overalls : overalls.filter(o => o.artist_tier === boardTier))
-    .slice()
-    .sort((a, b) => (b.overall ?? -1) - (a.overall ?? -1))
-    .slice(0, 6);
-
-  const boardTrends = trends.slice(0, 4);
-
-  const rookieClass = overalls
-    .filter(o => o.artist_tier === 'rising')
-    .sort((a, b) => (b.overall ?? -1) - (a.overall ?? -1))
-    .slice(0, 8);
-
-  // Trending ticker: real movers from Stock Watch + genuinely new overalls first.
-  // No fake data — if there isn't enough movement/new-artist data yet, fall back
-  // to recently-updated overalls showing their current OVR (no invented change).
-  const movers = [...stockWatch.up, ...stockWatch.down]
-    .sort((a, b) => Math.abs(b.change) - Math.abs(a.change))
-    .slice(0, 6);
-  const usedIds = new Set(movers.map(m => m.id));
-  const fourteenDaysAgo = Date.now() - 14 * 24 * 60 * 60 * 1000;
-  const newOveralls = overalls
-    .filter(o => !usedIds.has(o.id) && new Date(o.created_at).getTime() > fourteenDaysAgo)
-    .slice(0, 4)
-    .map(o => ({ ...o, isNew: true }));
-  newOveralls.forEach(o => usedIds.add(o.id));
-
-  const TICKER_MIN_ITEMS = 6;
-  const combined = [...movers, ...newOveralls];
-  const recentlyUpdated = combined.length < TICKER_MIN_ITEMS
-    ? overalls
-      .filter(o => !usedIds.has(o.id))
-      .slice()
-      .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
-      .slice(0, TICKER_MIN_ITEMS - combined.length)
-    : [];
-  const tickerItems = [...combined, ...recentlyUpdated];
-
-  const topRanked = overalls.slice().sort((a, b) => (b.overall ?? -1) - (a.overall ?? -1))[0];
-  const isTopRanked = Boolean(hero && topRanked && hero.id === topRanked.id);
-
-  const otherWriteUps = writeUps.filter(a => a.id !== featuredArticle?.id).slice(0, 2);
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'WebSite', name: '2K Overalls', url: 'https://2koveralls.com/',
+    description: 'The hip-hop reference database: artist career statistics, discographies, chart history, certifications and awards.',
+    potentialAction: { '@type': 'SearchAction', target: 'https://2koveralls.com/search?q={search_term_string}', 'query-input': 'required name=search_term_string' },
+  };
 
   return (
-    <div className="min-h-screen bg-ink">
-      <Helmet>
-        <title>2K Overalls - Rap Has Stats Now</title>
-        <meta name="description" content="Objective ratings. Real debates. The culture's board. Artist ratings, rankings, music, and who's moving hip-hop forward." />
-      </Helmet>
+    <div className="bg-ink text-bone">
+      <PageMeta path="/" description="The hip-hop reference database. Artist career statistics, discographies, chart history, certifications, awards and more." jsonLd={ld} />
 
       {/* HERO */}
-      <Hero hero={hero} isTopRanked={isTopRanked} loading={loading} />
-
-      {/* TRENDING NOW */}
-      {loading ? <TickerSkeleton /> : <TrendingTicker items={tickerItems} />}
-
-      {/* THE BOARD + TRENDS — two independent, side-by-side sections */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:items-start">
-          {/* THE BOARD */}
+      <section className="relative overflow-hidden border-b border-ink-line">
+        <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(to_right,#f4f2ee_1px,transparent_1px),linear-gradient(to_bottom,#f4f2ee_1px,transparent_1px)] [background-size:56px_56px]" aria-hidden />
+        <div className={`${WRAP} relative grid gap-10 py-12 sm:py-16 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:py-20`}>
           <div>
-            <SectionHeader title="The Board" subtitle="Who's up. Who's falling. Who's next." viewAllTo="/overalls">
-              <div className="scrollbar-none flex gap-2 overflow-x-auto">
-                {['all', ...availableTiers].map((t) => (
-                  <button
-                    key={t}
-                    onClick={() => setBoardTier(t)}
-                    className={`flex-shrink-0 border px-3 py-1.5 text-xs font-bold uppercase tracking-wide transition-colors ${
-                      boardTier === t ? 'border-brand bg-brand text-ink' : 'border-ink-line text-bone-dim hover:text-brand'
-                    }`}
-                  >
-                    {t === 'all' ? 'All' : TIER_LABELS[t]}
-                  </button>
-                ))}
-              </div>
-            </SectionHeader>
-
-            {loading ? (
-              <BoardSkeletonRow />
-            ) : boardOveralls.length > 0 ? (
-              <BoardCarousel overalls={boardOveralls} />
-            ) : (
-              <p className="border border-ink-line bg-ink-soft p-10 text-center text-sm text-bone-dim">
-                No Overalls in this class yet.
-              </p>
-            )}
-          </div>
-
-          {/* TRENDS: 2x2, each card fixed at 16:9 (matches the admin crop tool
-              exactly) so the whole picture shows with no further cropping */}
-          {(loading || boardTrends.length > 0) && (
-            <div>
-              <SectionHeader title="Trends" viewAllTo="/news" />
-              <div className="grid grid-cols-2 gap-4">
-                {loading
-                  ? [0, 1, 2, 3].map((i) => <TrendCardSkeleton key={i} />)
-                  : boardTrends.map((t) => (
-                    <TrendCard key={t.id} article={t} to={generateNewsUrl(t.id, t.title)} />
-                  ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* STOCK WATCH */}
-      {(loading || stockWatch.up.length > 0 || stockWatch.down.length > 0) && (
-        <section className="border-y border-ink-line bg-ink-soft">
-          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-            <SectionHeader title="Stock Watch" />
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
-              <div>
-                <p className="mb-3 text-xs font-bold uppercase tracking-wider text-up">Who's Up ▲</p>
-                <div className="space-y-2">
-                  {loading ? (
-                    [0, 1, 2].map((i) => <StockRowSkeleton key={i} />)
-                  ) : (
-                    <>
-                      {stockWatch.up.map((o) => (
-                        <Link key={o.id} to={`/overalls/${o.slug}`} className="flex items-center justify-between border border-ink-line bg-ink px-3 py-2 hover:border-up">
-                          <span className="text-sm font-bold text-bone">{o.title}</span>
-                          <MovementBadge change={o.change} />
-                        </Link>
-                      ))}
-                      {stockWatch.up.length === 0 && <p className="text-xs text-bone-dim">Nothing moving up yet.</p>}
-                    </>
-                  )}
-                </div>
-              </div>
-              <div>
-                <p className="mb-3 text-xs font-bold uppercase tracking-wider text-down">Who's Down ▼</p>
-                <div className="space-y-2">
-                  {loading ? (
-                    [0, 1, 2].map((i) => <StockRowSkeleton key={i} />)
-                  ) : (
-                    <>
-                      {stockWatch.down.map((o) => (
-                        <Link key={o.id} to={`/overalls/${o.slug}`} className="flex items-center justify-between border border-ink-line bg-ink px-3 py-2 hover:border-down">
-                          <span className="text-sm font-bold text-bone">{o.title}</span>
-                          <MovementBadge change={o.change} />
-                        </Link>
-                      ))}
-                      {stockWatch.down.length === 0 && <p className="text-xs text-bone-dim">Nothing moving down yet.</p>}
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* THE LATEST + AUX: PLAYLISTS — two independent, side-by-side sections */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_340px] lg:items-stretch">
-          {/* THE LATEST */}
-          <div>
-            <SectionHeader
-              title="The Latest"
-              subtitle="New music, interviews, reviews, and everything moving rap."
-              viewAllTo="/news"
-            />
-            {loading ? (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-[3fr_2fr]">
-                <FeaturedArticleSkeleton />
-                <div className="flex flex-col gap-4">
-                  <LatestSideCardSkeleton />
-                  <LatestSideCardSkeleton />
-                </div>
-              </div>
-            ) : featuredArticle || otherWriteUps.length > 0 ? (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-[3fr_2fr]">
-                {featuredArticle && (
-                  <ArticleCard
-                    article={featuredArticle}
-                    to={generateNewsUrl(featuredArticle.id, featuredArticle.title)}
-                    featured
-                  />
-                )}
-                <div className="flex flex-col gap-4">
-                  {otherWriteUps.map((a) => (
-                    <LatestSideCard key={a.id} article={a} to={generateNewsUrl(a.id, a.title)} />
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <p className="border border-ink-line bg-ink-soft p-10 text-center text-sm text-bone-dim">
-                No coverage yet. Check back soon.
-              </p>
-            )}
-          </div>
-
-          {/* AUX: PLAYLISTS — the real "Home Page" Spotify embed set via the admin's Spotify Manager */}
-          <div className="flex flex-col">
-            <SectionHeader title="AUX: Playlists" viewAllTo="/playlists" />
-            <div className="h-[450px] overflow-hidden border border-ink-line bg-ink-soft lg:h-auto lg:flex-1">
-              <SpotifyEmbed pageType="home" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ROOKIE CLASS */}
-      {(loading || rookieClass.length > 0) && (
-        <section className="border-y border-ink-line bg-ink-soft">
-          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-            <SectionHeader title="Rookie Class" subtitle="New and emerging artists on the rise." viewAllTo="/overalls?tier=rising" />
-            <div className="scrollbar-none flex gap-4 overflow-x-auto sm:grid sm:grid-cols-4 sm:overflow-visible lg:grid-cols-6">
-              {loading
-                ? [0, 1, 2, 3, 4, 5].map((i) => (
-                  <div key={i} className="w-32 flex-shrink-0 sm:w-auto">
-                    <OverallCardSkeleton />
-                  </div>
-                ))
-                : rookieClass.map((o) => (
-                  <div key={o.id} className="w-32 flex-shrink-0 sm:w-auto">
-                    <OverallCard overall={o} size="small" />
-                  </div>
-                ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* AUX / PLAYLISTS */}
-      {(loading || playlists.length > 0) && (
-        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <SectionHeader title="AUX" subtitle="What we're playing right now." viewAllTo="/playlists" />
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {loading
-              ? [0, 1, 2, 3].map((i) => <PlaylistCardSkeleton key={i} />)
-              : playlists.slice(0, 4).map((p) => (
-                <PlaylistCard key={p.id} playlist={p} />
+            <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-brand">The hip-hop reference database</p>
+            <h1 className="mt-3 font-display text-[clamp(3.2rem,9vw,7.5rem)] uppercase leading-[0.86] tracking-tight text-bone">
+              Rap has<br />stats now<span className="text-brand">.</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-bone-dim sm:text-lg">
+              Explore the numbers behind the culture. Artist career statistics, discographies, chart history, certifications, awards and more.
+            </p>
+            <div className="mt-7 max-w-2xl"><GlobalSearch size="lg" /></div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {QUICK.map((q) => (
+                <Link key={q.to} to={q.to} className="group inline-flex items-center gap-2 border border-ink-line bg-ink px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-bone hover:border-brand hover:text-brand">
+                  {q.label}<span className="text-brand transition-transform group-hover:translate-x-0.5" aria-hidden>→</span>
+                </Link>
               ))}
+            </div>
           </div>
+          {/* Counters (live from Server2K: public records only) */}
+          <div className="border border-ink-line bg-ink/80">
+            <p className="border-b border-ink-line px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-bone-dim">In the database</p>
+            <dl className="grid grid-cols-2 gap-px bg-ink-line sm:grid-cols-3 lg:grid-cols-2">
+              {COUNTERS.map((c, i) => {
+                const v = data?.counters?.[c.key];
+                const body = (
+                  <>
+                    <dd className="font-display text-4xl leading-none text-bone tabular-nums">{data ? num(v ?? 0) : <span className="inline-block h-8 w-16 animate-pulse bg-ink-raised" />}</dd>
+                    <dt className="mt-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-bone-dim">{c.label}</dt>
+                  </>
+                );
+                return (
+                  <div key={c.key} className={`flex flex-col-reverse bg-ink px-4 py-4 ${i === COUNTERS.length - 1 ? 'col-span-2 sm:col-span-1 lg:col-span-2' : ''}`}>
+                    {c.to ? <Link to={c.to} className="flex flex-col-reverse hover:[&_dd]:text-brand">{body}</Link> : body}
+                  </div>
+                );
+              })}
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <div className={`${WRAP} space-y-14 py-12`}>
+        {/* FEATURED ARTISTS */}
+        <section>
+          <SectionTitle right={<Link to="/artists" className="pb-0.5 text-xs font-bold uppercase tracking-wider text-brand hover:text-bone">View all artists →</Link>}>{data && !data.featured?.length ? 'Artist profiles' : 'Featured artists'}</SectionTitle>
+          {!data ? <GridSkeleton n={6} /> : (data.featured?.length ? data.featured : data.recently_updated || []).length ? (
+            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+              {(data.featured?.length ? data.featured : data.recently_updated).slice(0, 12).map((a) => <ArtistTile key={a.id} a={a} />)}
+            </div>
+          ) : <div className="mt-5"><Empty>Artist profiles appear here once their research is published.</Empty></div>}
         </section>
-      )}
 
-      <CommunityCTA thumbnails={overalls.slice(0, 5)} homeLoading={loading} />
+        <div className="grid gap-12 lg:grid-cols-[2fr_1fr]">
+          {/* RECENTLY ADDED RELEASES */}
+          <section>
+            <SectionTitle right={<Link to="/albums?sort=added" className="pb-0.5 text-xs font-bold uppercase tracking-wider text-brand hover:text-bone">All releases →</Link>}>Recently added releases</SectionTitle>
+            <p className="mt-2 text-xs text-bone-dim">Newest additions to the database — not necessarily new music. The year shown is the original release year.</p>
+            {!data ? <GridSkeleton n={8} cols="grid-cols-2 sm:grid-cols-4" /> : data.recent_releases?.length ? (
+              <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
+                {data.recent_releases.slice(0, 8).map((r) => (
+                  <Link key={r.id} to={`/albums/${r.slug}`} className="group block">
+                    <Cover url={r.cover_url} title={r.title} type={r.release_type} className="transition-opacity group-hover:opacity-80" />
+                    <p className="mt-2 line-clamp-2 text-sm font-semibold leading-snug text-bone group-hover:text-brand">{r.title}</p>
+                    <p className="mt-0.5 truncate text-xs text-bone-dim">{(r.primary_artists || []).map((a) => a.name).join(', ') || '—'}</p>
+                    <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.12em] text-bone-dim/80">{[yearOf(r.date), releaseType(r.release_type)].filter(Boolean).join(' · ')}</p>
+                  </Link>
+                ))}
+              </div>
+            ) : <div className="mt-5"><Empty>Published releases will appear here.</Empty></div>}
+          </section>
 
+          {/* RECENTLY UPDATED ARTISTS */}
+          <section>
+            <SectionTitle>Recently updated</SectionTitle>
+            <p className="mt-2 text-xs text-bone-dim">Artist profiles with newly published or re-verified statistics.</p>
+            {!data ? <div className="mt-5 space-y-2">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-14 animate-pulse bg-ink-soft" />)}</div> : data.recently_updated?.length ? (
+              <ol className="mt-4 divide-y divide-ink-line border-y border-ink-line">
+                {data.recently_updated.map((a) => (
+                  <li key={a.id}>
+                    <Link to={`/artists/${a.slug}`} className="group flex items-center gap-3 py-2.5">
+                      <Portrait image={a.image} name={a.name} className="h-11 w-11 shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-semibold text-bone group-hover:text-brand">{a.name}</p>
+                        <p className="truncate text-xs text-bone-dim">{[CAREER_STATUS[a.career_status] && a.career_status !== 'unknown' ? CAREER_STATUS[a.career_status] : null, yearsActive(a)].filter(Boolean).join(' · ') || ' '}</p>
+                      </div>
+                      <time className="shrink-0 text-[11px] tabular-nums text-bone-dim" dateTime={a.updated_at}>{a.updated_at ? fmtDate(a.updated_at.slice(0, 10), 'day') : ''}</time>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            ) : <div className="mt-5"><Empty>Nothing published yet.</Empty></div>}
+          </section>
+        </div>
+
+        {/* LATEST ARTICLES (editorial, secondary) */}
+        <section>
+          <SectionTitle right={<Link to="/news" className="pb-0.5 text-xs font-bold uppercase tracking-wider text-brand hover:text-bone">All articles →</Link>}>Latest articles</SectionTitle>
+          {!articles ? <GridSkeleton n={4} cols="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" /> : articles.length ? (
+            <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {articles.map((a) => (
+                <Link key={a.id} to={generateNewsUrl(a.id, a.title)} className="group block border border-ink-line hover:border-brand">
+                  {(a.thumbnail_url || a.image_url) && <img src={a.thumbnail_url || a.image_url} alt="" loading="lazy" decoding="async" className="aspect-[16/9] w-full object-cover" />}
+                  <div className="p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand">{fmtDate(String(a.created_at).slice(0, 10), 'day')}</p>
+                    <p className="mt-1 line-clamp-3 text-sm font-semibold leading-snug text-bone group-hover:text-brand">{a.title}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : <div className="mt-5"><Empty>No articles yet.</Empty></div>}
+        </section>
+      </div>
       <Footer />
     </div>
   );
 }
+
+function ArtistTile({ a }) {
+  return (
+    <Link to={`/artists/${a.slug}`} className="group block">
+      <div className="relative">
+        <Portrait image={a.image} name={a.name} className="aspect-[4/5] w-full" />
+        <span className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-brand transition-transform group-hover:scale-x-100" aria-hidden />
+      </div>
+      <p className="mt-2 truncate font-display text-lg uppercase leading-tight text-bone group-hover:text-brand">{a.name}</p>
+      <p className="truncate text-xs text-bone-dim">{[a.genres?.[0], yearsActive(a)].filter(Boolean).join(' · ') || ' '}</p>
+    </Link>
+  );
+}
+
+function GridSkeleton({ n, cols = 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6' }) {
+  return <div className={`mt-5 grid gap-4 ${cols}`}>{Array.from({ length: n }).map((_, i) => <div key={i} className="aspect-[4/5] animate-pulse bg-ink-soft" />)}</div>;
+}
+

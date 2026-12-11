@@ -1,0 +1,299 @@
+// Shared building blocks of the reference database pages.
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import { SITE, releaseType } from '../../lib/ref';
+
+// ── Layout ──────────────────────────────────────────────────────────────────
+export const WRAP = 'mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8';
+
+export function PageMeta({ title, description, path, image, type = 'website', jsonLd, noindex = false }) {
+  const url = `${SITE}${path}`;
+  const full = title ? `${title} | 2K Overalls` : '2K Overalls — The Hip-Hop Reference Database';
+  return (
+    <Helmet>
+      <title>{full}</title>
+      {description && <meta name="description" content={description} />}
+      <link rel="canonical" href={url} />
+      {noindex && <meta name="robots" content="noindex" />}
+      <meta property="og:type" content={type} />
+      <meta property="og:url" content={url} />
+      <meta property="og:title" content={full} />
+      {description && <meta property="og:description" content={description} />}
+      <meta property="og:image" content={image || `${SITE}/2koveralls_banner.png`} />
+      <meta property="og:site_name" content="2K Overalls" />
+      <meta name="twitter:card" content={image ? 'summary' : 'summary_large_image'} />
+      <meta name="twitter:title" content={full} />
+      {description && <meta name="twitter:description" content={description} />}
+      {jsonLd && <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>}
+    </Helmet>
+  );
+}
+
+export function Breadcrumbs({ items }) {
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.label, ...(it.to ? { item: `${SITE}${it.to}` } : {}) })),
+  };
+  return (
+    <nav aria-label="Breadcrumb" className="text-[11px] uppercase tracking-[0.12em] text-bone-dim">
+      <Helmet><script type="application/ld+json">{JSON.stringify(ld)}</script></Helmet>
+      <ol className="flex flex-wrap items-center gap-1.5">
+        {items.map((it, i) => (
+          <li key={i} className="flex items-center gap-1.5">
+            {i > 0 && <span className="text-ink-line">/</span>}
+            {it.to && i < items.length - 1 ? <Link to={it.to} className="hover:text-brand">{it.label}</Link> : <span className="text-bone/80">{it.label}</span>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+/** Condensed heading with the orange tick; `id` anchors the section nav. */
+export function SectionTitle({ id, children, count, right, as: Tag = 'h2' }) {
+  return (
+    <div id={id} className="flex scroll-mt-32 items-end justify-between gap-4 border-b-2 border-bone/90 pb-1.5">
+      <Tag className="flex items-baseline gap-2 font-display text-xl uppercase leading-none tracking-wide text-bone sm:text-2xl">
+        <span className="inline-block h-3.5 w-1.5 -translate-y-px bg-brand" aria-hidden />
+        {children}
+        {count !== undefined && count !== null && <span className="font-sans text-xs font-semibold tracking-normal text-bone-dim">{count}</span>}
+      </Tag>
+      {right}
+    </div>
+  );
+}
+
+export const Note = ({ children, className = '' }) => <p className={`text-xs leading-relaxed text-bone-dim ${className}`}>{children}</p>;
+
+export function Empty({ children }) {
+  return <div className="border border-dashed border-ink-line px-4 py-6 text-center text-sm text-bone-dim">{children}</div>;
+}
+
+export function Loading({ label = 'Loading' }) {
+  return (
+    <div className={`${WRAP} py-16`} aria-busy="true">
+      <div className="h-3 w-40 animate-pulse bg-ink-raised" />
+      <div className="mt-6 h-10 w-72 animate-pulse bg-ink-raised" />
+      <div className="mt-8 grid gap-2">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-7 animate-pulse bg-ink-soft" />)}</div>
+      <span className="sr-only">{label}…</span>
+    </div>
+  );
+}
+
+export function NotFound({ kind = 'page', backTo = '/', backLabel = 'Home' }) {
+  return (
+    <div className={`${WRAP} py-24 text-center`}>
+      <PageMeta title="Not found" path="/404" noindex />
+      <p className="font-display text-6xl text-brand">404</p>
+      <h1 className="mt-3 font-display text-2xl uppercase text-bone">No public {kind} here</h1>
+      <p className="mt-2 text-sm text-bone-dim">It may not be published yet, or the address changed.</p>
+      <Link to={backTo} className="mt-6 inline-block border border-brand px-4 py-2 text-xs font-bold uppercase tracking-wider text-brand hover:bg-brand hover:text-ink">{backLabel}</Link>
+    </div>
+  );
+}
+
+// ── Media ───────────────────────────────────────────────────────────────────
+const initials = (name) => String(name || '?').split(/\s+/).map((w) => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
+
+/** Artist portrait (crop from the Research Center), or a monogram. */
+export function Portrait({ image, name, className = '', eager = false, sizes }) {
+  if (!image?.url) {
+    return (
+      <div className={`flex items-center justify-center bg-ink-raised font-display text-bone-dim/50 ${className}`} aria-label={name}>
+        <span className="text-[clamp(1rem,30%,3rem)]">{initials(name)}</span>
+      </div>
+    );
+  }
+  const zoom = (image.zoom || 100) / 100;
+  return (
+    <div className={`overflow-hidden bg-ink-raised ${className}`}>
+      <img src={image.url} alt={name} loading={eager ? 'eager' : 'lazy'} decoding="async" sizes={sizes}
+        className="h-full w-full object-cover" style={{ objectPosition: `${image.x ?? 50}% ${image.y ?? 50}%`, transform: zoom !== 1 ? `scale(${zoom})` : undefined, transformOrigin: `${image.x ?? 50}% ${image.y ?? 50}%` }} />
+    </div>
+  );
+}
+
+/** Release artwork, or a typographic sleeve (no artwork in the database yet). */
+export function Cover({ url, title, type, className = '', eager = false }) {
+  if (url) return <img src={url} alt={title} loading={eager ? 'eager' : 'lazy'} decoding="async" className={`aspect-square w-full bg-ink-raised object-cover ${className}`} />;
+  return (
+    <div className={`relative flex aspect-square w-full flex-col justify-between overflow-hidden border border-ink-line bg-[#141414] p-[8%] ${className}`} role="img" aria-label={`${title} (no artwork)`}>
+      <span className="absolute right-0 top-0 h-[14%] w-[14%] bg-brand" aria-hidden />
+      <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-bone-dim">{type ? releaseType(type) : 'Release'}</span>
+      <span className="line-clamp-4 font-display text-[clamp(0.8rem,12cqw,1.6rem)] uppercase leading-[0.95] text-bone/85 [container-type:inline-size]">{title}</span>
+    </div>
+  );
+}
+
+// ── Links ───────────────────────────────────────────────────────────────────
+/** An artist name: a link only when the artist has a public profile. */
+export function ArtistName({ a, className = '' }) {
+  if (!a) return null;
+  return a.slug ? <Link to={`/artists/${a.slug}`} className={`hover:text-brand hover:underline ${className}`}>{a.name}</Link> : <span className={className}>{a.name}</span>;
+}
+export function ArtistList({ list, empty = '—', max }) {
+  if (!list || !list.length) return <span className="text-bone-dim">{empty}</span>;
+  const shown = max ? list.slice(0, max) : list;
+  return (
+    <>
+      {shown.map((a, i) => <span key={`${a.id}-${i}`}>{i > 0 && (i === shown.length - 1 && !max ? ' & ' : ', ')}<ArtistName a={a} /></span>)}
+      {max && list.length > max && <span className="text-bone-dim"> +{list.length - max}</span>}
+    </>
+  );
+}
+/** A song / release: a link only when it has a public page. */
+export function WorkName({ w, className = '' }) {
+  if (!w) return <span className="text-bone-dim">—</span>;
+  const to = w.slug ? `/${w.type === 'song' ? 'songs' : 'albums'}/${w.slug}` : null;
+  return to ? <Link to={to} className={`hover:text-brand hover:underline ${className}`}>{w.title}</Link> : <span className={className}>{w.title}</span>;
+}
+
+// ── Statistics ──────────────────────────────────────────────────────────────
+export const BASIS = {
+  confirmed: { mark: '', title: 'Confirmed: complete, verified research' },
+  complete: { mark: '', title: 'Complete research, awaiting verification (preview)' },
+  aggregate: { mark: 'R', title: 'Reported total from a cited source (detail research incomplete)' },
+  partial: { mark: '≥', title: 'At least: research still in progress (preview)' },
+  unknown: { mark: '', title: 'Unknown: not yet researched or published' },
+};
+
+/** A statistic value that always shows how sure it is. */
+export function StatValue({ s, className = '' }) {
+  if (!s || s.basis === 'unknown' || s.value === null || s.value === undefined) {
+    return <span className={`text-bone-dim/60 ${className}`} title={BASIS.unknown.title}>—</span>;
+  }
+  const b = BASIS[s.basis] || BASIS.confirmed;
+  const v = Number(s.value).toLocaleString('en-US');
+  return (
+    <span className={`tabular-nums ${className}`} title={b.title + (s.aggregate?.as_of ? ` · as of ${s.aggregate.as_of}` : '')}>
+      {s.basis === 'partial' && <span className="mr-0.5 text-bone-dim">≥</span>}{v}
+      {s.basis === 'aggregate' && <sup className="ml-0.5 text-[0.6em] font-bold text-brand">R</sup>}
+    </span>
+  );
+}
+
+/** Sortable, compact statistics table. columns: [{key, label, abbr, align, sort(row), render(row), className, hideSm}] */
+export function DataTable({ columns, rows, defaultSort, defaultDir = 'asc', empty = 'No records.', caption, rowKey = (r) => r.id, dense = false }) {
+  const [sort, setSort] = useState({ key: defaultSort, dir: defaultDir });
+  const sorted = useMemo(() => {
+    const col = columns.find((c) => c.key === sort.key);
+    if (!col || !col.sort) return rows;
+    const val = (r) => col.sort(r);
+    return [...rows].sort((a, b) => {
+      const x = val(a); const y = val(b);
+      if (x === y) return 0;
+      if (x === null || x === undefined || x === '') return 1;
+      if (y === null || y === undefined || y === '') return -1;
+      const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'en', { numeric: true });
+      return sort.dir === 'asc' ? c : -c;
+    });
+  }, [rows, columns, sort]);
+  if (!rows.length) return <Empty>{empty}</Empty>;
+  const align = (c) => (c.align === 'right' ? 'text-right' : c.align === 'center' ? 'text-center' : 'text-left');
+  return (
+    <div className="ref-table-wrap overflow-x-auto border border-ink-line">
+      <table className="w-full border-collapse text-[13px] tabular-nums">
+        {caption && <caption className="sr-only">{caption}</caption>}
+        <thead>
+          <tr className="border-b border-ink-line bg-[#151515]">
+            {columns.map((c, i) => {
+              const active = sort.key === c.key;
+              return (
+                <th key={c.key} scope="col" aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
+                  className={`${align(c)} ${i === 0 ? 'sticky left-0 z-10 bg-[#151515]' : ''} ${c.hideSm ? 'hidden md:table-cell' : ''} whitespace-nowrap px-2.5 py-2 text-[10px] font-bold uppercase tracking-[0.1em] ${active ? 'text-brand' : 'text-bone-dim'}`}>
+                  {c.sort ? (
+                    <button type="button" onClick={() => setSort({ key: c.key, dir: active && sort.dir === 'asc' ? 'desc' : active ? 'asc' : (c.firstDir || 'asc') })}
+                      className={`inline-flex items-center gap-1 uppercase hover:text-bone ${active ? 'border-b border-brand' : ''}`}>
+                      {c.abbr ? <abbr title={c.label} className="no-underline">{c.abbr}</abbr> : c.label}
+                      {active && <span aria-hidden>{sort.dir === 'asc' ? '▲' : '▼'}</span>}
+                    </button>
+                  ) : (c.abbr ? <abbr title={c.label} className="no-underline">{c.abbr}</abbr> : c.label)}
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          {sorted.map((r, ri) => (
+            <tr key={rowKey(r)} className={`border-b border-ink-line/60 last:border-0 hover:bg-brand/[0.06] ${ri % 2 ? 'bg-[#0e0e0e]' : 'bg-ink'}`}>
+              {columns.map((c, i) => (
+                <td key={c.key} className={`${align(c)} ${i === 0 ? `sticky left-0 z-[1] ${ri % 2 ? 'bg-[#0e0e0e]' : 'bg-ink'}` : ''} ${c.hideSm ? 'hidden md:table-cell' : ''} ${dense ? 'py-1' : 'py-1.5'} px-2.5 align-top text-bone/90 ${c.className || ''}`}>
+                  {c.render ? c.render(r) : (r[c.key] ?? <span className="text-bone-dim/60">—</span>)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// ── Lists ───────────────────────────────────────────────────────────────────
+const LETTERS = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+export function AlphaNav({ active, available, onPick }) {
+  return (
+    <div className="flex flex-wrap border border-ink-line" role="navigation" aria-label="Browse by letter">
+      <button type="button" onClick={() => onPick('')} className={`px-2.5 py-1.5 text-xs font-bold ${!active ? 'bg-brand text-ink' : 'text-bone-dim hover:text-bone'}`}>All</button>
+      {LETTERS.map((l) => {
+        const on = !available || available.includes(l);
+        return (
+          <button key={l} type="button" disabled={!on} onClick={() => onPick(l)}
+            className={`w-7 py-1.5 text-center text-xs font-bold ${active === l ? 'bg-brand text-ink' : on ? 'text-bone hover:bg-ink-raised' : 'cursor-default text-bone-dim/25'}`}>{l}</button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function Pager({ page, per, total, onPage }) {
+  const pages = Math.max(1, Math.ceil(total / per));
+  if (pages <= 1) return null;
+  return (
+    <div className="flex items-center justify-between border-t border-ink-line pt-3 text-xs text-bone-dim">
+      <span>{(page - 1) * per + 1}–{Math.min(page * per, total)} of {total.toLocaleString('en-US')}</span>
+      <div className="flex gap-1">
+        <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)} className="border border-ink-line px-3 py-1 font-bold uppercase disabled:opacity-30 hover:border-brand">Prev</button>
+        <span className="px-2 py-1">{page} / {pages}</span>
+        <button type="button" disabled={page >= pages} onClick={() => onPage(page + 1)} className="border border-ink-line px-3 py-1 font-bold uppercase disabled:opacity-30 hover:border-brand">Next</button>
+      </div>
+    </div>
+  );
+}
+
+/** Small label/value facts list (artist header, release header). */
+export function Facts({ items }) {
+  const shown = items.filter((x) => x && x.value !== null && x.value !== undefined && x.value !== '' && !(Array.isArray(x.value) && !x.value.length));
+  if (!shown.length) return null;
+  return (
+    <dl className="grid grid-cols-1 gap-x-8 gap-y-1.5 text-sm sm:grid-cols-2">
+      {shown.map((x) => (
+        <div key={x.label} className="flex gap-3">
+          <dt className="w-28 shrink-0 text-[11px] font-bold uppercase tracking-[0.08em] text-bone-dim">{x.label}</dt>
+          <dd className="min-w-0 text-bone">{x.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Preview banner (rehearsal review only). */
+export function PreviewBanner({ preview, onToggle, mode }) {
+  if (!preview && mode !== 'published') return null;
+  return (
+    <div className="border-b border-brand/60 bg-brand/15 text-[12px] text-bone">
+      <div className={`${WRAP} flex flex-wrap items-center justify-between gap-2 py-1.5`}>
+        <span>
+          <b className="mr-1 uppercase tracking-wider text-brand">Review preview.</b>
+          {mode === 'published'
+            ? 'Showing exactly what the public would see: published sections and verified records only.'
+            : 'Includes unpublished sections and unverified records so the design can be reviewed with real research. Production never shows these.'}
+        </span>
+        <button type="button" onClick={onToggle} className="border border-brand px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-brand hover:bg-brand hover:text-ink">
+          {mode === 'published' ? 'Show draft research' : 'Show published only'}
+        </button>
+      </div>
+    </div>
+  );
+}

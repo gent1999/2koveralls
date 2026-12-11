@@ -1,0 +1,503 @@
+// /artists/:slug — the career statistics page. Every figure comes from Server2K
+// (published sections, verified records); unpublished sections say so instead
+// of showing zeros.
+import { useEffect, useMemo, useState } from 'react';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import Footer from '../../components/Footer';
+import {
+  ArtistList, ArtistName, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, Note, PageMeta, Portrait,
+  SectionTitle, StatValue, WorkName, WRAP, BASIS,
+} from '../../components/ref/ui';
+import SectionNav from '../../components/ref/SectionNav';
+import {
+  refGet, fmtDate, ageOf, yearsActive, num, releaseType, RELEASE_TYPES_PLURAL, certLevel, certClass, ROLE,
+  CAREER_STATUS, KIND, PLATFORM, AFFILIATION, STREAM_METRIC, titleCase, yearOf, SITE,
+} from '../../lib/ref';
+
+const SECTIONS = [
+  { id: 'overview', label: 'Overview', always: true },
+  { id: 'discography', label: 'Discography', sec: 'discography' },
+  { id: 'songs', label: 'Songs & Credits', sec: 'songs' },
+  { id: 'hot100', label: 'Billboard Hot 100', sec: 'hot100' },
+  { id: 'billboard200', label: 'Billboard 200', sec: 'billboard200' },
+  { id: 'awards', label: 'Awards', sec: ['awards', 'honors'] },
+  { id: 'certifications', label: 'Certifications', sec: 'certifications' },
+  { id: 'sales', label: 'Sales', sec: 'sales' },
+  { id: 'streaming', label: 'Streaming', sec: 'streaming' },
+  { id: 'labels', label: 'Labels & Collectives', sec: ['labels', 'info'] },
+  { id: 'sources', label: 'Sources', always: true },
+];
+
+// Career summary cells: statistic key -> abbreviation (definitions in the glossary)
+const SUMMARY = [
+  { key: 'studio_albums', abbr: 'ALB', label: 'Studio albums' },
+  { key: 'mixtapes', abbr: 'MIX', label: 'Mixtapes' },
+  { key: 'eps', abbr: 'EP', label: 'EPs' },
+  { key: 'singles', abbr: 'SGL', label: 'Singles' },
+  { key: 'hot100_entries', abbr: 'H100', label: 'Billboard Hot 100 entries' },
+  { key: 'hot100_top10', abbr: 'T10', label: 'Hot 100 top-10 hits' },
+  { key: 'hot100_number_ones', abbr: '#1', label: 'Hot 100 number-one hits' },
+  { key: 'billboard200_entries', abbr: 'B200', label: 'Billboard 200 entries' },
+  { key: 'billboard200_number_ones', abbr: '#1 ALB', label: 'Number-one albums (Billboard 200)' },
+  { key: 'grammy_nominations', abbr: 'GRAM N', label: 'Grammy nominations' },
+  { key: 'grammy_wins', abbr: 'GRAM W', label: 'Grammy wins' },
+  { key: 'riaa_certified_works', abbr: 'RIAA', label: 'RIAA-certified works (current level)' },
+  { key: 'riaa_certified_units', abbr: 'UNITS', label: 'RIAA certified units', compact: true },
+];
+
+const has = (pub, sec) => (Array.isArray(sec) ? sec.some((s) => pub.includes(s)) : pub.includes(sec));
+
+export default function ArtistPage() {
+  const { slug } = useParams();
+  const [state, setState] = useState({ loading: true });
+  useEffect(() => {
+    setState({ loading: true });
+    refGet(`/artists/${encodeURIComponent(slug)}`).then((d) => setState({ d })).catch((e) => setState({ error: e }));
+  }, [slug]);
+  if (state.loading) return <Loading />;
+  if (state.error?.status === 301) return <Navigate to={`/artists/${state.error.redirect}`} replace />;
+  if (state.error) return <><NotFound kind="artist profile" backTo="/artists" backLabel="All artists" /><Footer /></>;
+  return <Profile d={state.d} />;
+}
+
+function Profile({ d }) {
+  const a = d.artist;
+  const pub = d.public_sections;
+  const nav = SECTIONS.map((s) => ({ ...s, available: s.always || has(pub, s.sec) }));
+  const age = ageOf(a.birth_date, a.death_date);
+  const born = a.birth_date ? `${fmtDate(a.birth_date, null, { long: true })}${age !== null && !a.death_date ? ` (age ${age})` : ''}${a.birthplace ? ` · ${a.birthplace}` : ''}` : (a.birthplace || null);
+  const desc = `${a.name} career statistics: ${[d.stats.studio_albums?.value != null && `${d.stats.studio_albums.value} studio albums`, d.stats.hot100_entries?.value != null && `${d.stats.hot100_entries.value} Hot 100 entries`, d.stats.riaa_certified_works?.value != null && `${d.stats.riaa_certified_works.value} RIAA-certified works`].filter(Boolean).join(', ') || 'discography, chart history, certifications and awards'} — on 2K Overalls.`;
+  const ld = {
+    '@context': 'https://schema.org', '@type': a.kind === 'person' ? 'Person' : 'MusicGroup', name: a.name, url: `${SITE}/artists/${a.slug}`,
+    ...(a.image?.url ? { image: a.image.url } : {}),
+    ...(a.aliases?.length ? { alternateName: a.aliases.map((x) => x.alias) } : {}),
+    ...(a.kind === 'person' && a.birth_date?.precision === 'day' ? { birthDate: a.birth_date.date } : {}),
+    ...(a.kind === 'person' && a.birthplace ? { birthPlace: { '@type': 'Place', name: a.birthplace } } : {}),
+    ...(a.kind !== 'person' && a.genres?.length ? { genre: a.genres.map((g) => g.name) } : {}),
+    ...(a.links?.length ? { sameAs: a.links.map((l) => l.url) } : {}),
+  };
+
+  return (
+    <div className="bg-ink text-bone">
+      <PageMeta title={`${a.name} — Career Stats, Discography & Charts`} path={`/artists/${a.slug}`} description={desc} image={a.image?.url} type="profile" jsonLd={ld} />
+      <div className={`${WRAP} pt-6`}>
+        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Artists', to: '/artists' }, { label: a.name }]} />
+      </div>
+
+      {/* HEADER */}
+      <header id="overview" className={`${WRAP} scroll-mt-32 pt-4`}>
+        <div className="grid gap-6 sm:grid-cols-[180px_1fr] lg:grid-cols-[220px_1fr_260px]">
+          <Portrait image={a.image} name={a.name} eager className="aspect-[4/5] w-40 sm:w-full" />
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand">{KIND[a.kind] || 'Artist'}{a.career_status && a.career_status !== 'unknown' ? ` · ${CAREER_STATUS[a.career_status]}` : ''}</p>
+            <h1 className="mt-1 font-display text-[clamp(2.6rem,7vw,5rem)] uppercase leading-[0.88] text-bone">{a.name}</h1>
+            {a.real_name && <p className="mt-2 text-sm text-bone-dim">{a.kind === 'person' ? 'Born ' : ''}<span className="text-bone">{a.real_name}</span></p>}
+            <div className="mt-5">
+              <Facts items={[
+                { label: a.kind === 'person' ? 'Born' : 'Formed', value: a.kind === 'person' ? born : null },
+                { label: 'Died', value: a.death_date ? fmtDate(a.death_date, null, { long: true }) : null },
+                { label: 'Hometown', value: a.hometown },
+                { label: 'Years active', value: yearsActive(a) },
+                { label: 'Genres', value: (a.genres || []).map((g) => g.name).join(', ') },
+                { label: 'Labels', value: a.current_labels?.length ? a.current_labels.map((l, i) => <span key={l.slug}>{i > 0 && ', '}<Link to={`/labels/${l.slug}`} className="hover:text-brand hover:underline">{l.name}</Link></span>) : null },
+                { label: 'Groups', value: a.groups?.length ? a.groups.map((g, i) => <span key={g.id}>{i > 0 && ', '}<ArtistName a={g.artist} />{g.status === 'former' ? ' (former)' : ''}</span>) : null },
+                { label: 'Members', value: a.members?.length ? a.members.map((m, i) => <span key={m.id}>{i > 0 && ', '}<ArtistName a={m.artist} />{m.status === 'former' ? ' (former)' : ''}</span>) : null },
+                { label: 'Also known as', value: (a.aliases || []).map((x) => x.alias).join(', ') },
+              ]} />
+              {a.links?.length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {a.links.map((l) => (
+                    <a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer nofollow" className="border border-ink-line px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-bone-dim hover:border-brand hover:text-brand">
+                      {PLATFORM[l.platform] || 'Link'} ↗
+                    </a>
+                  ))}
+                </div>
+              )}
+              {!pub.includes('info') && <Note className="mt-3">Biographical details are not published yet.</Note>}
+            </div>
+          </div>
+          <aside className="space-y-3 sm:col-span-2 lg:col-span-1">
+            {d.overall && (
+              <Link to={`/overalls/${d.overall.slug}`} className="group flex items-center justify-between border border-ink-line px-4 py-3 hover:border-brand">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-bone-dim">2K Overall rating</p>
+                  <p className="mt-0.5 text-[11px] text-bone-dim">Editorial opinion — not a statistic</p>
+                </div>
+                <span className="font-display text-4xl leading-none text-brand">{d.overall.overall}</span>
+              </Link>
+            )}
+            <div className="border border-ink-line px-4 py-3 text-xs text-bone-dim">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em]">Profile</p>
+              <p className="mt-1.5">{pub.length} of 12 research sections published{a.updated_at ? ` · updated ${fmtDate(a.updated_at.slice(0, 10), 'day')}` : ''}.</p>
+              <Link to="/methodology" className="mt-1.5 inline-block font-bold uppercase tracking-wider text-brand hover:text-bone">How we research →</Link>
+            </div>
+          </aside>
+        </div>
+      </header>
+
+      {/* CAREER SUMMARY */}
+      <section className={`${WRAP} mt-8`} aria-label="Career statistics summary">
+        <div className="border-y-2 border-bone/90">
+          <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-[repeat(13,minmax(0,1fr))]">
+            {SUMMARY.map((c) => {
+              const s = d.stats[c.key];
+              return (
+                <div key={c.key} className="border-b border-r border-ink-line px-2.5 py-2.5 last:border-r-0 lg:border-b-0">
+                  <abbr title={c.label} className="block text-[10px] font-bold uppercase tracking-[0.12em] text-bone-dim no-underline">{c.abbr}</abbr>
+                  <p className="mt-1 font-display text-[1.75rem] leading-none text-bone">
+                    {c.compact && s?.value != null && s.basis !== 'unknown' ? <span title={`${num(s.value)} units`}>{compactUnits(s)}</span> : <StatValue s={s} />}
+                  </p>
+                  {s && s.basis !== 'unknown' && s.featured > 0 && <p className="mt-1 text-[10px] text-bone-dim">{s.lead} lead · {s.featured} feat.</p>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <p className="mt-2 text-[11px] text-bone-dim">
+          <span className="mr-3">— {BASIS.unknown.title.split(':')[0]} / not published</span>
+          <span className="mr-3"><sup className="font-bold text-brand">R</sup> reported total</span>
+          {d.preview && <span className="mr-3">≥ at least (research in progress)</span>}
+          Lead and featured appearances are counted separately. <Link to="/glossary" className="text-brand hover:underline">Glossary</Link>
+        </p>
+      </section>
+
+      <SectionNav items={nav} />
+
+      <main className={`${WRAP} space-y-14 pb-6 pt-8`}>
+        {a.bio && (
+          <section aria-label="Biography" className="max-w-3xl">
+            <p className="whitespace-pre-line text-[15px] leading-relaxed text-bone/85">{a.bio}</p>
+          </section>
+        )}
+        <Discography d={d} />
+        <Songs d={d} />
+        <Chart d={d} id="hot100" title="Billboard Hot 100" workLabel="Song" rows={d.hot100} statKeys={['hot100_entries', 'hot100_top10', 'hot100_number_ones', 'hot100_weeks']} />
+        <Chart d={d} id="billboard200" title="Billboard 200" workLabel="Album" rows={d.billboard200} statKeys={['billboard200_entries', 'billboard200_top10', 'billboard200_number_ones', 'billboard200_weeks']} />
+        <Awards d={d} />
+        <Certifications d={d} />
+        <Sales d={d} />
+        <Streaming d={d} />
+        <Labels d={d} />
+        <Sources d={d} />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+const compactUnits = (s) => {
+  const v = Number(s.value);
+  const t = v >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${+(v / 1e3).toFixed(0)}K` : String(v);
+  return <>{t}{s.basis === 'aggregate' && <sup className="ml-0.5 text-[0.6em] font-bold text-brand">R</sup>}</>;
+};
+
+function Unpublished({ id, title }) {
+  return (
+    <section>
+      <SectionTitle id={id}>{title}</SectionTitle>
+      <div className="mt-3"><Empty>Not published yet. Totals for this section show as “—” (unknown), never zero.</Empty></div>
+    </section>
+  );
+}
+
+/** One-line totals from the backend statistics (never recomputed here). */
+function StatLine({ d, keys }) {
+  const items = keys.map((k) => d.stats[k]).filter(Boolean);
+  return (
+    <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-bone-dim">
+      {items.map((s) => <span key={s.key}>{s.label}: <b className="text-bone"><StatValue s={s} /></b></span>)}
+    </p>
+  );
+}
+
+function Discography({ d }) {
+  const [type, setType] = useState('');
+  const rows = d.discography;
+  const types = useMemo(() => [...new Set((rows || []).map((r) => r.release_type))], [rows]);
+  if (!rows) return <Unpublished id="discography" title="Discography" />;
+  const shown = type ? rows.filter((r) => r.release_type === type) : rows;
+  return (
+    <section>
+      <SectionTitle id="discography" count={rows.length}>Discography</SectionTitle>
+      <StatLine d={d} keys={['studio_albums', 'mixtapes', 'eps', 'singles', 'featured_releases']} />
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {['', ...types].map((t) => (
+          <button key={t || 'all'} type="button" onClick={() => setType(t)} aria-pressed={type === t}
+            className={`border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${type === t ? 'border-brand bg-brand text-ink' : 'border-ink-line text-bone-dim hover:text-bone'}`}>
+            {t ? RELEASE_TYPES_PLURAL[t] || t : 'All'}
+          </button>
+        ))}
+      </div>
+      <div className="mt-3">
+        <DataTable rows={shown} defaultSort="date" empty="No releases of this type." columns={[
+          { key: 'date', label: 'Released', sort: (r) => r.date, className: 'whitespace-nowrap', render: (r) => fmtDate(r.date, r.precision) || '—' },
+          { key: 'title', label: 'Title', sort: (r) => r.title, render: (r) => (
+            <span className="flex items-center gap-2.5">
+              <span className="w-8 shrink-0"><Cover url={r.cover_url} title={r.title} type={r.release_type} className="!p-0 [&>span]:hidden" /></span>
+              <span className="min-w-0"><WorkName w={{ ...r, type: 'release' }} className="font-semibold text-bone" />{r.edition_name && <span className="ml-1 text-xs text-bone-dim">({r.edition_name})</span>}</span>
+            </span>) },
+          { key: 'type', label: 'Type', sort: (r) => r.release_type, render: (r) => releaseType(r.release_type) },
+          { key: 'credit', label: 'Credit', sort: (r) => r.role, render: (r) => (r.role === 'primary' ? (r.primary_artists.length > 1 ? <span>Lead <span className="text-bone-dim">w/ <ArtistList list={r.primary_artists.filter((x) => x.id !== d.artist.id)} /></span></span> : 'Lead') : <span>Featured <span className="text-bone-dim">on <ArtistList list={r.primary_artists} /></span></span>) },
+          { key: 'peak', label: 'Billboard 200 peak', abbr: 'B200 PK', align: 'right', sort: (r) => r.b200_peak, render: (r) => (r.b200_peak ? <b className={r.b200_peak === 1 ? 'text-brand' : ''}>{r.b200_peak}</b> : <span className="text-bone-dim/60">—</span>) },
+          { key: 'cert', label: 'Certification (current)', abbr: 'CERT', sort: (r) => r.certification?.multiplier ?? (r.certification ? 0 : null), render: (r) => (r.certification ? <span className={certClass(r.certification)}>{r.certification.body === 'riaa' ? '' : `${r.certification.body.toUpperCase()} `}{certLevel(r.certification)}</span> : <span className="text-bone-dim/60">—</span>) },
+        ]} />
+      </div>
+    </section>
+  );
+}
+
+function Songs({ d }) {
+  const [role, setRole] = useState('');
+  const rows = d.songs;
+  if (!rows) return <Unpublished id="songs" title="Songs & Credits" />;
+  const filt = { lead: (s) => s.roles.includes('primary'), featured: (s) => s.roles.includes('featured'), producer: (s) => s.roles.some((r) => r.includes('producer')) };
+  const shown = role ? rows.filter(filt[role]) : rows;
+  return (
+    <section>
+      <SectionTitle id="songs" count={rows.length}>Songs &amp; Credits</SectionTitle>
+      <StatLine d={d} keys={['songs_produced']} />
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {[['', 'All'], ['lead', 'Lead'], ['featured', 'Featured'], ['producer', 'Producer']].map(([k, l]) => (
+          <button key={l} type="button" onClick={() => setRole(k)} aria-pressed={role === k}
+            className={`border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${role === k ? 'border-brand bg-brand text-ink' : 'border-ink-line text-bone-dim hover:text-bone'}`}>{l}</button>
+        ))}
+      </div>
+      <div className="mt-3">
+        <DataTable rows={shown} defaultSort="date" empty="No songs with this credit." columns={[
+          { key: 'title', label: 'Song', sort: (s) => s.title, render: (s) => <><WorkName w={{ ...s, type: 'song' }} className="font-semibold text-bone" />{s.version && <span className="ml-1 text-xs text-bone-dim">({s.version})</span>}</> },
+          { key: 'release', label: 'Release', sort: (s) => s.release?.title, render: (s) => (s.release ? <WorkName w={s.release} /> : <span className="text-bone-dim/60">—</span>), hideSm: true },
+          { key: 'date', label: 'Date', sort: (s) => s.date, className: 'whitespace-nowrap', render: (s) => fmtDate(s.date, s.precision) || '—' },
+          { key: 'credit', label: 'Credit', sort: (s) => s.roles.join(), render: (s) => s.roles.map((r) => ROLE[r] || r).join(', ') },
+          { key: 'primary', label: 'Artist', render: (s) => <ArtistList list={s.primary_artists} max={3} />, hideSm: true },
+          { key: 'feat', label: 'Featuring', render: (s) => <ArtistList list={s.featured_artists} max={3} /> },
+          { key: 'prod', label: 'Producers', render: (s) => <ArtistList list={s.producers} max={3} />, hideSm: true },
+        ]} />
+      </div>
+    </section>
+  );
+}
+
+function Chart({ d, id, title, workLabel, rows, statKeys }) {
+  if (!rows) return <Unpublished id={id} title={title} />;
+  return (
+    <section>
+      <SectionTitle id={id} count={rows.length}>{title}</SectionTitle>
+      <StatLine d={d} keys={statKeys} />
+      <div className="mt-3">
+        <DataTable rows={rows} defaultSort="debut" empty="No chart entries." columns={[
+          { key: 'title', label: workLabel, sort: (r) => r.title, render: (r) => <WorkName w={r.work} className="font-semibold text-bone" /> },
+          { key: 'debut', label: 'Chart debut', sort: (r) => r.debut_date, className: 'whitespace-nowrap', render: (r) => fmtDate(r.debut_date, 'day') || '—' },
+          { key: 'dp', label: 'Debut position', abbr: 'DEB', align: 'right', sort: (r) => r.debut_position, render: (r) => r.debut_position ?? <span className="text-bone-dim/60">—</span> },
+          { key: 'pk', label: 'Peak position', abbr: 'PK', align: 'right', sort: (r) => r.peak_position, render: (r) => (r.peak_position ? <b className={r.peak_position === 1 ? 'text-brand' : r.peak_position <= 10 ? 'text-bone' : 'font-normal'}>{r.peak_position}</b> : <span className="text-bone-dim/60">—</span>) },
+          { key: 'wk', label: 'Weeks on chart', abbr: 'WKS', align: 'right', firstDir: 'desc', sort: (r) => r.weeks_on_chart, render: (r) => r.weeks_on_chart ?? <span className="text-bone-dim/60">—</span> },
+          { key: 'w1', label: 'Weeks at number one', abbr: 'WKS #1', align: 'right', firstDir: 'desc', sort: (r) => r.weeks_at_number_one, render: (r) => r.weeks_at_number_one || <span className="text-bone-dim/60">—</span> },
+          { key: 'role', label: 'Credit', sort: (r) => r.role, render: (r) => ROLE[r.role] || r.role },
+        ]} />
+      </div>
+    </section>
+  );
+}
+
+function Awards({ d }) {
+  if (!d.awards && !d.honors) return <Unpublished id="awards" title="Awards" />;
+  return (
+    <section className="space-y-6">
+      <div>
+        <SectionTitle id="awards" count={d.awards?.length}>Awards</SectionTitle>
+        <StatLine d={d} keys={['award_nominations', 'award_wins', 'grammy_nominations', 'grammy_wins']} />
+        <div className="mt-3">
+          {d.awards ? <DataTable rows={d.awards} defaultSort="year" defaultDir="desc" empty="No award nominations." columns={[
+            { key: 'year', label: 'Year', sort: (r) => r.year, firstDir: 'desc' },
+            { key: 'org', label: 'Award', sort: (r) => r.organization, render: (r) => r.organization },
+            { key: 'cat', label: 'Category', sort: (r) => r.category, render: (r) => r.category },
+            { key: 'work', label: 'Nominated work', render: (r) => (r.work ? <WorkName w={r.work} /> : <span className="text-bone-dim">{r.nominee_text || 'Artist'}</span>) },
+            { key: 'result', label: 'Result', sort: (r) => r.result, render: (r) => (r.result === 'won' ? <b className="uppercase tracking-wider text-brand">Won</b> : <span className="text-bone-dim">Nominated</span>) },
+          ]} /> : <Empty>Award research not published yet.</Empty>}
+        </div>
+      </div>
+      {d.honors && (
+        <div>
+          <h3 className="font-display text-lg uppercase tracking-wide text-bone">Honors &amp; recognitions</h3>
+          <div className="mt-2">
+            <DataTable rows={d.honors} defaultSort="year" defaultDir="desc" empty="No honors recorded." columns={[
+              { key: 'year', label: 'Year', sort: (r) => r.year, firstDir: 'desc', render: (r) => `${r.year}${r.edition ? ` (${r.edition})` : ''}` },
+              { key: 'program', label: 'Recognition', sort: (r) => r.program, render: (r) => <span className="font-semibold">{r.program}</span> },
+              { key: 'org', label: 'Organization', sort: (r) => r.organization, render: (r) => r.organization },
+              { key: 'dist', label: 'Distinction', render: (r) => r.distinction || <span className="text-bone-dim/60">—</span> },
+            ]} />
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Certifications({ d }) {
+  const [history, setHistory] = useState(false);
+  const rows = d.certifications;
+  if (!rows) return <Unpublished id="certifications" title="Certifications" />;
+  const shown = history ? rows : rows.filter((c) => c.is_current);
+  return (
+    <section>
+      <SectionTitle id="certifications" count={rows.filter((c) => c.is_current).length}
+        right={<label className="flex items-center gap-2 pb-0.5 text-xs text-bone-dim"><input type="checkbox" checked={history} onChange={(e) => setHistory(e.target.checked)} className="accent-[#f97316]" />Show upgrade history</label>}>
+        Certifications
+      </SectionTitle>
+      <StatLine d={d} keys={['riaa_certified_works', 'riaa_gold', 'riaa_platinum', 'riaa_diamond', 'riaa_certified_units']} />
+      <div className="mt-3">
+        <DataTable rows={shown} defaultSort="work" empty="No certifications." columns={[
+          { key: 'work', label: 'Work', sort: (c) => c.title, render: (c) => <span className={c.is_current ? '' : 'text-bone-dim'}><WorkName w={c.work} className={c.is_current ? 'font-semibold text-bone' : ''} />{!c.is_current && <span className="ml-1.5 text-[10px] uppercase tracking-wider">earlier level</span>}</span> },
+          { key: 'type', label: 'Type', sort: (c) => c.work_type, render: (c) => (c.work_type === 'song' ? 'Song' : 'Release'), hideSm: true },
+          { key: 'body', label: 'Body', sort: (c) => c.body, render: (c) => <abbr title={c.body_name} className="no-underline">{c.body.toUpperCase()}</abbr> },
+          { key: 'level', label: 'Level', sort: (c) => (c.level === 'gold' ? 0 : c.multiplier), firstDir: 'desc', render: (c) => <b className={certClass(c)}>{certLevel(c)}</b> },
+          { key: 'units', label: 'Certified units', abbr: 'UNITS', align: 'right', firstDir: 'desc', sort: (c) => c.units, render: (c) => (c.units ? num(c.units) : <span className="text-bone-dim/60">—</span>) },
+          { key: 'terr', label: 'Territory', sort: (c) => c.territory, render: (c) => c.territory || '—', hideSm: true },
+          { key: 'date', label: 'Certified', sort: (c) => c.certified_on, className: 'whitespace-nowrap', render: (c) => fmtDate(c.certified_on, 'day') || '—' },
+        ]} />
+      </div>
+      <Note className="mt-2">Each work counts once, at its current highest level: an album certified Gold, then Platinum, then 3× Platinum is one certified work with 3,000,000 units — upgrades never add up.</Note>
+    </section>
+  );
+}
+
+function Sales({ d }) {
+  if (!d.sales) return <Unpublished id="sales" title="Sales" />;
+  return (
+    <section>
+      <SectionTitle id="sales" count={d.sales.length}>Sales</SectionTitle>
+      <div className="mt-3">
+        <DataTable rows={d.sales} defaultSort="units" defaultDir="desc" empty="No verified sales figures." columns={[
+          { key: 'release', label: 'Release', sort: (x) => x.title, render: (x) => <WorkName w={x.work} className="font-semibold text-bone" /> },
+          { key: 'period', label: 'Period', sort: (x) => x.period, render: (x) => titleCase(x.period) },
+          { key: 'units', label: 'Equivalent album units', abbr: 'UNITS', align: 'right', firstDir: 'desc', sort: (x) => x.equivalent_units, render: (x) => num(x.equivalent_units) },
+          { key: 'pure', label: 'Pure album sales', abbr: 'SALES', align: 'right', firstDir: 'desc', sort: (x) => x.pure_sales, render: (x) => num(x.pure_sales) },
+          { key: 'sea', label: 'Streaming equivalent albums', abbr: 'SEA', align: 'right', sort: (x) => x.sea_units, render: (x) => num(x.sea_units), hideSm: true },
+          { key: 'tea', label: 'Track equivalent albums', abbr: 'TEA', align: 'right', sort: (x) => x.tea_units, render: (x) => num(x.tea_units), hideSm: true },
+          { key: 'terr', label: 'Territory', render: (x) => x.territory, hideSm: true },
+          { key: 'by', label: 'Reported by', sort: (x) => x.reported_by, render: (x) => x.reported_by || '—' },
+          { key: 'end', label: 'Tracking week ending', abbr: 'WEEK END', sort: (x) => x.tracking_end_date, render: (x) => fmtDate(x.tracking_end_date, 'day') || '—', hideSm: true },
+        ]} />
+      </div>
+    </section>
+  );
+}
+
+function Streaming({ d }) {
+  if (!d.streaming) return <Unpublished id="streaming" title="Streaming" />;
+  return (
+    <section>
+      <SectionTitle id="streaming" count={d.streaming.length}>Streaming</SectionTitle>
+      <Note className="mt-2">Point-in-time measurements, each with its date. Figures from different dates are never added together.</Note>
+      <div className="mt-3">
+        <DataTable rows={d.streaming} defaultSort="date" defaultDir="desc" empty="No dated streaming measurements." columns={[
+          { key: 'platform', label: 'Platform', sort: (x) => x.platform, render: (x) => PLATFORM[x.platform] || titleCase(x.platform) },
+          { key: 'metric', label: 'Metric', sort: (x) => x.metric, render: (x) => STREAM_METRIC[x.metric] || titleCase(x.metric) },
+          { key: 'subject', label: 'Of', render: (x) => (x.work ? <WorkName w={x.work} /> : d.artist.name) },
+          { key: 'value', label: 'Value', align: 'right', firstDir: 'desc', sort: (x) => x.value, render: (x) => <b>{num(x.value)}</b> },
+          { key: 'terr', label: 'Territory', render: (x) => titleCase(x.territory), hideSm: true },
+          { key: 'date', label: 'Measured', sort: (x) => x.measured_on, firstDir: 'desc', render: (x) => fmtDate(x.measured_on, 'day') },
+        ]} />
+      </div>
+    </section>
+  );
+}
+
+function Labels({ d }) {
+  const a = d.artist;
+  const groups = [...(a.groups || []).map((g) => ({ ...g, other: g.artist, rel: 'Member of' })), ...(a.members || []).map((m) => ({ ...m, other: m.artist, rel: 'Member' }))];
+  if (!d.labels && !groups.length) return <Unpublished id="labels" title="Labels & Collectives" />;
+  return (
+    <section className="space-y-6">
+      <div>
+        <SectionTitle id="labels" count={d.labels?.length}>Labels &amp; Collectives</SectionTitle>
+        <div className="mt-3">
+          {d.labels ? <DataTable rows={d.labels} defaultSort="from" empty="No label affiliations." columns={[
+            { key: 'label', label: 'Label', sort: (l) => l.name, render: (l) => <Link to={`/labels/${l.slug}`} className="font-semibold text-bone hover:text-brand hover:underline">{l.name}</Link> },
+            { key: 'type', label: 'Type', sort: (l) => l.affiliation_type, render: (l) => AFFILIATION[l.affiliation_type] || l.affiliation_type },
+            { key: 'from', label: 'From', sort: (l) => l.start_date, render: (l) => fmtDate(l.start_date, l.start_date_precision) || '—' },
+            { key: 'to', label: 'To', sort: (l) => l.end_date || (l.status === 'current' ? '9999' : null), render: (l) => (l.status === 'current' ? <b className="text-brand">Present</b> : fmtDate(l.end_date, l.end_date_precision) || '—') },
+            { key: 'status', label: 'Status', sort: (l) => l.status, render: (l) => titleCase(l.status) },
+          ]} /> : <Empty>Label research not published yet.</Empty>}
+        </div>
+      </div>
+      {groups.length > 0 && (
+        <div>
+          <h3 className="font-display text-lg uppercase tracking-wide text-bone">Groups &amp; collectives</h3>
+          <div className="mt-2">
+            <DataTable rows={groups} defaultSort="from" columns={[
+              { key: 'name', label: 'Name', sort: (g) => g.other?.name, render: (g) => <ArtistName a={g.other} className="font-semibold text-bone" /> },
+              { key: 'rel', label: 'Relation', render: (g) => g.rel },
+              { key: 'role', label: 'Role', render: (g) => g.role || '—' },
+              { key: 'from', label: 'Joined', sort: (g) => g.start_date, render: (g) => fmtDate(g.start_date, g.start_date_precision) || '—' },
+              { key: 'to', label: 'Left', render: (g) => (g.status === 'current' ? 'Present' : fmtDate(g.end_date, g.end_date_precision) || '—') },
+            ]} />
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+const SUPPORTS = {
+  artists: 'biography', artist_aliases: 'aliases', artist_links: 'links', releases: 'discography', songs: 'songs', chart_entries: 'chart runs',
+  award_nominations: 'awards', honor_recipients: 'honors', certifications: 'certifications', release_sales_reports: 'sales',
+  streaming_snapshots: 'streaming', artist_label_affiliations: 'labels', artist_aggregate_stats: 'reported totals', release_tracks: 'tracklists', release_labels: 'release labels',
+};
+const SECTION_NAMES = { info: 'Biography', discography: 'Discography', songs: 'Songs & credits', hot100: 'Hot 100', billboard200: 'Billboard 200', awards: 'Awards', honors: 'Honors', certifications: 'Certifications', sales: 'Sales', streaming: 'Streaming', labels: 'Labels', sources: 'Reported totals' };
+
+export function SourceList({ sources }) {
+  if (!sources?.length) return <Empty>No sources cited for the published records yet.</Empty>;
+  const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
+  return (
+    <ol className="divide-y divide-ink-line border-y border-ink-line text-sm">
+      {sources.map((s, i) => (
+        <li key={s.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2">
+          <span className="w-6 shrink-0 text-right text-xs tabular-nums text-bone-dim">{i + 1}.</span>
+          <a href={s.url} target="_blank" rel="noopener noreferrer nofollow" className="min-w-0 flex-1 break-words font-semibold text-bone hover:text-brand hover:underline">
+            {s.title || s.publisher || host(s.url)}
+          </a>
+          <span className="text-xs text-bone-dim">{[s.publisher && s.title ? s.publisher : host(s.url), (s.supports || []).map((t) => SUPPORTS[t] || t).join(', '), s.accessed_on ? `accessed ${fmtDate(s.accessed_on, 'day')}` : null].filter(Boolean).join(' · ')}</span>
+          {s.archived_url && <a href={s.archived_url} target="_blank" rel="noopener noreferrer nofollow" className="text-xs font-bold uppercase text-bone-dim hover:text-brand">Archived</a>}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Sources({ d }) {
+  return (
+    <section className="space-y-5">
+      <SectionTitle id="sources" count={d.sources?.length}>Sources</SectionTitle>
+      <SourceList sources={d.sources} />
+      {d.aggregates?.length > 0 && (
+        <div>
+          <h3 className="font-display text-lg uppercase tracking-wide">Reported totals</h3>
+          <Note className="mt-1">Totals cited from a source while detailed research is incomplete. They are shown with <sup className="font-bold text-brand">R</sup> and never added to researched records.</Note>
+          <div className="mt-2"><DataTable rows={d.aggregates} defaultSort="label" columns={[
+            { key: 'label', label: 'Statistic', sort: (x) => x.label },
+            { key: 'value', label: 'Reported value', align: 'right', render: (x) => num(x.value) },
+            { key: 'as_of', label: 'As of', render: (x) => fmtDate(x.as_of, 'day') },
+            { key: 'scope', label: 'Scope', render: (x) => x.scope_note || x.territory || '—' },
+          ]} /></div>
+        </div>
+      )}
+      <div>
+        <h3 className="font-display text-lg uppercase tracking-wide">Research status</h3>
+        <div className="mt-2 grid gap-px border border-ink-line bg-ink-line text-xs sm:grid-cols-3 lg:grid-cols-6">
+          {Object.keys(SECTION_NAMES).map((k) => {
+            const s = d.sections?.[k];
+            return (
+              <div key={k} className="bg-ink px-3 py-2">
+                <p className="font-bold text-bone">{SECTION_NAMES[k]}</p>
+                <p className="mt-0.5 text-bone-dim">{s ? (s.verified_at ? `Verified ${fmtDate(s.verified_at.slice(0, 10), 'day')}` : d.preview ? `Draft (${s.status.replace('_', ' ')})` : 'Published') : 'Not published'}</p>
+              </div>
+            );
+          })}
+        </div>
+        <Note className="mt-2">Only complete, verified research is published. <Link to="/methodology" className="text-brand hover:underline">Data sources &amp; methodology</Link>.</Note>
+      </div>
+    </section>
+  );
+}
+
+export { yearOf };
