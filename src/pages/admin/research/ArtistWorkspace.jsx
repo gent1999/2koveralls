@@ -16,7 +16,7 @@ const SECTION_HINTS = {
   songs: 'One row per credit. The same song can hold several credits; producer credits are tracked but never count as performing appearances.',
   hot100: 'One run per song. A run is shared by every credited artist — enter it once (from any of them). Open “Weekly” to derive the run from chart weeks.',
   billboard200: 'One run per base release (editions chart with their base release).',
-  awards: 'Shared nominations are stored once; adding the same nomination from a co-nominee just adds them as a recipient.',
+  awards: 'For: artist (Best New Artist, Producer of the Year…: no work; the nominee defaults to the stage name), song or release. Shared nominations are stored once; adding the same nomination from a co-nominee just adds them as a recipient.',
   honors: 'Career honors outside awards, charts and certifications (XXL Freshman Class, 21 Under 21, Hall of Fame…). One row per class; everyone in the same class shares one class record. Pick a known program and its organization fills in; a new program needs its organization. Only verified rows of a published section appear on the public profile.',
   certifications: 'Enter every award (Gold, then Platinum…). Only the current highest level counts in totals; units are never added across upgrades.',
   sales: 'First-week and cumulative figures per release, with who reported them.',
