@@ -10,7 +10,7 @@ import {
 } from '../../components/ref/ui';
 import SectionNav from '../../components/ref/SectionNav';
 import {
-  refGet, fmtDate, ageOf, yearsActive, num, releaseType, RELEASE_TYPES_PLURAL, certLevel, certClass, ROLE,
+  refGet, compact, fmtDate, ageOf, yearsActive, num, releaseType, RELEASE_TYPES_PLURAL, certLevel, certClass, ROLE,
   CAREER_STATUS, KIND, PLATFORM, AFFILIATION, STREAM_METRIC, titleCase, yearOf, SITE,
 } from '../../lib/ref';
 
@@ -102,7 +102,7 @@ function Profile({ d }) {
                 { label: 'Labels', value: a.current_labels?.length ? a.current_labels.map((l, i) => <span key={l.slug}>{i > 0 && ', '}<Link to={`/labels/${l.slug}`} className="hover:text-brand hover:underline">{l.name}</Link></span>) : null },
                 { label: 'Groups', value: a.groups?.length ? a.groups.map((g, i) => <span key={g.id}>{i > 0 && ', '}<ArtistName a={g.artist} />{g.status === 'former' ? ' (former)' : ''}</span>) : null },
                 { label: 'Members', value: a.members?.length ? a.members.map((m, i) => <span key={m.id}>{i > 0 && ', '}<ArtistName a={m.artist} />{m.status === 'former' ? ' (former)' : ''}</span>) : null },
-                { label: 'Also known as', value: (a.aliases || []).map((x) => x.alias).join(', ') },
+                { label: 'Also known as', value: (a.aliases || []).map((x) => x.alias).filter((x) => x.toLowerCase() !== a.name.toLowerCase()).join(', ') },
               ]} />
               {a.links?.length > 0 && (
                 <div className="mt-4 flex flex-wrap gap-1.5">
@@ -128,7 +128,7 @@ function Profile({ d }) {
             )}
             <div className="border border-ink-line px-4 py-3 text-xs text-bone-dim">
               <p className="text-[10px] font-bold uppercase tracking-[0.16em]">Profile</p>
-              <p className="mt-1.5">{pub.length} of 12 research sections published{a.updated_at ? ` · updated ${fmtDate(a.updated_at.slice(0, 10), 'day')}` : ''}.</p>
+              <p className="mt-1.5">{pub.length} of 12 research sections {d.preview ? 'shown (draft preview)' : 'published'}{a.updated_at ? ` · updated ${fmtDate(a.updated_at.slice(0, 10), 'day')}` : ''}.</p>
               <Link to="/methodology" className="mt-1.5 inline-block font-bold uppercase tracking-wider text-brand hover:text-bone">How we research →</Link>
             </div>
           </aside>
@@ -147,7 +147,7 @@ function Profile({ d }) {
                   <p className="mt-1 font-display text-[1.75rem] leading-none text-bone">
                     {c.compact && s?.value != null && s.basis !== 'unknown' ? <span title={`${num(s.value)} units`}>{compactUnits(s)}</span> : <StatValue s={s} />}
                   </p>
-                  {s && s.basis !== 'unknown' && s.featured > 0 && <p className="mt-1 text-[10px] text-bone-dim">{s.lead} lead · {s.featured} feat.</p>}
+                  {s && s.basis !== 'unknown' && s.featured > 0 && <p className="mt-1 text-[10px] text-bone-dim">{c.compact ? compact(s.lead) : s.lead} lead · {c.compact ? compact(s.featured) : s.featured} feat.</p>}
                 </div>
               );
             })}
