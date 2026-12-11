@@ -45,6 +45,10 @@ const focusEditor = (el, typed) => {
 // Same rules as the server's research_normalize(), for exact-match checks.
 const normName = (t) => String(t ?? '').toLowerCase().replace(/[’‘]/g, "'").replace(/['.]/g, '').replace(/&/g, ' and ')
   .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+// Same rules as research_title_key() (song/release identity): symbols such as
+// # $ + ! ? are kept as their own tokens, so "#NDA" never matches "NDA".
+const titleKey = (t) => String(t ?? '').toLowerCase().replace(/[’‘]/g, "'").replace(/['.]/g, '').replace(/&/g, ' and ')
+  .replace(/([^\p{L}\p{N}\s,:;()[\]{}/\\|"_-])/gu, ' $1 ').replace(/[\s,:;()[\]{}/\\|"_-]+/g, ' ').trim();
 const TYPED = Number.MAX_SAFE_INTEGER; // highlight = "use as typed"
 
 // ── Reference picker (search as you type) ───────────────────────────────────
@@ -60,10 +64,11 @@ function RefEditor({ col, initial, typed, row, artistId, workType, onCommit, onC
   useEffect(() => { focusEditor(inputRef.current, typed); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const isWork = col.ref === 'work' || col.ref === 'song' || col.ref === 'release';
   const defaultHi = (list, q) => {
-    const k = normName(q);
+    const norm = isWork ? titleKey : normName;
+    const k = norm(q);
     // Songs/releases: only one already credited to this artist (r.mine). Another
     // artist's work with the same title is never picked by default.
-    const exact = list.findIndex((r) => (!isWork || r.mine) && (normName(r.label) === k || normName(String(r.label).replace(/\s*[([][^)\]]*[)\]]$/, '')) === k));
+    const exact = list.findIndex((r) => (!isWork || r.mine) && (norm(r.label) === k || norm(String(r.label).replace(/\s*[([][^)\]]*[)\]]$/, '')) === k));
     if (exact >= 0) return exact;
     if (!isWork && k && list.length && normName(list[0].label).startsWith(k)) return 0;
     return TYPED;
