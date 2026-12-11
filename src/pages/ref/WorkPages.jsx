@@ -97,7 +97,7 @@ export function AlbumPage() {
               { key: 'prod', label: 'Producers', render: (t) => <ArtistList list={t.producers} max={3} />, hideSm: true },
               { key: 'dur', label: 'Length', align: 'right', render: (t) => dur(t.duration) || <span className="text-bone-dim/60">—</span> },
             ]} />
-          ) : <Empty>Tracklist not published yet.</Empty>}</div>
+          ) : <Empty>Tracklist not added yet.</Empty>}</div>
         </section>
         <Block id="charts" title="Chart history" rows={charts}><ChartTable rows={charts} /></Block>
         <Block id="certifications" title="Certifications" rows={certifications}><CertTable rows={certifications} /></Block>
@@ -174,7 +174,7 @@ export function SongPage() {
         <Block id="certifications" title="Certifications" rows={certifications}><CertTable rows={certifications} /></Block>
         <Block id="awards" title="Awards" rows={awards}><AwardTable rows={awards} /></Block>
         <Block id="streaming" title="Streaming" rows={streaming}><StreamTable rows={streaming} /></Block>
-        {!charts.length && !certifications.length && !releases.length && <Empty>No chart, certification or release records are published for this song yet.</Empty>}
+        {!charts.length && !certifications.length && !releases.length && <Empty>No chart, certification or release records for this song yet.</Empty>}
         <section><SectionTitle id="sources" count={sources.length}>Sources</SectionTitle><div className="mt-3"><SourceList sources={sources} /></div></section>
       </main>
       <Footer />

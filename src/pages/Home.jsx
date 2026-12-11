@@ -92,7 +92,7 @@ export default function Home() {
             <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
               {(data.featured?.length ? data.featured : data.recently_updated).slice(0, 12).map((a) => <ArtistTile key={a.id} a={a} />)}
             </div>
-          ) : <div className="mt-5"><Empty>Artist profiles appear here once their research is published.</Empty></div>}
+          ) : <div className="mt-5"><Empty>Artist profiles appear here as research is added.</Empty></div>}
         </section>
 
         <div className="grid gap-12 lg:grid-cols-[2fr_1fr]">
@@ -111,13 +111,13 @@ export default function Home() {
                   </Link>
                 ))}
               </div>
-            ) : <div className="mt-5"><Empty>Published releases will appear here.</Empty></div>}
+            ) : <div className="mt-5"><Empty>Releases will appear here.</Empty></div>}
           </section>
 
           {/* RECENTLY UPDATED ARTISTS */}
           <section>
             <SectionTitle>Recently updated</SectionTitle>
-            <p className="mt-2 text-xs text-bone-dim">Artist profiles with newly published or re-verified statistics.</p>
+            <p className="mt-2 text-xs text-bone-dim">Artist profiles with the latest research updates.</p>
             {!data ? <div className="mt-5 space-y-2">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-14 animate-pulse bg-ink-soft" />)}</div> : data.recently_updated?.length ? (
               <ol className="mt-4 divide-y divide-ink-line border-y border-ink-line">
                 {data.recently_updated.map((a) => (
@@ -133,7 +133,7 @@ export default function Home() {
                   </li>
                 ))}
               </ol>
-            ) : <div className="mt-5"><Empty>Nothing published yet.</Empty></div>}
+            ) : <div className="mt-5"><Empty>Nothing here yet.</Empty></div>}
           </section>
         </div>
 

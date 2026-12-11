@@ -3,18 +3,12 @@
 // beyond display formatting (dates, numbers, certification names).
 const API_URL = import.meta.env.VITE_API_URL;
 
-// Rehearsal review only: the API may serve draft research (preview). The reviewer
-// can switch to the strict public view; production never offers preview.
-export const MODE_KEY = 'refViewMode';
-export const viewMode = () => { try { return localStorage.getItem(MODE_KEY) || 'preview'; } catch { return 'preview'; } };
-
 const cache = new Map();
 const CACHE_MS = 60_000;
 
 /** GET /api/reference<path>; small in-memory cache so back/forward navigation is instant. */
 export async function refGet(path, { fresh = false } = {}) {
-  const sep = path.includes('?') ? '&' : '?';
-  const url = `${API_URL}/api/reference${path}${viewMode() === 'published' ? `${sep}mode=published` : ''}`;
+  const url = `${API_URL}/api/reference${path}`;
   const hit = cache.get(url);
   if (!fresh && hit && Date.now() - hit.at < CACHE_MS) return hit.data;
   const res = await fetch(url);

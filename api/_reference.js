@@ -228,7 +228,7 @@ export async function renderIndex(kind, req, res) {
     const r = await get(cfg.api);
     const items = r.status === 200 ? cfg.list(r.body) : [];
     return send(res, page({ path: `/${kind}`, title: cfg.title, description: cfg.desc, crumbs: [['Home', '/'], [cfg.h1]],
-      body: `<h1>${esc(cfg.h1)}</h1>\n<p>${esc(cfg.desc)}</p>\n${items.length ? `<ul>${items.join('')}</ul>` : '<p>Published profiles appear here as research is verified.</p>'}` }));
+      body: `<h1>${esc(cfg.h1)}</h1>\n<p>${esc(cfg.desc)}</p>\n${items.length ? `<ul>${items.join('')}</ul>` : '<p>Profiles appear here as research is added.</p>'}` }));
   } catch (e) {
     console.error(`reference crawler index ${kind}:`, e.message);
     res.setHeader('Content-Type', 'text/plain');

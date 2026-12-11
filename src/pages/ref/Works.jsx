@@ -71,7 +71,7 @@ export function Albums() {
         <div className="mt-3"><AlphaNav active={params.get('letter') || ''} onPick={(l) => set({ letter: l })} /></div>
         <div className="mt-6">
           {!data ? <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">{Array.from({ length: 12 }).map((_, i) => <div key={i} className="aspect-square animate-pulse bg-ink-soft" />)}</div>
-            : !data.releases.length ? <Empty>No published releases match.</Empty>
+            : !data.releases.length ? <Empty>No releases match.</Empty>
               : view === 'list' ? (
                 <DataTable rows={data.releases} defaultSort={null} columns={[
                   { key: 'title', label: 'Title', sort: (r) => r.title, render: (r) => <Link to={`/albums/${r.slug}`} className="font-semibold text-bone hover:text-brand hover:underline">{r.title}</Link> },
@@ -116,7 +116,7 @@ export function Songs() {
         <div className="mt-3"><AlphaNav active={params.get('letter') || ''} onPick={(l) => set({ letter: l })} /></div>
         <div className="mt-6">
           {!data ? <div className="space-y-1">{Array.from({ length: 12 }).map((_, i) => <div key={i} className="h-8 animate-pulse bg-ink-soft" />)}</div>
-            : <DataTable rows={data.songs} defaultSort={null} empty="No published songs match." columns={[
+            : <DataTable rows={data.songs} defaultSort={null} empty="No songs match." columns={[
               { key: 'title', label: 'Song', sort: (s) => s.title, render: (s) => <><Link to={`/songs/${s.slug}`} className="font-semibold text-bone hover:text-brand hover:underline">{s.title}</Link>{s.version && <span className="ml-1 text-xs text-bone-dim">({s.version})</span>}</> },
               { key: 'artist', label: 'Artist', render: (s) => <ArtistList list={s.primary_artists} max={3} /> },
               { key: 'feat', label: 'Featuring', render: (s) => <ArtistList list={s.featured_artists} max={3} /> },

@@ -1,5 +1,5 @@
-// Homepage "Featured artists" (public site): pick, order, remove. Only artists
-// with a published profile appear publicly; others are kept but flagged.
+// Homepage "Featured artists" (public site): pick, order, remove. Hidden artists
+// and stubs never appear publicly; they are kept but flagged.
 import { useEffect, useState } from 'react';
 import { rapi } from './api';
 
@@ -36,7 +36,7 @@ export default function FeaturedPanel() {
                 <span className="w-4 text-right text-[11px] tabular-nums text-bone-dim">{i + 1}</span>
                 {a.image_url ? <img src={a.image_url} alt="" className="h-6 w-6 object-cover" /> : <span className="h-6 w-6 bg-ink" />}
                 <span className="min-w-0 flex-1 truncate text-bone">{a.stage_name}</span>
-                {!a.is_public && <span title="Not shown publicly until a research section is published" className="text-[10px] uppercase text-brand">not public</span>}
+                {!a.is_public && <span title="Hidden from the site, or not a research subject" className="text-[10px] uppercase text-brand">not public</span>}
                 <button onClick={() => move(i, -1)} disabled={i === 0} className="px-1 text-bone-dim hover:text-bone disabled:opacity-20" aria-label="Move up">↑</button>
                 <button onClick={() => move(i, 1)} disabled={i === list.length - 1} className="px-1 text-bone-dim hover:text-bone disabled:opacity-20" aria-label="Move down">↓</button>
                 <button onClick={() => save(ids.filter((x) => x !== a.id))} className="px-1 text-bone-dim hover:text-down" aria-label="Remove">×</button>

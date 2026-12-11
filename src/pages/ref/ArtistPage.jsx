@@ -113,7 +113,7 @@ function Profile({ d }) {
                   ))}
                 </div>
               )}
-              {!pub.includes('info') && <Note className="mt-3">Biographical details are not published yet.</Note>}
+              {!pub.includes('info') && <Note className="mt-3">Biographical details are not researched yet.</Note>}
             </div>
           </div>
           <aside className="space-y-3 sm:col-span-2 lg:col-span-1">
@@ -128,7 +128,7 @@ function Profile({ d }) {
             )}
             <div className="border border-ink-line px-4 py-3 text-xs text-bone-dim">
               <p className="text-[10px] font-bold uppercase tracking-[0.16em]">Profile</p>
-              <p className="mt-1.5">{pub.length} of 12 research sections {d.preview ? 'shown (draft preview)' : 'published'}{a.updated_at ? ` · updated ${fmtDate(a.updated_at.slice(0, 10), 'day')}` : ''}.</p>
+              <p className="mt-1.5">{Object.values(d.sections || {}).filter((s) => s.status === 'complete').length} of 12 research sections complete{a.updated_at ? ` · updated ${fmtDate(a.updated_at.slice(0, 10), 'day')}` : ''}.</p>
               <Link to="/methodology" className="mt-1.5 inline-block font-bold uppercase tracking-wider text-brand hover:text-bone">How we research →</Link>
             </div>
           </aside>
@@ -154,9 +154,9 @@ function Profile({ d }) {
           </div>
         </div>
         <p className="mt-2 text-[11px] text-bone-dim">
-          <span className="mr-3">— {BASIS.unknown.title.split(':')[0]} / not published</span>
+          <span className="mr-3">— {BASIS.unknown.title.split(':')[0]} (not yet researched)</span>
           <span className="mr-3"><sup className="font-bold text-brand">R</sup> reported total</span>
-          {d.preview && <span className="mr-3">≥ at least (research in progress)</span>}
+          <span className="mr-3">≥ at least (research in progress)</span>
           Lead and featured appearances are counted separately. <Link to="/glossary" className="text-brand hover:underline">Glossary</Link>
         </p>
       </section>
@@ -195,7 +195,7 @@ function Unpublished({ id, title }) {
   return (
     <section>
       <SectionTitle id={id}>{title}</SectionTitle>
-      <div className="mt-3"><Empty>Not published yet. Totals for this section show as “—” (unknown), never zero.</Empty></div>
+      <div className="mt-3"><Empty>Not researched yet. Totals for this section show as “—” (unknown), never zero.</Empty></div>
     </section>
   );
 }
@@ -312,7 +312,7 @@ function Awards({ d }) {
             { key: 'cat', label: 'Category', sort: (r) => r.category, render: (r) => r.category },
             { key: 'work', label: 'Nominated work', render: (r) => (r.work ? <WorkName w={r.work} /> : <span className="text-bone-dim">{r.nominee_text || 'Artist'}</span>) },
             { key: 'result', label: 'Result', sort: (r) => r.result, render: (r) => (r.result === 'won' ? <b className="uppercase tracking-wider text-brand">Won</b> : <span className="text-bone-dim">Nominated</span>) },
-          ]} /> : <Empty>Award research not published yet.</Empty>}
+          ]} /> : <Empty>Award research not added yet.</Empty>}
         </div>
       </div>
       {d.honors && (
@@ -366,7 +366,7 @@ function Sales({ d }) {
     <section>
       <SectionTitle id="sales" count={d.sales.length}>Sales</SectionTitle>
       <div className="mt-3">
-        <DataTable rows={d.sales} defaultSort="units" defaultDir="desc" empty="No verified sales figures." columns={[
+        <DataTable rows={d.sales} defaultSort="units" defaultDir="desc" empty="No sales figures yet." columns={[
           { key: 'release', label: 'Release', sort: (x) => x.title, render: (x) => <WorkName w={x.work} className="font-semibold text-bone" /> },
           { key: 'period', label: 'Period', sort: (x) => x.period, render: (x) => titleCase(x.period) },
           { key: 'units', label: 'Equivalent album units', abbr: 'UNITS', align: 'right', firstDir: 'desc', sort: (x) => x.equivalent_units, render: (x) => num(x.equivalent_units) },
@@ -417,7 +417,7 @@ function Labels({ d }) {
             { key: 'from', label: 'From', sort: (l) => l.start_date, render: (l) => fmtDate(l.start_date, l.start_date_precision) || '—' },
             { key: 'to', label: 'To', sort: (l) => l.end_date || (l.status === 'current' ? '9999' : null), render: (l) => (l.status === 'current' ? <b className="text-brand">Present</b> : fmtDate(l.end_date, l.end_date_precision) || '—') },
             { key: 'status', label: 'Status', sort: (l) => l.status, render: (l) => titleCase(l.status) },
-          ]} /> : <Empty>Label research not published yet.</Empty>}
+          ]} /> : <Empty>Label research not added yet.</Empty>}
         </div>
       </div>
       {groups.length > 0 && (
@@ -446,7 +446,7 @@ const SUPPORTS = {
 const SECTION_NAMES = { info: 'Biography', discography: 'Discography', songs: 'Songs & credits', hot100: 'Hot 100', billboard200: 'Billboard 200', awards: 'Awards', honors: 'Honors', certifications: 'Certifications', sales: 'Sales', streaming: 'Streaming', labels: 'Labels', sources: 'Reported totals' };
 
 export function SourceList({ sources }) {
-  if (!sources?.length) return <Empty>No sources cited for the published records yet.</Empty>;
+  if (!sources?.length) return <Empty>No sources cited yet.</Empty>;
   const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
   return (
     <ol className="divide-y divide-ink-line border-y border-ink-line text-sm">
@@ -489,12 +489,12 @@ function Sources({ d }) {
             return (
               <div key={k} className="bg-ink px-3 py-2">
                 <p className="font-bold text-bone">{SECTION_NAMES[k]}</p>
-                <p className="mt-0.5 text-bone-dim">{s ? (s.verified_at ? `Verified ${fmtDate(s.verified_at.slice(0, 10), 'day')}` : d.preview ? `Draft (${s.status.replace('_', ' ')})` : 'Published') : 'Not published'}</p>
+                <p className="mt-0.5 text-bone-dim">{!s || s.status === 'not_started' ? 'Not started' : s.status === 'complete' ? `Complete${s.updated_at ? ` · ${fmtDate(s.updated_at.slice(0, 10), 'day')}` : ''}` : 'In progress'}</p>
               </div>
             );
           })}
         </div>
-        <Note className="mt-2">Only complete, verified research is published. <Link to="/methodology" className="text-brand hover:underline">Data sources &amp; methodology</Link>.</Note>
+        <Note className="mt-2">Complete sections give exact figures; sections in progress show “at least” (≥) figures. <Link to="/methodology" className="text-brand hover:underline">Data sources &amp; methodology</Link>.</Note>
       </div>
     </section>
   );

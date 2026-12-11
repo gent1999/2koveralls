@@ -73,7 +73,7 @@ export default function Artists() {
 
         <div className="mt-6">
           {!data ? <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">{Array.from({ length: 12 }).map((_, i) => <div key={i} className="aspect-[4/5] animate-pulse bg-ink-soft" />)}</div>
-            : !data.artists.length ? <Empty>No published artist profiles match these filters.</Empty>
+            : !data.artists.length ? <Empty>No artist profiles match these filters.</Empty>
               : view === 'list' ? (
                 <DataTable rowKey={(a) => a.id} rows={data.artists} defaultSort={null} columns={[
                   { key: 'name', label: 'Artist', sort: (a) => a.name, render: (a) => (

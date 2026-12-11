@@ -25,7 +25,7 @@ export function LabelsIndex() {
           className="mt-5 w-full border border-ink-line bg-ink px-3 py-2 text-sm text-bone placeholder-bone-dim/70 focus:border-brand focus:outline-none" />
         <div className="mt-6">
           {!data ? <div className="space-y-1">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-8 animate-pulse bg-ink-soft" />)}</div> : (
-            <DataTable rows={data.labels} defaultSort="name" empty="No published labels match." columns={[
+            <DataTable rows={data.labels} defaultSort="name" empty="No labels match." columns={[
               { key: 'name', label: 'Label', sort: (l) => l.name, render: (l) => <Link to={`/labels/${l.slug}`} className="font-semibold text-bone hover:text-brand hover:underline">{l.name}</Link> },
               { key: 'cur', label: 'Current artists', abbr: 'CURRENT', align: 'right', firstDir: 'desc', sort: (l) => l.current_artists, render: (l) => l.current_artists },
               { key: 'all', label: 'All artists on record', abbr: 'ALL-TIME', align: 'right', firstDir: 'desc', sort: (l) => l.all_artists, render: (l) => l.all_artists },
@@ -108,7 +108,7 @@ export function LabelPage() {
               { key: 'date', label: 'Released', sort: (r) => r.date, firstDir: 'desc', render: (r) => fmtDate(r.date, r.precision) || yearOf(r.date) || '—' },
               { key: 'role', label: 'Label role', render: (r) => titleCase(r.role), hideSm: true },
             ]} />
-          ) : <Empty>No releases linked to this label are published yet.</Empty>}</div>
+          ) : <Empty>No releases linked to this label yet.</Empty>}</div>
         </section>
         <section><SectionTitle id="sources" count={sources.length}>Sources</SectionTitle><div className="mt-3"><SourceList sources={sources} /></div></section>
       </main>

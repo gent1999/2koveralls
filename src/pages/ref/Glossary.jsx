@@ -24,9 +24,10 @@ const TERMS = [
 ];
 
 const BASES = [
-  ['12', 'Confirmed', 'The research section is complete and verified. This is the only way a figure — including zero — is shown without qualification.'],
+  ['12', 'Confirmed', 'The research section is complete. This is the only way a figure — including zero — is shown without qualification.'],
+  ['≥12', 'At least', 'Research for the section is still in progress; the true figure may be higher.'],
   ['12R', 'Reported total', 'Detailed research is still in progress; the figure is a total reported by a cited source, with its date. It is never added to researched records.'],
-  ['—', 'Unknown', 'Not researched or not yet published. Unknown is never shown as zero.'],
+  ['—', 'Unknown', 'Not researched yet. Unknown is never shown as zero.'],
 ];
 
 export function Glossary() {
@@ -72,17 +73,17 @@ export function Methodology() {
   );
   return (
     <div className="bg-ink text-bone">
-      <PageMeta title="Data Sources & Methodology" path="/methodology" description="How 2K Overalls researches, verifies, cites and publishes hip-hop statistics — and how facts are kept separate from ratings." />
+      <PageMeta title="Data Sources & Methodology" path="/methodology" description="How 2K Overalls researches and cites hip-hop statistics — and how facts are kept separate from ratings." />
       <div className={`${WRAP} max-w-4xl py-8`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Methodology' }]} />
         <h1 className="mt-3 border-b-2 border-bone/90 pb-3 font-display text-5xl uppercase leading-none sm:text-6xl">Data sources &amp; methodology</h1>
         <Item title="Researched, not scraped">
           <p>Every record — a release, a chart run, a certification, an award nomination — is entered and checked by a researcher, with at least one cited source. Nothing is imported automatically, and no statistic is invented or estimated.</p>
-          <p>Typical sources include Billboard chart archives, the RIAA Gold &amp; Platinum database, the Recording Academy, label and distributor announcements, and reputable music press. Each artist page lists the sources behind its published records, with the date each was consulted.</p>
+          <p>Typical sources include Billboard chart archives, the RIAA Gold &amp; Platinum database, the Recording Academy, label and distributor announcements, and reputable music press. Each artist page lists the sources behind its records, with the date each was consulted.</p>
         </Item>
-        <Item title="Verified, then published">
-          <p>An artist profile is researched in twelve sections (biography, discography, songs, Hot 100, Billboard 200, awards, honors, certifications, sales, streaming, labels and sources). A section is published only once it is complete and every record in it has been verified. Unpublished sections are labelled as such and their totals show “—”.</p>
-          <p>Profiles can be partial: an artist page may show a verified discography while chart research is still in progress.</p>
+        <Item title="Complete, in progress, not started">
+          <p>An artist profile is researched in twelve sections (biography, discography, songs, Hot 100, Billboard 200, awards, honors, certifications, sales, streaming, labels and sources). A complete section gives exact figures, including real zeros. A section in progress shows “at least” figures (≥). A section not yet started shows “—”.</p>
+          <p>Profiles can be partial: an artist page may show a complete discography while chart research is still in progress. Disputed records are never shown.</p>
         </Item>
         <Item title="Counting rules">
           <ul className="list-disc space-y-1.5 pl-5">
@@ -94,9 +95,6 @@ export function Methodology() {
             <li>Disputed records are excluded from every figure.</li>
           </ul>
           <p>Full definitions are in the <Link to="/glossary" className="text-brand hover:underline">statistical glossary</Link>.</p>
-        </Item>
-        <Item title="Freshness">
-          <p>A verified section is flagged for re-checking once it ages: streaming after 30 days; charts after 90 days; discography, songs and certifications after 180 days; everything else after a year. Each section shows the date it was last verified.</p>
         </Item>
         <Item title="Facts vs. ratings">
           <p>The <Link to="/overalls" className="text-brand hover:underline">2K Overall ratings</Link> are editorial opinion. They are kept apart from the statistics, never feed into them, and are always labelled as ratings.</p>

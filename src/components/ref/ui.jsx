@@ -87,7 +87,7 @@ export function NotFound({ kind = 'page', backTo = '/', backLabel = 'Home' }) {
       <PageMeta title="Not found" path="/404" noindex />
       <p className="font-display text-6xl text-brand">404</p>
       <h1 className="mt-3 font-display text-2xl uppercase text-bone">No public {kind} here</h1>
-      <p className="mt-2 text-sm text-bone-dim">It may not be published yet, or the address changed.</p>
+      <p className="mt-2 text-sm text-bone-dim">It may have been removed, or the address changed.</p>
       <Link to={backTo} className="mt-6 inline-block border border-brand px-4 py-2 text-xs font-bold uppercase tracking-wider text-brand hover:bg-brand hover:text-ink">{backLabel}</Link>
     </div>
   );
@@ -151,11 +151,11 @@ export function WorkName({ w, className = '' }) {
 
 // ── Statistics ──────────────────────────────────────────────────────────────
 export const BASIS = {
-  confirmed: { mark: '', title: 'Confirmed: complete, verified research' },
-  complete: { mark: '', title: 'Complete research, awaiting verification (preview)' },
+  confirmed: { mark: '', title: 'Confirmed: research section complete' },
+  complete: { mark: '', title: 'Confirmed: research section complete' },
   aggregate: { mark: 'R', title: 'Reported total from a cited source (detail research incomplete)' },
-  partial: { mark: '≥', title: 'At least: research still in progress (preview)' },
-  unknown: { mark: '', title: 'Unknown: not yet researched or published' },
+  partial: { mark: '≥', title: 'At least: research still in progress' },
+  unknown: { mark: '', title: 'Unknown: not yet researched' },
 };
 
 /** A statistic value that always shows how sure it is. */
@@ -278,23 +278,3 @@ export function Facts({ items }) {
   );
 }
 
-/** Preview banner (rehearsal review only). */
-export function PreviewBanner({ preview, onToggle, mode }) {
-  if (!preview && mode !== 'published') return null;
-  return (
-    <div className="border-b border-brand/60 bg-brand/15 text-[12px] text-bone">
-      <div className={`${WRAP} flex items-center justify-between gap-2 py-1.5`}>
-        <span className="min-w-0 flex-1">
-          <b className="mr-1 uppercase tracking-wider text-brand">Review preview.</b>
-          <span className="sm:hidden">{mode === 'published' ? 'Public view.' : 'Draft research shown.'}</span>
-          <span className="hidden sm:inline">{mode === 'published'
-            ? 'Showing exactly what the public would see: published sections and verified records only.'
-            : 'Includes unpublished sections and unverified records so the design can be reviewed with real research. Production never shows these.'}</span>
-        </span>
-        <button type="button" onClick={onToggle} className="border border-brand px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-brand hover:bg-brand hover:text-ink">
-          {mode === 'published' ? 'Show drafts' : 'Published only'}
-        </button>
-      </div>
-    </div>
-  );
-}

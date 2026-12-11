@@ -98,14 +98,14 @@ export default function ResearchHome() {
       admin={admin}
       onLogout={logout}
       title="Research Center"
-      subtitle="Hip-hop statistics database — manual research, sourced and verified"
+      subtitle="Hip-hop statistics database — manual research, sourced"
       actions={<button onClick={() => navigate('/admin/research/duplicates')} className="border border-ink-line px-2.5 py-1 text-[12px] text-bone hover:border-brand/50">Duplicates & merges</button>}
     >
       <Toasts />
       {t && (
         <div className="mb-3 grid grid-cols-4 gap-2 xl:grid-cols-8">
           <MetricCard label="Research subjects" value={t.subjects} meta={`${t.stubs} credited stubs`} />
-          <MetricCard label="Sections complete" value={`${t.sections_complete}/${t.sections_total}`} meta={`${t.sections_published} published`} tone="brand" />
+          <MetricCard label="Sections complete" value={`${t.sections_complete}/${t.sections_total}`} tone="brand" />
           <MetricCard label="Releases" value={t.releases} />
           <MetricCard label="Songs" value={t.songs} />
           <MetricCard label="Chart runs" value={t.chart_entries} />
@@ -149,7 +149,7 @@ export default function ResearchHome() {
                         {a.image_url ? <img src={a.image_url} alt="" className="h-8 w-8 object-cover" /> : <span className="h-8 w-8 bg-ink" />}
                         <div>
                           <div className="font-medium text-bone">{a.stage_name}</div>
-                          <div className="text-[11px] text-bone-dim">{a.kind}{a.is_research_subject ? '' : ' · stub'}{p?.stale ? <span className="text-brand"> · {p.stale} stale</span> : ''}{p?.awaiting_verification ? <span className="text-brand"> · {p.awaiting_verification} to verify</span> : ''}</div>
+                          <div className="text-[11px] text-bone-dim">{a.kind}{a.is_research_subject ? '' : ' · stub'}{a.hidden_from_public ? <span className="text-down"> · hidden from site</span> : ''}</div>
                         </div>
                       </div>
                     </td>
@@ -158,10 +158,10 @@ export default function ResearchHome() {
                         <div className="flex items-center gap-2">
                           <div className="flex h-2 w-44 gap-px">
                             {Array.from({ length: SECTION_KEYS.length }).map((_, i) => (
-                              <span key={i} className={`flex-1 ${i < p.complete ? (i < p.verified ? 'bg-up' : 'bg-up/50') : i < p.complete + p.in_progress ? 'bg-brand/70' : 'bg-ink-line'}`} />
+                              <span key={i} className={`flex-1 ${i < p.complete ? 'bg-up' : i < p.complete + p.in_progress ? 'bg-brand/70' : 'bg-ink-line'}`} />
                             ))}
                           </div>
-                          <span className="text-[11px] tabular-nums text-bone-dim">{p.complete}/{SECTION_KEYS.length}{p.published ? ` · ${p.published} pub` : ''}</span>
+                          <span className="text-[11px] tabular-nums text-bone-dim">{p.complete}/{SECTION_KEYS.length}</span>
                         </div>
                       ) : <span className="text-[11px] text-bone-dim">not a research subject</span>}
                     </td>
@@ -179,19 +179,6 @@ export default function ResearchHome() {
         <div className="space-y-3">
           <AddArtist onCreated={open} />
           <FeaturedPanel />
-          <div className="border border-ink-line bg-ink-soft">
-            <div className="border-b border-ink-line px-3 py-2 font-display text-sm uppercase tracking-wide text-bone">Needs attention</div>
-            <div className="max-h-56 overflow-y-auto">
-              {overview?.needs_attention?.map((n) => (
-                <button key={`${n.artist_id}${n.section}`} onClick={() => navigate(`/admin/research/artists/${n.artist_id}?section=${n.section}`)} className="flex w-full items-center gap-2 border-b border-ink-line px-3 py-1.5 text-left text-[12px] hover:bg-ink">
-                  <span className="text-bone">{n.stage_name}</span>
-                  <span className="text-bone-dim">{SECTION_LABELS[n.section]}</span>
-                  <span className="ml-auto text-brand">{n.reason === 'stale' ? `verified ${ago(n.verified_at)}` : 'complete, not verified'}</span>
-                </button>
-              ))}
-              {overview && !overview.needs_attention.length && <div className="px-3 py-2 text-[12px] text-bone-dim">Nothing stale or awaiting verification.</div>}
-            </div>
-          </div>
           <div className="border border-ink-line bg-ink-soft">
             <div className="border-b border-ink-line px-3 py-2 font-display text-sm uppercase tracking-wide text-bone">Recent research</div>
             <div className="max-h-[42vh] overflow-y-auto">{overview && <ActivityList items={overview.recent_activity} showArtist />}</div>

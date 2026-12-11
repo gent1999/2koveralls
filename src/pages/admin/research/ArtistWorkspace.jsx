@@ -4,7 +4,7 @@ import AdminLayout from '../../../components/admin/AdminLayout';
 import DataGrid from './DataGrid';
 import { rapi, loadMeta, download, uploadArtistImage } from './api';
 import { quickLinks } from './quickLinks';
-import { StatsPanel, SourcesPanel, NotesPanel, ActivityPanel, CitationsDialog, BasisTag, ago } from './panels';
+import { StatsPanel, SourcesPanel, NotesPanel, ActivityPanel, CitationsDialog, ago } from './panels';
 
 export const SECTION_LABELS = {
   info: 'Artist info', discography: 'Discography', songs: 'Songs & credits', hot100: 'Hot 100', billboard200: 'Billboard 200',
@@ -17,7 +17,7 @@ const SECTION_HINTS = {
   hot100: 'One run per song. A run is shared by every credited artist — enter it once (from any of them). Open “Weekly” to derive the run from chart weeks.',
   billboard200: 'One run per base release (editions chart with their base release).',
   awards: 'For: artist (Best New Artist, Producer of the Year…: no work; the nominee defaults to the stage name), song or release. Shared nominations are stored once; adding the same nomination from a co-nominee just adds them as a recipient.',
-  honors: 'Career honors outside awards, charts and certifications (XXL Freshman Class, 21 Under 21, Hall of Fame…). One row per class; everyone in the same class shares one class record. Pick a known program and its organization fills in; a new program needs its organization. Only verified rows of a published section appear on the public profile.',
+  honors: 'Career honors outside awards, charts and certifications (XXL Freshman Class, 21 Under 21, Hall of Fame…). One row per class; everyone in the same class shares one class record. Pick a known program and its organization fills in; a new program needs its organization. Every row except disputed ones appears on the public profile.',
   certifications: 'Enter every award (Gold, then Platinum…). Only the current highest level counts in totals; units are never added across upgrades.',
   sales: 'First-week and cumulative figures per release, with who reported them.',
   streaming: 'Point-in-time snapshots. Totals use the latest value, never a sum over time.',
@@ -145,14 +145,11 @@ function ImageStrip({ artist, onChanged }) {
   );
 }
 
-// ── Section header: progress, verification, publishing ──────────────────────
+// ── Section header: progress ──────────────────────
 function SectionBar({ artistId, section, state, links, onChanged }) {
   const [err, setErr] = useState(null);
   const act = async (fn) => { setErr(null); try { await fn(); onChanged(); } catch (e) { setErr(e.message); } };
   const setStatus = (status) => act(() => rapi('PATCH', `/artists/${artistId}/sections/${section}`, { status }));
-  const verify = (verified) => act(() => rapi('POST', `/artists/${artistId}/sections/${section}/verify`, { verified }));
-  const publish = (published) => act(() => rapi('POST', `/artists/${artistId}/sections/${section}/publish`, { published }));
-  const fresh = state.freshness;
   return (
     <div className="border border-ink-line bg-ink-soft px-3 py-2.5">
       <div className="flex flex-wrap items-center gap-3">
@@ -162,33 +159,6 @@ function SectionBar({ artistId, section, state, links, onChanged }) {
             <button key={k} onClick={() => setStatus(k)} className={`px-2.5 py-1 text-[12px] ${state.status === k ? (k === 'complete' ? 'bg-up/15 text-up' : k === 'in_progress' ? 'bg-brand/15 text-brand' : 'bg-ink text-bone') : 'text-bone-dim hover:text-bone'}`}>{label}</button>
           ))}
         </div>
-        {state.status === 'complete' && !state.verified_at && (
-          <button onClick={() => verify(true)} className="border border-up/50 bg-up/10 px-2.5 py-1 text-[12px] font-medium text-up hover:bg-up/20" title="Attest that the section is complete and every record in it is verified">Verify section</button>
-        )}
-        {state.verified_at && (
-          <span className="flex items-center gap-2 text-[12px]">
-            <span className={fresh === 'stale' ? 'text-brand' : 'text-up'}>✓ Verified {ago(state.verified_at)}{fresh === 'stale' ? ` · older than ${state.stale_after_days} days` : ''}</span>
-            <button onClick={() => verify(false)} className="text-bone-dim hover:text-bone">withdraw</button>
-          </span>
-        )}
-        <span className="flex items-center gap-2 text-[12px]">
-          {state.publish_status === 'published' ? (
-            <>
-              <span className="border border-sky-400/40 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-sky-300">Published</span>
-              <button onClick={() => publish(false)} className="text-bone-dim hover:text-bone">unpublish</button>
-            </>
-          ) : (
-            <button
-              disabled={!state.verified_at}
-              onClick={() => publish(true)}
-              title={state.verified_at ? (section === 'honors' ? 'Show the verified honors on the artist’s public 2K Overall page' : 'Make this section available to future public pages') : 'Only a complete, verified section can be published'}
-              className="border border-ink-line px-2 py-0.5 text-bone-dim hover:text-bone disabled:cursor-not-allowed disabled:opacity-40"
-            >Publish section</button>
-          )}
-        </span>
-        {state.changed_since_verified > 0 && (
-          <span className="text-[11px] text-brand" title="Records in this section were changed after it was verified">{state.changed_since_verified} change(s) since verification — re-verify</span>
-        )}
       </div>
       <p className="mt-1.5 max-w-5xl text-[11.5px] leading-relaxed text-bone-dim">{SECTION_HINTS[section]}</p>
       {links.length > 0 && (
@@ -199,42 +169,6 @@ function SectionBar({ artistId, section, state, links, onChanged }) {
         </div>
       )}
       {err && <div className="mt-1.5 text-[12px] text-down">{err}</div>}
-    </div>
-  );
-}
-
-function PreviewDialog({ artistId, onClose }) {
-  const [data, setData] = useState(null);
-  useEffect(() => { rapi('GET', `/artists/${artistId}/published`).then(setData); }, [artistId]);
-  return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/60" onMouseDown={onClose}>
-      <div className="max-h-[85vh] w-[760px] overflow-y-auto border border-ink-line bg-ink-soft" onMouseDown={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between border-b border-ink-line px-4 py-2.5">
-          <div className="font-display text-sm uppercase tracking-wide text-bone">Public preview — published sections only</div>
-          <button onClick={onClose} className="text-bone-dim hover:text-bone">✕</button>
-        </div>
-        {!data ? <div className="p-4 text-sm text-bone-dim">Loading…</div> : (
-          <div className="space-y-3 p-4 text-[13px] text-bone">
-            <p className="text-[12px] text-bone-dim">This is exactly what future public statistics pages may show. Nothing here is public yet.</p>
-            {data.published_sections.length === 0 ? <div className="text-bone-dim">No section is published yet.</div> : (
-              <>
-                <div className="text-bone-dim">Published: {data.published_sections.map((s) => SECTION_LABELS[s]).join(', ')}</div>
-                <div className="grid grid-cols-3 gap-2">
-                  {Object.entries(data.stats).map(([k, s]) => (
-                    <div key={k} className="border border-ink-line bg-ink px-2.5 py-2">
-                      <div className="text-[10px] uppercase tracking-wide text-bone-dim">{s.label}</div>
-                      <div className="flex items-center justify-between"><span className="text-lg font-semibold">{s.display}</span><BasisTag basis={s.basis} /></div>
-                    </div>
-                  ))}
-                </div>
-                {Object.entries(data.sections).map(([sec, views]) => (
-                  <div key={sec} className="text-[12px] text-bone-dim">{SECTION_LABELS[sec]}: {Object.entries(views).map(([v, r]) => `${r.length} ${v.replace(/_/g, ' ')}`).join(', ')}</div>
-                ))}
-              </>
-            )}
-          </div>
-        )}
-      </div>
     </div>
   );
 }
@@ -255,7 +189,6 @@ export default function ArtistWorkspace() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [citing, setCiting] = useState(null);
   const [drill, setDrill] = useState(null); // {view: 'tracklist'|'chart_weeks', parent, title}
-  const [preview, setPreview] = useState(false);
   const [linksOpen, setLinksOpen] = useState(false);
 
   useEffect(() => { loadMeta().then(setMeta).catch((e) => setError(e.message)); }, []);
@@ -286,7 +219,7 @@ export default function ArtistWorkspace() {
       admin={admin}
       onLogout={logout}
       title={artist.stage_name}
-      subtitle={`${artist.kind}${artist.is_research_subject ? '' : ' · stub'} · ${doneCount}/${Object.keys(SECTION_LABELS).length} sections complete · last research ${artist.research_updated_at ? ago(artist.research_updated_at) : 'never'}`}
+      subtitle={`${artist.kind}${artist.is_research_subject ? '' : ' · stub'}${artist.hidden_from_public ? ' · HIDDEN from site' : ''} · ${doneCount}/${Object.keys(SECTION_LABELS).length} sections complete · last research ${artist.research_updated_at ? ago(artist.research_updated_at) : 'never'}`}
       actions={(
         <>
           {artist.overall_id ? (
@@ -307,7 +240,11 @@ export default function ArtistWorkspace() {
             )}
           </div>
           <button onClick={() => download(`/artists/${artistId}/export.csv`, `${artist.slug}-statistics.csv`)} className="border border-ink-line px-2.5 py-1 text-[12px] text-bone hover:border-brand/50">Export CSV</button>
-          <button onClick={() => setPreview(true)} className="border border-ink-line px-2.5 py-1 text-[12px] text-bone hover:border-brand/50">Preview published</button>
+          <button
+            onClick={() => rapi('POST', `/artists/${artistId}/visibility`, { hidden: !artist.hidden_from_public }).then(reload).catch((e) => setError(e.message))}
+            title={artist.hidden_from_public ? 'Hidden from 2koveralls.com. Click to show this artist on the site again.' : 'Shown on 2koveralls.com. Click to hide this artist from the public site (research is kept).'}
+            className={`border px-2.5 py-1 text-[12px] ${artist.hidden_from_public ? 'border-down/60 bg-down/10 text-down hover:bg-down/20' : 'border-ink-line text-bone hover:border-brand/50'}`}
+          >{artist.hidden_from_public ? 'Hidden from site · Show' : 'Hide from site'}</button>
           <button onClick={() => navigate(`/admin/research/duplicates?artist=${artistId}`)} className="border border-ink-line px-2.5 py-1 text-[12px] text-bone-dim hover:text-bone">Merge…</button>
         </>
       )}
@@ -330,15 +267,12 @@ export default function ArtistWorkspace() {
                 <span className="w-4 text-[10px] text-bone-dim/60">{i + 1}</span>
                 <span className={`h-2 w-2 shrink-0 rounded-full ${DOT[s.status]}`} title={s.status.replace('_', ' ')} />
                 <span className="min-w-0 flex-1 truncate">{SECTION_LABELS[k]}</span>
-                {s.publish_status === 'published' && <span className="text-[9px] text-sky-300" title="Published">●</span>}
-                {s.freshness === 'stale' && <span className="text-[10px] text-brand" title="Verification is getting old">⚠</span>}
-                {s.verified_at && s.freshness !== 'stale' && <span className="text-[10px] text-up" title="Verified">✓</span>}
                 <span className="text-[10px] tabular-nums text-bone-dim/70">{counts[k] || ''}</span>
               </button>
             );
           })}
           <div className="border-t border-ink-line p-2.5 text-[10px] leading-relaxed text-bone-dim">
-            Keys: Enter edit · Tab next cell · Del clear · Ctrl+V paste rows · tick rows to verify or cite in bulk.
+            Keys: Enter edit · Tab next cell · Del clear · Ctrl+V paste rows · tick rows to cite in bulk.
           </div>
         </nav>
 
@@ -399,7 +333,6 @@ export default function ArtistWorkspace() {
         </aside>
       </div>
       {citing && <CitationsDialog row={citing} artistId={artistId} onClose={() => setCiting(null)} onChanged={changed} />}
-      {preview && <PreviewDialog artistId={artistId} onClose={() => setPreview(false)} />}
     </AdminLayout>
   );
 }
