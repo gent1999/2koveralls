@@ -25,7 +25,7 @@ const artistLink = (a) => (a.slug ? `<a href="/artists/${esc(a.slug)}">${esc(a.n
 const workLink = (w) => (w?.slug ? `<a href="/${w.type === 'song' ? 'songs' : 'albums'}/${esc(w.slug)}">${esc(w.title)}</a>` : esc(w?.title || ''));
 const names = (list) => (list || []).map(artistLink).join(', ');
 
-function page({ path, title, description, image, type = 'website', jsonLd = [], crumbs = [], body }) {
+function page({ path, title, description, image, type = 'website', jsonLd = [], crumbs = [], body, noindex = false }) {
   const url = `${SITE}${path}`;
   const full = `${title} | 2K Overalls`;
   const img = image || `${SITE}/2koveralls_banner.png`;
@@ -37,7 +37,7 @@ function page({ path, title, description, image, type = 'website', jsonLd = [], 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(full)}</title>
   <meta name="description" content="${esc(description)}">
-  <link rel="canonical" href="${esc(url)}">
+  <link rel="canonical" href="${esc(url)}">${noindex ? '\n  <meta name="robots" content="noindex">' : ''}
   <meta property="og:type" content="${esc(type)}">
   <meta property="og:url" content="${esc(url)}">
   <meta property="og:title" content="${esc(full)}">
@@ -99,7 +99,7 @@ function artistHtml(d) {
   const desc = `${a.name} career statistics${summary.length ? `: ${summary.slice(0, 3).map(([l, v]) => `${v} ${l.toLowerCase()}`).join(', ')}` : ''} — discography, Billboard chart history, RIAA certifications and awards on 2K Overalls.`;
   const body = `<article>
   <h1>${esc(a.name)}</h1>
-  ${a.image?.url ? `<img src="${esc(a.image.url)}" alt="${esc(a.name)}" width="400">` : ''}
+  ${a.image?.url ? `<figure><img src="${esc(a.image.url)}" alt="${esc(a.name)}" width="400">${a.image.license ? `<figcaption>${a.image.attribution && a.image.attribution.length <= 120 ? `Photo: ${esc(a.image.attribution)} · ` : ''}${esc(a.image.license)}${a.image.source_url ? ` · <a href="${esc(a.image.source_url)}" rel="nofollow">Wikimedia Commons</a>` : ''}</figcaption>` : ''}</figure>` : ''}
   ${facts.length ? `<dl>${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${k === 'Labels' || k === 'Also known as' ? v : esc(v)}</dd>`).join('')}</dl>` : ''}
   ${a.bio ? `<p>${esc(a.bio)}</p>` : ''}
   ${summary.length ? section('Career statistics', `<dl>${summary.map(([l, v]) => `<dt>${esc(l)}</dt><dd>${v}</dd>`).join('')}</dl>`) : ''}
@@ -113,7 +113,7 @@ function artistHtml(d) {
 </article>`;
   const person = a.kind === 'person';
   return page({
-    path: `/artists/${a.slug}`, title: `${a.name} — Career Stats, Discography & Charts`, description: desc, image: a.image?.url, type: 'profile',
+    path: `/artists/${a.slug}`, title: `${a.name} — Career Stats, Discography & Charts`, description: desc, image: a.image?.url, type: 'profile', noindex: a.indexable === false,
     crumbs: [['Home', '/'], ['Artists', '/artists'], [a.name]],
     jsonLd: [{ '@context': 'https://schema.org', '@type': person ? 'Person' : 'MusicGroup', name: a.name, url: `${SITE}/artists/${a.slug}`,
       ...(a.image?.url ? { image: a.image.url } : {}), ...(a.aliases?.length ? { alternateName: a.aliases.map((x) => x.alias) } : {}),

@@ -120,6 +120,31 @@ export function Portrait({ image, name, className = '', eager = false, sizes }) 
   );
 }
 
+const LICENSE_URL = { 'cc by': 'https://creativecommons.org/licenses/by/', 'cc by-sa': 'https://creativecommons.org/licenses/by-sa/' };
+/** Photographer, licence and source under a portrait (free-licence photos from Wikimedia Commons). */
+export function PortraitCredit({ image, className = '' }) {
+  if (!image?.url || !(image.license || image.attribution)) return null;
+  const lic = image.license || '';
+  const m = /^(cc by(?:-sa)?) ([0-9.]+)/i.exec(lic);
+  const licUrl = image.license_url || (m ? `${LICENSE_URL[m[1].toLowerCase()]}${m[2]}/` : null);
+  const by = image.attribution && image.attribution.length <= 120 ? image.attribution : null;
+  const a = 'underline decoration-ink-line underline-offset-2 hover:text-bone';
+  return (
+    <p className={`mt-1.5 text-[10.5px] leading-snug text-bone-dim/80 ${className}`}>
+      {by && <>Photo: {by} · </>}
+      {lic && (licUrl ? <a href={licUrl} target="_blank" rel="noopener noreferrer nofollow" className={a}>{lic}</a> : lic)}
+      {image.source_url && <> · <a href={image.source_url} target="_blank" rel="noopener noreferrer nofollow" className={a}>Wikimedia Commons</a></>}
+    </p>
+  );
+}
+
+/** Subtle marker: added by automated research, not yet verified by an editor. */
+export function Automated({ className = '', long = false }) {
+  const tip = 'Added by automated research from MusicBrainz (CC0 open data); not yet verified by 2K Overalls editors.';
+  if (long) return <p className={`text-[11px] text-bone-dim/80 ${className}`} title={tip}><span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full border border-bone-dim/70 align-middle" aria-hidden />Unverified · automated research</p>;
+  return <span title={tip} aria-label="Unverified (automated research)" className={`ml-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full border border-bone-dim/70 align-middle ${className}`} />;
+}
+
 /** Release artwork, or a typographic sleeve (no artwork in the database yet). */
 export function Cover({ url, title, type, className = '', eager = false }) {
   if (url) return <img src={url} alt={title} loading={eager ? 'eager' : 'lazy'} decoding="async" className={`aspect-square w-full bg-ink-raised object-cover ${className}`} />;

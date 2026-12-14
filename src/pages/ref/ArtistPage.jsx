@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import {
-  ArtistList, ArtistName, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, Note, PageMeta, Portrait,
+  ArtistList, ArtistName, Automated, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, Note, PageMeta, Portrait, PortraitCredit,
   SectionTitle, StatValue, WorkName, WRAP, BASIS,
 } from '../../components/ref/ui';
 import SectionNav from '../../components/ref/SectionNav';
@@ -78,7 +78,7 @@ function Profile({ d }) {
 
   return (
     <div className="bg-ink text-bone">
-      <PageMeta title={`${a.name} — Career Stats, Discography & Charts`} path={`/artists/${a.slug}`} description={desc} image={a.image?.url} type="profile" jsonLd={ld} />
+      <PageMeta title={`${a.name} — Career Stats, Discography & Charts`} path={`/artists/${a.slug}`} description={desc} image={a.image?.url} type="profile" jsonLd={ld} noindex={a.indexable === false} />
       <div className={`${WRAP} pt-6`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Artists', to: '/artists' }, { label: a.name }]} />
       </div>
@@ -86,7 +86,10 @@ function Profile({ d }) {
       {/* HEADER */}
       <header id="overview" className={`${WRAP} scroll-mt-[calc(var(--hdr,56px)+56px)] pt-4`}>
         <div className="grid gap-6 sm:grid-cols-[180px_1fr] lg:grid-cols-[220px_1fr_260px]">
-          <Portrait image={a.image} name={a.name} eager className="aspect-[4/5] w-40 sm:w-full" />
+          <figure className="w-40 sm:w-full">
+            <Portrait image={a.image} name={a.name} eager className="aspect-[4/5] w-full" />
+            <PortraitCredit image={a.image} />
+          </figure>
           <div className="min-w-0">
             <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">{KIND[a.kind] || 'Artist'}{a.career_status && a.career_status !== 'unknown' ? ` · ${CAREER_STATUS[a.career_status]}` : ''}</p>
             <h1 className="mt-1 text-[clamp(2.1rem,4.5vw,3.5rem)] font-extrabold leading-[1.05] tracking-tight text-bone">{a.name}</h1>
@@ -128,6 +131,8 @@ function Profile({ d }) {
             <div className="border border-ink-line px-4 py-3 text-xs text-bone-dim">
               <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em]">Profile</p>
               <p className="mt-1.5">{Object.values(d.sections || {}).filter((s) => s.status === 'complete').length} of 12 research sections complete{a.updated_at ? ` · updated ${fmtDate(a.updated_at.slice(0, 10), 'day')}` : ''}.</p>
+              {(a.automated || (d.discography || []).some((r) => r.automated) || (d.songs || []).some((s) => s.automated)) && (
+                <p className="mt-1.5"><Automated className="ml-0 mr-1.5" />Marked records come from automated research (MusicBrainz open data) and are not yet verified by our editors.</p>)}
               <Link to="/methodology" className="mt-1.5 inline-block font-bold uppercase tracking-wider text-brand hover:text-bone">How we research →</Link>
             </div>
           </aside>
@@ -232,7 +237,7 @@ function Discography({ d }) {
           { key: 'title', label: 'Title', sort: (r) => r.title, render: (r) => (
             <span className="flex items-center gap-2.5">
               {r.cover_url && <img src={r.cover_url} alt="" loading="lazy" className="h-8 w-8 shrink-0 object-cover" />}
-              <span className="min-w-0"><WorkName w={{ ...r, type: 'release' }} className="font-semibold text-bone" />{r.edition_name && <span className="ml-1 text-xs text-bone-dim">({r.edition_name})</span>}</span>
+              <span className="min-w-0"><WorkName w={{ ...r, type: 'release' }} className="font-semibold text-bone" />{r.edition_name && <span className="ml-1 text-xs text-bone-dim">({r.edition_name})</span>}{r.automated && <Automated />}</span>
             </span>) },
           { key: 'type', label: 'Type', sort: (r) => r.release_type, render: (r) => releaseType(r.release_type) },
           { key: 'credit', label: 'Credit', sort: (r) => r.role, render: (r) => (r.role === 'primary' ? (r.primary_artists.length > 1 ? <span>Lead <span className="text-bone-dim">w/ <ArtistList list={r.primary_artists.filter((x) => x.id !== d.artist.id)} /></span></span> : 'Lead') : <span>Featured <span className="text-bone-dim">on <ArtistList list={r.primary_artists} /></span></span>) },
@@ -262,7 +267,7 @@ function Songs({ d }) {
       </div>
       <div className="mt-3">
         <DataTable rows={shown} defaultSort="date" empty="No songs with this credit." columns={[
-          { key: 'title', label: 'Song', sort: (s) => s.title, render: (s) => <><WorkName w={{ ...s, type: 'song' }} className="font-semibold text-bone" />{s.version && <span className="ml-1 text-xs text-bone-dim">({s.version})</span>}</> },
+          { key: 'title', label: 'Song', sort: (s) => s.title, render: (s) => <><WorkName w={{ ...s, type: 'song' }} className="font-semibold text-bone" />{s.version && <span className="ml-1 text-xs text-bone-dim">({s.version})</span>}{s.automated && <Automated />}</> },
           { key: 'release', label: 'Release', sort: (s) => s.release?.title, render: (s) => (s.release ? <WorkName w={s.release} /> : <span className="text-bone-dim/60">—</span>), hideSm: true },
           { key: 'date', label: 'Date', sort: (s) => s.date, className: 'whitespace-nowrap', render: (s) => fmtDate(s.date, s.precision) || '—' },
           { key: 'credit', label: 'Credit', sort: (s) => s.roles.join(), render: (s) => s.roles.map((r) => ROLE[r] || r).join(', ') },

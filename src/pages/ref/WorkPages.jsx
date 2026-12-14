@@ -1,7 +1,7 @@
 // /albums/:slug and /songs/:slug.
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { ArtistList, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, PageMeta, SectionTitle, WorkName, WRAP } from '../../components/ref/ui';
+import { ArtistList, Automated, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, PageMeta, SectionTitle, WorkName, WRAP } from '../../components/ref/ui';
 import { AwardTable, CertTable, ChartTable, StreamTable } from '../../components/ref/tables';
 import { SourceList } from './ArtistPage';
 import { refGet, fmtDate, releaseType, num, titleCase, SITE, certLevel, yearOf } from '../../lib/ref';
@@ -71,6 +71,7 @@ export function AlbumPage() {
           <div className="min-w-0">
             <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">{releaseType(r.release_type)}{r.edition_name ? ` · ${r.edition_name}` : ''}</p>
             <h1 className="mt-1 text-[clamp(1.9rem,4vw,3.1rem)] font-extrabold leading-[1.08] tracking-tight">{r.title}</h1>
+            {r.automated && <Automated long className="mt-1.5" />}
             <p className="mt-2 text-lg text-bone/90"><ArtistList list={r.primary_artists} empty="Unknown artist" />
               {r.featured_artists?.length > 0 && <span className="text-bone-dim"> feat. <ArtistList list={r.featured_artists} /></span>}</p>
             <div className="mt-5"><Facts items={[
@@ -146,6 +147,7 @@ export function SongPage() {
           <div className="min-w-0">
             <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">Song{s.version ? ` · ${s.version}` : ''}</p>
             <h1 className="mt-1 text-[clamp(1.9rem,4vw,3.1rem)] font-extrabold leading-[1.08] tracking-tight">{s.title}</h1>
+            {s.automated && <Automated long className="mt-1.5" />}
             <p className="mt-2 text-lg text-bone/90"><ArtistList list={s.primary_artists} empty="" />
               {s.featured_artists.length > 0 && <span className="text-bone-dim">{s.primary_artists.length ? ' feat. ' : 'Featuring '}<ArtistList list={s.featured_artists} /></span>}</p>
             <div className="mt-5"><Facts items={[
