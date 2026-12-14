@@ -127,7 +127,9 @@ export function PortraitCredit({ image, className = '' }) {
   const lic = image.license || '';
   const m = /^(cc by(?:-sa)?) ([0-9.]+)/i.exec(lic);
   const licUrl = image.license_url || (m ? `${LICENSE_URL[m[1].toLowerCase()]}${m[2]}/` : null);
-  const by = image.attribution && image.attribution.length <= 120 ? image.attribution : null;
+  // Commons credits often repeat the source and licence ("Name / Wikimedia Commons, CC BY-SA 4.0"): show the author once
+  const author = (image.attribution || '').replace(/\s*\/\s*Wikimedia Commons/i, '').replace(/,\s*(CC[ -]?(BY|0)[^,]*|public domain)\s*$/i, '').trim();
+  const by = author && author.length <= 120 ? author : null;
   const a = 'underline decoration-ink-line underline-offset-2 hover:text-bone';
   return (
     <p className={`mt-1.5 text-[10.5px] leading-snug text-bone-dim/80 ${className}`}>
