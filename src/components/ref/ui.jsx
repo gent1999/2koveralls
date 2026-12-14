@@ -141,8 +141,8 @@ export function PortraitCredit({ image, className = '' }) {
 }
 
 /** Subtle marker: added by automated research, not yet verified by an editor. */
-export function Automated({ className = '', long = false }) {
-  const tip = 'Added by automated research from MusicBrainz (CC0 open data); not yet verified by 2K Overalls editors.';
+export const CHART_TIP = 'Chart position as reported by Wikipedia (CC BY-SA 4.0), which cites Billboard; added by automated research, not yet verified by 2K Overalls editors.';
+export function Automated({ className = '', long = false, tip = 'Added by automated research from MusicBrainz (CC0 open data); not yet verified by 2K Overalls editors.' }) {
   if (long) return <p className={`text-[11px] text-bone-dim/80 ${className}`} title={tip}><span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full border border-bone-dim/70 align-middle" aria-hidden />Unverified · automated research</p>;
   return <span title={tip} aria-label="Unverified (automated research)" className={`ml-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full border border-bone-dim/70 align-middle ${className}`} />;
 }

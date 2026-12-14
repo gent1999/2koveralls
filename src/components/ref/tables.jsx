@@ -1,11 +1,11 @@
 // Record tables shared by the release, song and label pages.
-import { DataTable, WorkName, Note } from './ui';
+import { Automated, CHART_TIP, DataTable, WorkName, Note } from './ui';
 import { fmtDate, num, certLevel, certClass, PLATFORM, STREAM_METRIC, titleCase } from '../../lib/ref';
 
 export function ChartTable({ rows, showWork = true }) {
   return (
     <DataTable rows={rows} defaultSort="debut" empty="No chart entries." columns={[
-      { key: 'chart', label: 'Chart', sort: (r) => r.chart_name, render: (r) => <span className="whitespace-nowrap font-semibold">{r.chart_name}</span> },
+      { key: 'chart', label: 'Chart', sort: (r) => r.chart_name, render: (r) => <span className="whitespace-nowrap font-semibold">{r.chart_name}{r.automated && <Automated tip={CHART_TIP} />}</span> },
       ...(showWork ? [{ key: 'work', label: 'Entry', sort: (r) => r.title, render: (r) => <WorkName w={r.work} /> }] : []),
       { key: 'debut', label: 'Chart debut', sort: (r) => r.debut_date, className: 'whitespace-nowrap', render: (r) => fmtDate(r.debut_date, 'day') || '—' },
       { key: 'dp', label: 'Debut position', abbr: 'DEB', align: 'right', sort: (r) => r.debut_position, render: (r) => r.debut_position ?? <span className="text-bone-dim/60">—</span> },

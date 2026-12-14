@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import {
-  ArtistList, ArtistName, Automated, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, Note, PageMeta, Pager, Portrait, PortraitCredit,
+  ArtistList, ArtistName, Automated, CHART_TIP, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, Note, PageMeta, Pager, Portrait, PortraitCredit,
   SectionTitle, StatValue, WorkName, WRAP, BASIS,
 } from '../../components/ref/ui';
 import SectionNav from '../../components/ref/SectionNav';
@@ -304,7 +304,7 @@ function Chart({ d, id, title, workLabel, rows, statKeys }) {
       <StatLine d={d} keys={statKeys} />
       <div className="mt-3">
         <DataTable rows={rows} defaultSort="debut" empty="No chart entries." columns={[
-          { key: 'title', label: workLabel, sort: (r) => r.title, render: (r) => <WorkName w={r.work} className="font-semibold text-bone" /> },
+          { key: 'title', label: workLabel, sort: (r) => r.title, render: (r) => <><WorkName w={r.work} className="font-semibold text-bone" />{r.automated && <Automated tip={CHART_TIP} />}</> },
           { key: 'debut', label: 'Chart debut', sort: (r) => r.debut_date, className: 'whitespace-nowrap', render: (r) => fmtDate(r.debut_date, 'day') || '—' },
           { key: 'dp', label: 'Debut position', abbr: 'DEB', align: 'right', sort: (r) => r.debut_position, render: (r) => r.debut_position ?? <span className="text-bone-dim/60">—</span> },
           { key: 'pk', label: 'Peak position', abbr: 'PK', align: 'right', sort: (r) => r.peak_position, render: (r) => (r.peak_position ? <b className={r.peak_position === 1 ? 'text-brand' : r.peak_position <= 10 ? 'text-bone' : 'font-normal'}>{r.peak_position}</b> : <span className="text-bone-dim/60">—</span>) },
@@ -312,8 +312,19 @@ function Chart({ d, id, title, workLabel, rows, statKeys }) {
           { key: 'w1', label: 'Weeks at number one', abbr: 'WKS #1', align: 'right', firstDir: 'desc', sort: (r) => r.weeks_at_number_one, render: (r) => r.weeks_at_number_one || <span className="text-bone-dim/60">—</span> },
           { key: 'role', label: 'Credit', sort: (r) => r.role, render: (r) => ROLE[r.role] || r.role },
         ]} />
+        {rows.some((r) => r.automated) && <ChartSourceNote />}
       </div>
     </section>
+  );
+}
+
+/** Attribution for automated chart research (Wikipedia text is CC BY-SA 4.0). */
+function ChartSourceNote() {
+  return (
+    <p className="mt-2 text-[11px] leading-relaxed text-bone-dim">
+      <Automated tip={CHART_TIP} className="ml-0 mr-1" /> Automated research: chart positions as reported by Wikipedia (CC BY-SA 4.0, citing Billboard), not yet verified by our editors.
+      Unlisted figures are unknown, not zero. Revision-pinned links are under Sources.
+    </p>
   );
 }
 

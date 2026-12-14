@@ -21,13 +21,16 @@ function Block({ id, title, rows, children }) {
   return <section><SectionTitle id={id} count={rows.length}>{title}</SectionTitle><div className="mt-3">{children}</div></section>;
 }
 
+// a missing weeks figure is unknown, never zero: the total is then a minimum
+const weeksTotal = (charts) => { const known = charts.filter((c) => c.weeks_on_chart); if (!known.length) return null; const n = known.reduce((t, c) => t + c.weeks_on_chart, 0); return known.length < charts.length ? `≥${n}` : n; };
+
 function Highlights({ charts, certs }) {
   const best = (slug) => charts.filter((c) => c.chart === slug && c.peak_position).sort((a, b) => a.peak_position - b.peak_position)[0];
   const cur = certs.filter((c) => c.is_current).sort((a, b) => (b.units || 0) - (a.units || 0))[0];
   const cells = [
     { label: 'Billboard 200 peak', v: best('billboard-200')?.peak_position },
     { label: 'Hot 100 peak', v: best('billboard-hot-100')?.peak_position },
-    { label: 'Chart weeks', v: charts.length ? charts.reduce((n, c) => n + (c.weeks_on_chart || 0), 0) || null : null, hint: 'Total weeks across listed chart runs' },
+    { label: 'Chart weeks', v: weeksTotal(charts), hint: 'Total weeks across listed chart runs (at least, when some runs have no weeks figure)' },
     { label: 'RIAA', v: cur ? certLevel(cur) : null },
   ].filter((c) => c.v !== null && c.v !== undefined);
   if (!cells.length) return null;
