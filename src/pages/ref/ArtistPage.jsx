@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import {
-  ArtistList, ArtistName, Automated, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, Note, PageMeta, Portrait, PortraitCredit,
+  ArtistList, ArtistName, Automated, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, Note, PageMeta, Pager, Portrait, PortraitCredit,
   SectionTitle, StatValue, WorkName, WRAP, BASIS,
 } from '../../components/ref/ui';
 import SectionNav from '../../components/ref/SectionNav';
@@ -232,7 +232,7 @@ function Discography({ d }) {
         ))}
       </div>
       <div className="mt-3">
-        <DataTable rows={shown} defaultSort="date" empty="No releases of this type." columns={[
+        <DataTable key={type} rows={shown} defaultSort="date" pageSize={100} empty="No releases of this type." columns={[
           { key: 'date', label: 'Released', sort: (r) => r.date, className: 'whitespace-nowrap', render: (r) => fmtDate(r.date, r.precision) || '—' },
           { key: 'title', label: 'Title', sort: (r) => r.title, render: (r) => (
             <span className="flex items-center gap-2.5">
@@ -249,24 +249,39 @@ function Discography({ d }) {
   );
 }
 
+// Songs are paged, sorted and filtered by Server2K (/artists/:slug/songs): an
+// artist can have thousands. The profile carries page 1 in date order.
 function Songs({ d }) {
-  const [role, setRole] = useState('');
-  const rows = d.songs;
-  if (!rows) return <Unpublished id="songs" title="Songs & Credits" />;
-  const filt = { lead: (s) => s.roles.includes('primary'), featured: (s) => s.roles.includes('featured'), producer: (s) => s.roles.some((r) => r.includes('producer')) };
-  const shown = role ? rows.filter(filt[role]) : rows;
+  const [q, setQ] = useState({ role: '', sort: 'date', dir: 'asc', page: 1 });
+  const [res, setRes] = useState(null);
+  const first = !q.role && q.sort === 'date' && q.dir === 'asc' && q.page === 1;
+  const path = `/artists/${encodeURIComponent(d.artist.slug)}/songs?page=${q.page}&per=${d.songs_per || 100}&role=${q.role}&sort=${q.sort}&dir=${q.dir}`;
+  useEffect(() => {
+    if (first || !d.songs) return undefined;
+    let live = true;
+    refGet(path).then((b) => live && setRes({ ...b, path })).catch(() => live && setRes({ error: true, path }));
+    return () => { live = false; };
+  }, [path, first, d.songs]);
+  if (!d.songs) return <Unpublished id="songs" title="Songs & Credits" />;
+  const counts = d.songs_counts || { all: d.songs.length };
+  const per = d.songs_per || 100;
+  const loading = !first && res?.path !== path;
+  const rows = first ? d.songs : (res?.songs || []);
+  const total = first ? (d.songs_total ?? d.songs.length) : (res?.total ?? 0);
+  const jump = (page) => { setQ((x) => ({ ...x, page })); document.getElementById('songs')?.scrollIntoView({ block: 'start' }); };
   return (
     <section>
-      <SectionTitle id="songs" count={rows.length}>Songs &amp; Credits</SectionTitle>
+      <SectionTitle id="songs" count={counts.all}>Songs &amp; Credits</SectionTitle>
       <StatLine d={d} keys={['songs_produced']} />
       <div className="mt-3 flex flex-wrap gap-1.5">
         {[['', 'All'], ['lead', 'Lead'], ['featured', 'Featured'], ['producer', 'Producer']].map(([k, l]) => (
-          <button key={l} type="button" onClick={() => setRole(k)} aria-pressed={role === k}
-            className={`border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${role === k ? 'border-brand bg-brand text-ink' : 'border-ink-line text-bone-dim hover:text-bone'}`}>{l}</button>
+          <button key={l} type="button" onClick={() => setQ((x) => ({ ...x, role: k, page: 1 }))} aria-pressed={q.role === k}
+            className={`border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${q.role === k ? 'border-brand bg-brand text-ink' : 'border-ink-line text-bone-dim hover:text-bone'}`}>{l}{counts[k || 'all'] != null && <span className="ml-1 opacity-70">{num(counts[k || 'all'])}</span>}</button>
         ))}
       </div>
-      <div className="mt-3">
-        <DataTable rows={shown} defaultSort="date" empty="No songs with this credit." columns={[
+      <div className={`mt-3 ${loading ? 'opacity-50 transition-opacity' : ''}`} aria-busy={loading}>
+        {!loading && res?.error && !first ? <Empty>Could not load these songs. Try again.</Empty> : !first && !res?.songs ? <Loading /> : (
+        <DataTable rows={rows} sortState={{ key: q.sort, dir: q.dir }} onSort={(s) => setQ((x) => ({ ...x, sort: s.key, dir: s.dir, page: 1 }))} empty="No songs with this credit." columns={[
           { key: 'title', label: 'Song', sort: (s) => s.title, render: (s) => <><WorkName w={{ ...s, type: 'song' }} className="font-semibold text-bone" />{s.version && <span className="ml-1 text-xs text-bone-dim">({s.version})</span>}{s.automated && <Automated />}</> },
           { key: 'release', label: 'Release', sort: (s) => s.release?.title, render: (s) => (s.release ? <WorkName w={s.release} /> : <span className="text-bone-dim/60">—</span>), hideSm: true },
           { key: 'date', label: 'Date', sort: (s) => s.date, className: 'whitespace-nowrap', render: (s) => fmtDate(s.date, s.precision) || '—' },
@@ -274,7 +289,8 @@ function Songs({ d }) {
           { key: 'primary', label: 'Artist', render: (s) => <ArtistList list={s.primary_artists} max={3} />, hideSm: true },
           { key: 'feat', label: 'Featuring', render: (s) => <ArtistList list={s.featured_artists} max={3} /> },
           { key: 'prod', label: 'Producers', render: (s) => <ArtistList list={s.producers} max={3} />, hideSm: true },
-        ]} />
+        ]} />)}
+        <div className="mt-3"><Pager page={q.page} per={per} total={total} onPage={jump} /></div>
       </div>
     </section>
   );

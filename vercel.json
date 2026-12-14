@@ -5,6 +5,10 @@
       "destination": "/api/sitemap.xml"
     },
     {
+      "source": "/sitemap-:n(\\d+).xml",
+      "destination": "/api/sitemap-part?n=:n"
+    },
+    {
       "source": "/((?!api).*)",
       "destination": "/index.html"
     }

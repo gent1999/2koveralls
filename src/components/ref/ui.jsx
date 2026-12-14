@@ -207,11 +207,19 @@ export function StatValue({ s, className = '' }) {
 }
 
 /** Sortable, compact statistics table. columns: [{key, label, abbr, align, sort(row), render(row), className, hideSm}] */
-export function DataTable({ columns, rows, defaultSort, defaultDir = 'asc', empty = 'No records.', caption, rowKey = (r) => r.id, dense = false }) {
-  const [sort, setSort] = useState({ key: defaultSort, dir: defaultDir });
+/**
+ * Sortable table. pageSize: show the rows a page at a time (long discographies).
+ * sortState/onSort: the parent sorts on the server (rows arrive in order) and
+ * the header buttons only report the new sort.
+ */
+export function DataTable({ columns, rows, defaultSort, defaultDir = 'asc', empty = 'No records.', caption, rowKey = (r) => r.id, dense = false, pageSize = 0, sortState, onSort }) {
+  const [ownSort, setOwnSort] = useState({ key: defaultSort, dir: defaultDir });
+  const [page, setPage] = useState(1);
+  const sort = sortState || ownSort;
+  const setSort = (s) => { setPage(1); (onSort || setOwnSort)(s); };
   const sorted = useMemo(() => {
     const col = columns.find((c) => c.key === sort.key);
-    if (!col || !col.sort) return rows;
+    if (onSort || !col || !col.sort) return rows;
     const val = (r) => col.sort(r);
     return [...rows].sort((a, b) => {
       const x = val(a); const y = val(b);
@@ -221,10 +229,12 @@ export function DataTable({ columns, rows, defaultSort, defaultDir = 'asc', empt
       const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'en', { numeric: true });
       return sort.dir === 'asc' ? c : -c;
     });
-  }, [rows, columns, sort]);
+  }, [rows, columns, sort, onSort]);
+  const shown = pageSize && sorted.length > pageSize ? sorted.slice((page - 1) * pageSize, page * pageSize) : sorted;
   if (!rows.length) return <Empty>{empty}</Empty>;
   const align = (c) => (c.align === 'right' ? 'text-right' : c.align === 'center' ? 'text-center' : 'text-left');
   return (
+    <>
     <div className="ref-table-wrap overflow-x-auto border border-ink-line">
       <table className="w-full border-collapse text-[13px] tabular-nums">
         {caption && <caption className="sr-only">{caption}</caption>}
@@ -248,7 +258,7 @@ export function DataTable({ columns, rows, defaultSort, defaultDir = 'asc', empt
           </tr>
         </thead>
         <tbody>
-          {sorted.map((r, ri) => (
+          {shown.map((r, ri) => (
             <tr key={rowKey(r)} className={`group border-b border-ink-line/60 last:border-0 hover:bg-brand/[0.06] ${ri % 2 ? 'bg-[#0e0e0e]' : 'bg-ink'}`}>
               {columns.map((c, i) => (
                 <td key={c.key} className={`${align(c)} ${i === 0 ? `sticky left-0 z-[1] group-hover:bg-[#1c140e] ${ri % 2 ? 'bg-[#0e0e0e]' : 'bg-ink'}` : ''} ${c.hideSm ? 'hidden md:table-cell' : ''} ${dense ? 'py-1' : 'py-1.5'} px-2.5 align-top text-bone/90 ${c.className || ''}`}>
@@ -260,6 +270,8 @@ export function DataTable({ columns, rows, defaultSort, defaultDir = 'asc', empt
         </tbody>
       </table>
     </div>
+    {pageSize > 0 && sorted.length > pageSize && <div className="mt-3"><Pager page={page} per={pageSize} total={sorted.length} onPage={setPage} /></div>}
+    </>
   );
 }
 
