@@ -1,25 +1,14 @@
-// Sticky in-page section navigation; highlights the section in view.
-import { useEffect, useState } from 'react';
+// Sticky profile tabs. Each tab is a real #hash link (deep links, new-tab,
+// back/forward); a plain click switches tabs through the router.
 import { WRAP } from './ui';
 
-export default function SectionNav({ items }) {
-  const [active, setActive] = useState(items[0]?.id);
-  useEffect(() => {
-    const els = items.map((i) => document.getElementById(i.id)).filter(Boolean);
-    if (!els.length || typeof IntersectionObserver === 'undefined') return undefined;
-    const obs = new IntersectionObserver((entries) => {
-      const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (vis[0]) setActive(vis[0].target.id);
-    }, { rootMargin: '-160px 0px -60% 0px' });
-    els.forEach((el) => obs.observe(el));
-    return () => obs.disconnect();
-  }, [items]);
+export default function SectionNav({ items, active, onPick }) {
   return (
-    <nav aria-label="Sections" style={{ top: 'var(--hdr, 56px)' }} className="sticky z-40 mt-8 border-y border-ink-line bg-ink/95 backdrop-blur">
+    <nav aria-label="Profile sections" style={{ top: 'var(--hdr, 56px)' }} className="sticky z-40 mt-5 border-y border-ink-line bg-ink/95 backdrop-blur">
       <div className={`${WRAP} flex gap-0.5 overflow-x-auto [scrollbar-width:none]`}>
         {items.map((it) => (
-          <a key={it.id} href={`#${it.id}`}
-            onClick={(e) => { e.preventDefault(); document.getElementById(it.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); history.replaceState(null, '', `#${it.id}`); }}
+          <a key={it.id} href={`#${it.id}`} aria-current={active === it.id ? 'page' : undefined}
+            onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); onPick(it.id); }}
             className={`relative shrink-0 whitespace-nowrap px-3 py-2.5 text-[13px] font-semibold ${active === it.id ? 'text-bone after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-brand' : it.available ? 'text-bone-dim hover:text-bone' : 'text-bone-dim/40 hover:text-bone-dim'}`}>
             {it.label}
           </a>

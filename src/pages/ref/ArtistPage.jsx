@@ -2,12 +2,13 @@
 // (published sections, verified records); unpublished sections say so instead
 // of showing zeros.
 import { useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   ArtistList, ArtistName, Automated, CHART_TIP, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, Note, PageMeta, Pager, Portrait, PortraitCredit,
   SectionTitle, StatValue, WorkName, WRAP, BASIS,
 } from '../../components/ref/ui';
 import SectionNav from '../../components/ref/SectionNav';
+import ArtistOverview from '../../components/ref/ArtistOverview';
 import {
   refGet, compact, fmtDate, ageOf, yearsActive, num, releaseType, RELEASE_TYPES_PLURAL, certLevel, certClass, ROLE,
   CAREER_STATUS, KIND, PLATFORM, AFFILIATION, STREAM_METRIC, titleCase, yearOf, SITE,
@@ -63,6 +64,17 @@ function Profile({ d }) {
   const a = d.artist;
   const pub = d.public_sections;
   const nav = SECTIONS.map((s) => ({ ...s, available: s.always || has(pub, s.sec) }));
+  // Tabs live in the URL hash (#songs, #certifications ...): the old section
+  // anchors still deep-link, and back/forward moves between tabs.
+  const loc = useLocation();
+  const navigate = useNavigate();
+  const hash = decodeURIComponent(loc.hash.slice(1));
+  const tab = SECTIONS.some((s) => s.id === hash && s.id !== 'overview') ? hash : 'overview';
+  const openTab = (id) => navigate({ pathname: loc.pathname, search: loc.search, hash: id === 'overview' ? '' : `#${id}` });
+  // A deep link straight to a tab: bring it into view once the profile has loaded.
+  useEffect(() => {
+    if (tab !== 'overview') document.getElementById(tab)?.scrollIntoView({ block: 'start' });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const age = ageOf(a.birth_date, a.death_date);
   const born = a.birth_date ? `${fmtDate(a.birth_date, null, { long: true })}${age !== null && !a.death_date ? ` (age ${age})` : ''}${a.birthplace ? ` · ${a.birthplace}` : ''}` : (a.birthplace || null);
   const desc = `${a.name} career statistics: ${[d.stats.studio_albums?.value != null && `${d.stats.studio_albums.value} studio albums`, d.stats.hot100_entries?.value != null && `${d.stats.hot100_entries.value} Hot 100 entries`, d.stats.riaa_certified_works?.value != null && `${d.stats.riaa_certified_works.value} RIAA-certified works`].filter(Boolean).join(', ') || 'discography, chart history, certifications and awards'} — on 2K Overalls.`;
@@ -79,22 +91,22 @@ function Profile({ d }) {
   return (
     <div className="bg-ink text-bone">
       <PageMeta title={`${a.name} — Career Stats, Discography & Charts`} path={`/artists/${a.slug}`} description={desc} image={a.image?.url} type="profile" jsonLd={ld} noindex={a.indexable === false} />
-      <div className={`${WRAP} pt-6`}>
+      <div className={`${WRAP} pt-4`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Artists', to: '/artists' }, { label: a.name }]} />
       </div>
 
       {/* HEADER */}
-      <header id="overview" className={`${WRAP} scroll-mt-[calc(var(--hdr,56px)+56px)] pt-4`}>
-        <div className="grid gap-6 sm:grid-cols-[180px_1fr] lg:grid-cols-[220px_1fr_260px]">
-          <figure className="w-40 sm:w-full">
+      <header id="overview" className={`${WRAP} scroll-mt-[calc(var(--hdr,56px)+56px)] pt-3`}>
+        <div className="grid gap-5 sm:grid-cols-[150px_1fr] lg:grid-cols-[180px_1fr_280px]">
+          <figure className="w-32 sm:w-full">
             <Portrait image={a.image} name={a.name} eager className="aspect-[4/5] w-full" />
             <PortraitCredit image={a.image} />
           </figure>
           <div className="min-w-0">
             <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">{KIND[a.kind] || 'Artist'}{a.career_status && a.career_status !== 'unknown' ? ` · ${CAREER_STATUS[a.career_status]}` : ''}</p>
-            <h1 className="mt-1 text-[clamp(2.1rem,4.5vw,3.5rem)] font-extrabold leading-[1.05] tracking-tight text-bone">{a.name}</h1>
-            {a.real_name && <p className="mt-2 text-sm text-bone-dim">{a.kind === 'person' ? 'Born ' : ''}<span className="text-bone">{a.real_name}</span></p>}
-            <div className="mt-5">
+            <h1 className="mt-0.5 text-[clamp(1.9rem,3.8vw,3rem)] font-extrabold leading-[1.05] tracking-tight text-bone">{a.name}</h1>
+            {a.real_name && <p className="mt-1 text-sm text-bone-dim">{a.kind === 'person' ? 'Born ' : ''}<span className="text-bone">{a.real_name}</span></p>}
+            <div className="mt-3">
               <Facts items={[
                 { label: a.kind === 'person' ? 'Born' : 'Formed', value: a.kind === 'person' ? born : null },
                 { label: 'Died', value: a.death_date ? fmtDate(a.death_date, null, { long: true }) : null },
@@ -107,9 +119,9 @@ function Profile({ d }) {
                 { label: 'Also known as', value: (a.aliases || []).map((x) => x.alias).filter((x) => x.toLowerCase() !== a.name.toLowerCase()).join(', ') },
               ]} />
               {a.links?.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-1.5">
+                <div className="mt-3 flex flex-wrap gap-1.5">
                   {a.links.map((l) => (
-                    <a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer nofollow" className="border border-ink-line px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-bone-dim hover:border-brand hover:text-brand">
+                    <a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer nofollow" className="rounded-[3px] border border-ink-line px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-bone-dim hover:border-brand hover:text-brand">
                       {PLATFORM[l.platform] || 'Link'} ↗
                     </a>
                   ))}
@@ -118,9 +130,9 @@ function Profile({ d }) {
               {!pub.includes('info') && <Note className="mt-3">Biographical details are not researched yet.</Note>}
             </div>
           </div>
-          <aside className="space-y-3 sm:col-span-2 lg:col-span-1">
+          <aside className="space-y-2.5 sm:col-span-2 lg:col-span-1">
             {d.overall && (
-              <Link to={`/overalls/${d.overall.slug}`} className="group flex items-center justify-between border border-ink-line px-4 py-3 hover:border-brand">
+              <Link to={`/overalls/${d.overall.slug}`} className="group flex items-center justify-between rounded-[4px] border border-ink-line bg-ink-soft px-4 py-3 hover:border-brand">
                 <div>
                   <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-bone-dim">2K Overall rating</p>
                   <p className="mt-0.5 text-[11px] text-bone-dim">Editorial opinion — not a statistic</p>
@@ -128,7 +140,7 @@ function Profile({ d }) {
                 <span className="font-display text-4xl leading-none text-brand">{d.overall.overall}</span>
               </Link>
             )}
-            <div className="border border-ink-line px-4 py-3 text-xs text-bone-dim">
+            <div className="rounded-[4px] border border-ink-line bg-ink-soft px-4 py-3 text-xs text-bone-dim">
               <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em]">Profile</p>
               <p className="mt-1.5">{Object.values(d.sections || {}).filter((s) => s.status === 'complete').length} of 12 research sections complete{a.updated_at ? ` · updated ${fmtDate(a.updated_at.slice(0, 10), 'day')}` : ''}.</p>
               {(a.automated || (d.discography || []).some((r) => r.automated) || (d.songs || []).some((s) => s.automated)) && (
@@ -140,15 +152,15 @@ function Profile({ d }) {
       </header>
 
       {/* CAREER SUMMARY */}
-      <section className={`${WRAP} mt-8`} aria-label="Career statistics summary">
-        <div className="border-y-2 border-bone/90">
-          <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-[repeat(13,minmax(0,1fr))]">
+      <section className={`${WRAP} mt-5`} aria-label="Career statistics summary">
+        <div>
+          <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5 md:grid-cols-7 xl:grid-cols-[repeat(13,minmax(0,1fr))]">
             {SUMMARY.map((c) => {
               const s = d.stats[c.key];
               return (
-                <div key={c.key} className="border-b border-r border-ink-line px-2.5 py-2.5 last:border-r-0 lg:border-b-0">
-                  <abbr title={c.label} className="block text-[11.5px] font-semibold uppercase tracking-[0.06em] text-bone-dim no-underline">{c.abbr}</abbr>
-                  <p className="mt-1 font-display text-[1.75rem] leading-none text-bone">
+                <div key={c.key} className="min-w-0 rounded-[4px] border border-ink-line bg-ink-soft px-2.5 py-2">
+                  <abbr title={c.label} className="block truncate text-[11px] font-semibold uppercase tracking-[0.06em] text-bone-dim no-underline">{c.abbr}</abbr>
+                  <p className="mt-1 font-display text-[1.6rem] leading-none text-bone">
                     {c.compact && s?.value != null && s.basis !== 'unknown' ? <span title={`${num(s.value)} units`}>{compactUnits(s)}</span> : <StatValue s={s} />}
                   </p>
                   {s && s.basis !== 'unknown' && s.featured > 0 && <p className="mt-1 text-[10px] text-bone-dim">{c.compact ? compact(s.lead) : s.lead} lead · {c.compact ? compact(s.featured) : s.featured} feat.</p>}
@@ -165,27 +177,36 @@ function Profile({ d }) {
         </p>
       </section>
 
-      <SectionNav items={nav} />
+      <SectionNav items={nav} active={tab} onPick={openTab} />
 
-      <main className={`${WRAP} space-y-14 pb-6 pt-8`}>
-        {a.bio && (
-          <section aria-label="Biography" className="max-w-3xl">
-            <p className="whitespace-pre-line text-[15px] leading-relaxed text-bone/85">{a.bio}</p>
-          </section>
+      <main className={`${WRAP} pb-6 ${tab === 'overview' ? 'pt-5' : 'pt-4'}`}>
+        {tab === 'overview' ? <ArtistOverview d={d} open={openTab} /> : (
+          <div key={tab}>
+            <a href={`/artists/${a.slug}`} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); openTab('overview'); }}
+              className="mb-3 inline-block text-[12px] font-bold text-brand hover:text-bone"><span aria-hidden>←</span> Overview</a>
+            <FullSection d={d} tab={tab} />
+          </div>
         )}
-        <Discography d={d} />
-        <Songs d={d} />
-        <Chart d={d} id="hot100" title="Billboard Hot 100" workLabel="Song" rows={d.hot100} statKeys={['hot100_entries', 'hot100_top10', 'hot100_number_ones', 'hot100_weeks']} />
-        <Chart d={d} id="billboard200" title="Billboard 200" workLabel="Album" rows={d.billboard200} statKeys={['billboard200_entries', 'billboard200_top10', 'billboard200_number_ones', 'billboard200_weeks']} />
-        <Awards d={d} />
-        <Certifications d={d} />
-        <Sales d={d} />
-        <Streaming d={d} />
-        <Labels d={d} />
-        <Sources d={d} />
       </main>
     </div>
   );
+}
+
+/** One category at full width (the existing complete tables, unchanged). */
+function FullSection({ d, tab }) {
+  switch (tab) {
+    case 'discography': return <Discography d={d} />;
+    case 'songs': return <Songs d={d} />;
+    case 'hot100': return <Chart d={d} id="hot100" title="Billboard Hot 100" workLabel="Song" rows={d.hot100} statKeys={['hot100_entries', 'hot100_top10', 'hot100_number_ones', 'hot100_weeks']} />;
+    case 'billboard200': return <Chart d={d} id="billboard200" title="Billboard 200" workLabel="Album" rows={d.billboard200} statKeys={['billboard200_entries', 'billboard200_top10', 'billboard200_number_ones', 'billboard200_weeks']} />;
+    case 'awards': return <Awards d={d} />;
+    case 'certifications': return <Certifications d={d} />;
+    case 'sales': return <Sales d={d} />;
+    case 'streaming': return <Streaming d={d} />;
+    case 'labels': return <Labels d={d} />;
+    case 'sources': return <Sources d={d} />;
+    default: return null;
+  }
 }
 
 const compactUnits = (s) => {
