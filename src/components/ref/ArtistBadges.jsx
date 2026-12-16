@@ -59,7 +59,7 @@ export default function ArtistBadges({ stats, onOpen }) {
           <li key={b.key} className="min-w-0">
             <a href={`#${b.tab}`} title={b.tip}
               onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); onOpen(b.tab, b.sort ? { sort: b.sort } : undefined); }}
-              className="badge-tile group flex h-full flex-col items-center gap-1.5 bg-black/40 px-1.5 pb-2 pt-2.5 text-center">
+              className="badge-tile group flex h-full flex-col items-center gap-1.5 px-1.5 pb-2 pt-2.5 text-center">
               {GRAPHIC[b.graphic]()}
               <span className="block text-[11px] font-semibold leading-tight text-bone group-hover:text-brand sm:text-[11.5px]">{b.label}</span>
               <span className="sr-only">: {b.tip}</span>
