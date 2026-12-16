@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
-  ArtistList, ArtistName, Automated, CertDisc, CHART_TIP, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, Note, PageMeta, Pager, Portrait, PortraitCredit,
+  ArtistList, ArtistName, Automated, CertDisc, CHART_TIP, Breadcrumbs, Cover, DataTable, Thumb, Empty, Facts, Loading, NotFound, Note, PageMeta, Pager, Portrait, PortraitCredit,
   SectionTitle, StatValue, WorkName, WRAP,
 } from '../../components/ref/ui';
 import SectionNav from '../../components/ref/SectionNav';
@@ -215,7 +215,7 @@ function Discography({ d }) {
           { key: 'date', label: 'Released', sort: (r) => r.date, className: 'whitespace-nowrap', render: (r) => fmtDate(r.date, r.precision) || '—' },
           { key: 'title', label: 'Title', sort: (r) => r.title, render: (r) => (
             <span className="flex items-center gap-2.5">
-              {r.cover_url && <img src={r.cover_url} alt="" loading="lazy" className="h-8 w-8 shrink-0 object-cover" />}
+              <Thumb url={r.cover_url} />
               <span className="min-w-0"><WorkName w={{ ...r, type: 'release' }} className="font-semibold text-bone" />{r.edition_name && <span className="ml-1 text-xs text-bone-dim">({r.edition_name})</span>}{r.automated && <Automated />}</span>
             </span>) },
           { key: 'type', label: 'Type', sort: (r) => r.release_type, render: (r) => releaseType(r.release_type) },
@@ -283,7 +283,7 @@ function Chart({ d, id, title, workLabel, rows, statKeys, sort }) {
       <StatLine d={d} keys={statKeys} />
       <div className="mt-3">
         <DataTable rows={rows} defaultSort={sort?.key || 'debut'} defaultDir={sort?.dir || 'asc'} empty="No chart entries." columns={[
-          { key: 'title', label: workLabel, sort: (r) => r.title, render: (r) => <><WorkName w={r.work} className="font-semibold text-bone" />{r.automated && <Automated tip={CHART_TIP} />}</> },
+          { key: 'title', label: workLabel, sort: (r) => r.title, render: (r) => <span className="flex items-center gap-2.5"><Thumb url={r.cover_url} /><span className="min-w-0"><WorkName w={r.work} className="font-semibold text-bone" />{r.automated && <Automated tip={CHART_TIP} />}</span></span> },
           { key: 'debut', label: 'Chart debut', sort: (r) => r.debut_date, className: 'whitespace-nowrap', render: (r) => fmtDate(r.debut_date, 'day') || '—' },
           { key: 'dp', label: 'Debut position', abbr: 'DEB', align: 'right', sort: (r) => r.debut_position, render: (r) => r.debut_position ?? <span className="text-bone-dim/60">—</span> },
           { key: 'pk', label: 'Peak position', abbr: 'PK', align: 'right', sort: (r) => r.peak_position, render: (r) => (r.peak_position ? <b className={r.peak_position === 1 ? 'text-brand' : r.peak_position <= 10 ? 'text-bone' : 'font-normal'}>{r.peak_position}</b> : <span className="text-bone-dim/60">—</span>) },

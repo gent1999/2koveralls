@@ -1,7 +1,7 @@
 // /labels and /labels/:slug.
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArtistList, ArtistName, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, PageMeta, SectionTitle, WRAP } from '../../components/ref/ui';
+import { ArtistList, ArtistName, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, PageMeta, SectionTitle, Thumb, WRAP } from '../../components/ref/ui';
 import { SourceList } from './ArtistPage';
 import { refGet, fmtDate, releaseType, AFFILIATION, titleCase, yearOf, SITE } from '../../lib/ref';
 
@@ -100,7 +100,7 @@ export function LabelPage() {
           <SectionTitle id="releases" count={releases.length}>Releases</SectionTitle>
           <div className="mt-3">{releases.length ? (
             <DataTable rows={releases} defaultSort="date" defaultDir="desc" columns={[
-              { key: 'title', label: 'Release', sort: (r) => r.title, render: (r) => <span className="flex items-center gap-2.5">{r.cover_url && <img src={r.cover_url} alt="" loading="lazy" className="h-8 w-8 shrink-0 object-cover" />}{r.slug ? <Link to={`/albums/${r.slug}`} className="font-semibold text-bone hover:text-brand hover:underline">{r.title}</Link> : r.title}</span> },
+              { key: 'title', label: 'Release', sort: (r) => r.title, render: (r) => <span className="flex items-center gap-2.5"><Thumb url={r.cover_url} />{r.slug ? <Link to={`/albums/${r.slug}`} className="font-semibold text-bone hover:text-brand hover:underline">{r.title}</Link> : r.title}</span> },
               { key: 'artist', label: 'Artist', render: (r) => <ArtistList list={r.primary_artists} max={3} /> },
               { key: 'type', label: 'Type', sort: (r) => r.release_type, render: (r) => releaseType(r.release_type) },
               { key: 'date', label: 'Released', sort: (r) => r.date, firstDir: 'desc', render: (r) => fmtDate(r.date, r.precision) || yearOf(r.date) || '—' },

@@ -3,6 +3,7 @@ import { useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { SITE, releaseType } from '../../lib/ref';
+import { coverVariant, coverSrcSet } from '../../lib/cover';
 
 // ── Layout ──────────────────────────────────────────────────────────────────
 // Content beside the sidebar: wide, with comfortable gutters.
@@ -147,9 +148,14 @@ export function Automated({ className = '', long = false, tip = 'Added by automa
   return <span title={tip} aria-label="Unverified (automated research)" className={`ml-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full border border-bone-dim/70 align-middle ${className}`} />;
 }
 
-/** Release artwork, or a typographic sleeve (no artwork in the database yet). */
-export function Cover({ url, title, type, className = '', eager = false }) {
-  if (url) return <img src={url} alt={title} loading={eager ? 'eager' : 'lazy'} decoding="async" className={`aspect-square w-full bg-ink-raised object-cover ${className}`} />;
+/** Release artwork, or a typographic sleeve (no artwork yet, or the image failed to load). */
+export function Cover({ url, title, type, className = '', eager = false, sizes = '(min-width: 768px) 300px, 50vw' }) {
+  const [broken, setBroken] = useState(null);
+  if (url && broken !== url) {
+    const set = coverSrcSet(url);
+    return <img src={url} srcSet={set || undefined} sizes={set ? sizes : undefined} alt={title} loading={eager ? 'eager' : 'lazy'} decoding="async"
+      onError={() => setBroken(url)} className={`aspect-square w-full bg-ink-raised object-cover ${className}`} />;
+  }
   return (
     <div className={`relative flex aspect-square w-full flex-col justify-between overflow-hidden border border-ink-line bg-[#141414] p-[8%] ${className}`} role="img" aria-label={`${title} (no artwork)`}>
       <span className="absolute right-0 top-0 h-[14%] w-[14%] bg-brand" aria-hidden />
@@ -157,6 +163,14 @@ export function Cover({ url, title, type, className = '', eager = false }) {
       <span className="line-clamp-4 font-display text-[clamp(0.8rem,12cqw,1.6rem)] uppercase leading-[0.95] text-bone/85 [container-type:inline-size]">{title}</span>
     </div>
   );
+}
+
+/** Small artwork thumbnail for table rows (250 px variant); a quiet placeholder when missing or broken. */
+export function Thumb({ url, className = 'h-8 w-8' }) {
+  const [broken, setBroken] = useState(null);
+  if (!url || broken === url) return <span className={`${className} shrink-0 rounded-[2px] border border-ink-line bg-[#141414]`} aria-hidden />;
+  return <img src={coverVariant(url, 'thumb')} alt="" loading="lazy" decoding="async" width="64" height="64" onError={() => setBroken(url)}
+    className={`${className} shrink-0 rounded-[2px] bg-ink-raised object-cover`} />;
 }
 
 // ── Certification disc ──────────────────────────────────────────────────────

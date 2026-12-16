@@ -3,7 +3,7 @@
 // Counts come from the complete datasets; previews never invent records.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArtistName, Automated, CertDisc, CHART_TIP, StatValue, WorkName } from './ui';
+import { ArtistName, Automated, CertDisc, CHART_TIP, StatValue, Thumb, WorkName } from './ui';
 import { refGet, compact, fmtDate, num, releaseType, certLevel, ROLE, AFFILIATION, PLATFORM, STREAM_METRIC, titleCase } from '../../lib/ref';
 import {
   PREVIEW, recentReleases, recentSongs, topChart, topCerts, topAwards, topSales, latestStreams, labelRows, topLabels, recentSources,
@@ -82,9 +82,7 @@ function Rows({ cols, rows, rowKey = (r) => r.id, caption }) {
 function TitleCell({ cover, children, thumbs }) {
   return (
     <span className="flex min-w-0 items-center gap-2">
-      {thumbs && (cover
-        ? <img src={cover} alt="" loading="lazy" decoding="async" className="h-7 w-7 shrink-0 rounded-[2px] bg-ink-raised object-cover" />
-        : <span className="h-7 w-7 shrink-0 rounded-[2px] border border-ink-line bg-[#141414]" aria-hidden />)}
+      {thumbs && <Thumb url={cover} className="h-7 w-7" />}
       <span className="min-w-0 truncate">{children}</span>
     </span>
   );
@@ -191,7 +189,7 @@ function chartPanel({ d, id, title, rows, statKeys, albums }) {
         <>
           <Rows caption={`Five highest-peaking ${albums ? 'albums' : 'songs'}`} rows={preview} cols={[
             { key: 't', label: albums ? 'Album' : 'Song', render: (r) => (
-              <TitleCell thumbs={albums} cover={covers?.get(r.work_id)}>
+              <TitleCell thumbs cover={r.cover_url || covers?.get(r.work_id)}>
                 <WorkName w={r.work} className="font-semibold text-bone" />{r.automated && <Automated tip={CHART_TIP} />}
               </TitleCell>) },
             { key: 'pk', label: 'Peak position', abbr: 'PK', w: 'w-[46px]', align: 'right', render: (r) => (r.peak_position ? <b className="text-brand">{r.peak_position}</b> : dash) },
