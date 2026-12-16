@@ -5,7 +5,7 @@
 // earns a badge.
 //
 // To add a badge later (Grammy wins, No. 1s, Top 10s, Multi-Platinum…), append
-// one entry: { key, label, graphic, tab, sort?, keys, earned(stats) -> count, title(n, atLeast) }.
+// one entry: { key, kicker?, label, graphic, tab, sort?, keys, earned(stats) -> count, title(n, atLeast) }.
 // `keys` are the statistics it reads; `graphic` names a drawing in
 // components/ref/ArtistBadges.jsx.
 import { knownStat } from './artistPreview';
@@ -19,15 +19,15 @@ const CERT_SORT = { key: 'level', dir: 'desc' };
 // level, so "Gold or higher" adds the higher tiers. No separate "RIAA Certified"
 // badge: every certified work is Gold or higher, so Gold already says it.
 export const BADGES = [
-  { key: 'gold', label: 'Gold Certified', graphic: 'gold', tab: 'certifications', sort: CERT_SORT,
+  { key: 'gold', kicker: 'RIAA', label: 'Gold Certified', graphic: 'gold', tab: 'certifications', sort: CERT_SORT,
     keys: ['riaa_gold', 'riaa_platinum', 'riaa_diamond'],
     earned: (s) => sum(s, ['riaa_gold', 'riaa_platinum', 'riaa_diamond']),
     title: (n, a) => `${count(n, a, 'work', 'works')} certified RIAA Gold or higher.` },
-  { key: 'platinum', label: 'Platinum Certified', graphic: 'platinum', tab: 'certifications', sort: CERT_SORT,
+  { key: 'platinum', kicker: 'RIAA', label: 'Platinum Certified', graphic: 'platinum', tab: 'certifications', sort: CERT_SORT,
     keys: ['riaa_platinum', 'riaa_diamond'],
     earned: (s) => sum(s, ['riaa_platinum', 'riaa_diamond']),
     title: (n, a) => `${count(n, a, 'work', 'works')} certified RIAA Platinum or higher.` },
-  { key: 'diamond', label: 'Diamond Certified', graphic: 'diamond', tab: 'certifications', sort: CERT_SORT,
+  { key: 'diamond', kicker: 'RIAA', label: 'Diamond Certified', graphic: 'diamond', tab: 'certifications', sort: CERT_SORT,
     keys: ['riaa_diamond'],
     earned: (s) => val(s, 'riaa_diamond'),
     title: (n, a) => `${count(n, a, 'work', 'works')} certified RIAA Diamond (10,000,000 units or more).` },

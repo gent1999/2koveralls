@@ -39,14 +39,16 @@ export default function ArtistBadges({ stats, onOpen }) {
       <h2 id="artist-badges" className="flex items-baseline gap-2 px-3.5 pt-2.5 text-[15px] font-bold leading-tight tracking-tight text-bone">
         <span className="inline-block h-3.5 w-1 shrink-0 translate-y-0.5 bg-brand" aria-hidden />Badges
       </h2>
-      <ul className="grid grid-cols-3 gap-2 px-3.5 pb-3 pt-2.5 sm:grid-cols-[repeat(auto-fill,minmax(128px,1fr))]">
+      <ul className="grid grid-cols-3 gap-1 sm:gap-2 px-3.5 pb-3 pt-2.5 sm:grid-cols-[repeat(auto-fill,minmax(128px,1fr))]">
         {badges.map((b) => (
           <li key={b.key} className="min-w-0">
             <a href={`#${b.tab}`} title={b.tip}
               onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); onOpen(b.tab, b.sort ? { sort: b.sort } : undefined); }}
-              className="badge-tile group flex h-full flex-col items-center gap-1.5 px-1.5 pb-2 pt-2.5 text-center">
+              className="badge-tile group flex h-full flex-col items-center gap-1.5 px-0 pb-2 pt-2.5 text-center sm:px-1.5">
               {GRAPHIC[b.graphic]()}
-              <span className="block text-[11px] font-semibold leading-tight text-bone group-hover:text-brand sm:text-[11.5px]">{b.label}</span>
+              <span className="block text-[10.5px] font-semibold leading-tight text-bone group-hover:text-brand min-[380px]:text-[11px] sm:text-[11.5px]">
+                {b.kicker && <span className="block">{b.kicker}</span>}{b.kicker ? <span className="sr-only"> </span> : null}{b.label}
+              </span>
               <span className="sr-only">: {b.tip}</span>
             </a>
           </li>
