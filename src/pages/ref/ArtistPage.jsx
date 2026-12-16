@@ -10,6 +10,7 @@ import {
 import SectionNav from '../../components/ref/SectionNav';
 import ArtistOverview from '../../components/ref/ArtistOverview';
 import CareerHighlights from '../../components/ref/CareerHighlights';
+import ArtistBadges from '../../components/ref/ArtistBadges';
 import {
   refGet, compact, fmtDate, ageOf, yearsActive, num, releaseType, RELEASE_TYPES_PLURAL, certLevel, certClass, ROLE,
   CAREER_STATUS, KIND, PLATFORM, AFFILIATION, STREAM_METRIC, titleCase, yearOf, SITE,
@@ -135,6 +136,11 @@ function Profile({ d }) {
           </aside>
         </div>
       </header>
+
+      {/* BADGES (earned from the statistics; left out when none) */}
+      <div className={`${WRAP} mt-5 empty:hidden`}>
+        <ArtistBadges stats={d.stats} onOpen={openTab} />
+      </div>
 
       {/* CAREER HIGHLIGHTS (every statistic stays in the panels and tabs below) */}
       <div className={`${WRAP} mt-5`}>

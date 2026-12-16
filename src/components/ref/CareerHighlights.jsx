@@ -25,7 +25,7 @@ export default function CareerHighlights({ stats, onOpen }) {
   const none = items.every(({ s }) => !known(s));
   const five = items.length === 5;
   return (
-    <section aria-labelledby="career-highlights" className="rounded-[4px] border border-ink-line bg-ink-soft">
+    <section aria-labelledby="career-highlights" className="frame bg-ink-soft">
       <div className="flex items-center justify-between gap-3 px-3.5 pt-2.5">
         <h2 id="career-highlights" className="flex items-baseline gap-2 text-[15px] font-bold leading-tight tracking-tight text-bone">
           <span className="inline-block h-3.5 w-1 shrink-0 translate-y-0.5 bg-brand" aria-hidden />Career Highlights

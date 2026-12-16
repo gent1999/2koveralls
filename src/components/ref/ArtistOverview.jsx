@@ -20,7 +20,7 @@ function Panel({ id, title, count: n, done, onOpen, linkLabel, footer, children 
   const count = n === 0 && !done ? null : n;
   const showLink = linkLabel || count > 0;
   return (
-    <section aria-labelledby={titleId} className="flex min-w-0 flex-col rounded-[4px] border border-ink-line bg-ink-soft">
+    <section aria-labelledby={titleId} className="frame flex min-w-0 flex-col bg-ink-soft">
       <header className="flex items-center justify-between gap-3 border-b border-ink-line px-3.5 py-2">
         <h2 id={titleId} className="flex min-w-0 items-baseline gap-2 text-[15px] font-bold leading-tight tracking-tight text-bone">
           <span className="inline-block h-3.5 w-1 shrink-0 translate-y-0.5 bg-brand" aria-hidden />
