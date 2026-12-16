@@ -75,11 +75,7 @@ export default function Home() {
         <section className="flex min-w-0 flex-col" aria-labelledby="home-db">
           {/* the page's heading stays for screen readers and search engines; the search is the visible lead */}
           <h1 id="home-db" className="sr-only">2K Overalls — the hip-hop reference database and publication</h1>
-          <p className="max-w-[600px] text-[15px] leading-relaxed text-bone/75">
-            A searchable database of rappers and their careers: discographies, chart runs, certifications
-            and awards, researched and sourced.
-          </p>
-          <div className="relative z-30 mt-4">
+          <div className="relative z-30 pt-1">
             <GlobalSearch size="hero" placeholder="Search artists, albums, songs, labels, articles..." />
           </div>
 
