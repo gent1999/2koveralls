@@ -144,7 +144,7 @@ function ArtistCard({ a }) {
 function FeaturedArticle({ a, isFeatured }) {
   const img = a.image_url || a.thumbnail_url;
   return (
-    <Link to={generateNewsUrl(a.id, a.title)} className="group relative flex min-h-[380px] flex-1 flex-col justify-between overflow-hidden border border-ink-line bg-ink-soft sm:min-h-[460px]">
+    <Link to={generateNewsUrl(a.id, a.title)} className="group relative flex min-h-[380px] flex-1 flex-col justify-between overflow-hidden border border-white/60 bg-ink-soft sm:min-h-[460px]">
       {img && <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover transition-opacity group-hover:opacity-90" fetchPriority="high" decoding="async" />}
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/5" aria-hidden />
       <p className="relative m-4 self-start bg-brand px-2 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-ink">{isFeatured ? 'Featured article' : 'Latest article'}</p>
@@ -162,7 +162,7 @@ function FeaturedArticle({ a, isFeatured }) {
 function ArticleCard({ a }) {
   const img = a.thumbnail_url || a.image_url;
   return (
-    <Link to={generateNewsUrl(a.id, a.title)} className="group flex w-full border border-ink-line bg-ink-soft hover:border-brand min-[480px]:flex-col">
+    <Link to={generateNewsUrl(a.id, a.title)} className="group flex w-full border border-white/60 bg-ink-soft hover:border-brand min-[480px]:flex-col">
       {img ? <img src={img} alt="" loading="lazy" decoding="async" className="aspect-square w-28 shrink-0 object-cover min-[480px]:aspect-[16/10] min-[480px]:w-full" /> : <div className="aspect-square w-28 shrink-0 bg-ink-raised min-[480px]:aspect-[16/10] min-[480px]:w-full" />}
       <div className="flex min-w-0 flex-1 flex-col p-3">
         <p className="line-clamp-3 text-[14px] font-semibold leading-snug text-bone group-hover:text-brand">{a.title}</p>

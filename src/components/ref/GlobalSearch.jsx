@@ -50,7 +50,7 @@ function SearchGlow() {
       stop();
       const w = pill.offsetWidth; const h = pill.offsetHeight;
       if (!w || !h || still?.matches) return;
-      const r = h / 2 - 0.5; const cy = h / 2; const xl = h / 2; const xr = w - h / 2;
+      const r = h / 2 - 1; const cy = h / 2; const xl = h / 2; const xr = w - h / 2; // r: the centre of the 2 px border
       const L = xr - xl; const arc = Math.PI * r; const P = 2 * L + 2 * arc;
       const at = (x, a) => `translate(${x}px, ${cy}px) rotate(${a}deg) translateX(${r}px)`;
       const frames = [
