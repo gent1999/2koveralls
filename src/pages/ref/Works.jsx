@@ -1,7 +1,7 @@
 // /albums and /songs directories.
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlphaNav, ArtistList, Breadcrumbs, Cover, DataTable, Empty, PageMeta, Pager, WRAP } from '../../components/ref/ui';
+import { AlphaNav, ArtistList, Breadcrumbs, Cover, DataTable, Empty, PageMeta, Pager, Thumb, WRAP } from '../../components/ref/ui';
 import { refGet, fmtDate, releaseType, yearOf, RELEASE_TYPES_PLURAL } from '../../lib/ref';
 
 function useListState() {
@@ -115,7 +115,7 @@ export function Songs() {
         <div className="mt-6">
           {!data ? <div className="space-y-1">{Array.from({ length: 12 }).map((_, i) => <div key={i} className="h-8 animate-pulse bg-ink-soft" />)}</div>
             : <DataTable rows={data.songs} defaultSort={null} empty="No songs match." columns={[
-              { key: 'title', label: 'Song', sort: (s) => s.title, render: (s) => <><Link to={`/songs/${s.slug}`} className="font-semibold text-bone hover:text-brand hover:underline">{s.title}</Link>{s.version && <span className="ml-1 text-xs text-bone-dim">({s.version})</span>}</> },
+              { key: 'title', label: 'Song', sort: (s) => s.title, render: (s) => <span className="flex items-center gap-2.5"><Thumb url={s.cover_url} /><span className="min-w-0"><Link to={`/songs/${s.slug}`} className="font-semibold text-bone hover:text-brand hover:underline">{s.title}</Link>{s.version && <span className="ml-1 text-xs text-bone-dim">({s.version})</span>}</span></span> },
               { key: 'artist', label: 'Artist', render: (s) => <ArtistList list={s.primary_artists} max={3} /> },
               { key: 'feat', label: 'Featuring', render: (s) => <ArtistList list={s.featured_artists} max={3} /> },
               { key: 'release', label: 'Release', render: (s) => (s.release ? (s.release.slug ? <Link to={`/albums/${s.release.slug}`} className="hover:text-brand hover:underline">{s.release.title}</Link> : s.release.title) : <span className="text-bone-dim/60">—</span>), hideSm: true },

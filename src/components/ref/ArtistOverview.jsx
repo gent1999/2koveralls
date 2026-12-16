@@ -171,7 +171,7 @@ function SongsPanel({ d, open }) {
   else if (recent.error) body = <p className="px-2 py-5 text-center text-[12px] text-bone-dim">Could not load the latest songs. The full list is under View all.</p>;
   else body = (
     <Rows caption="Five most recent songs" rows={recent.songs} cols={[
-      { key: 't', label: 'Song', render: (s) => <><WorkName w={{ ...s, type: 'song' }} className="font-semibold text-bone" />{s.version && <span className="ml-1 text-bone-dim">({s.version})</span>}{s.automated && <Automated />}</> },
+      { key: 't', label: 'Song', render: (s) => <TitleCell thumbs cover={s.cover_url}><WorkName w={{ ...s, type: 'song' }} className="font-semibold text-bone" />{s.version && <span className="ml-1 text-bone-dim">({s.version})</span>}{s.automated && <Automated />}</TitleCell> },
       { key: 'rel', label: 'Release', w: 'w-[32%]', render: (s) => (s.release ? <WorkName w={s.release} className="text-bone/80" /> : dash) },
       { key: 'yr', label: 'Year', w: 'w-[58px]', hideSm: true, className: 'text-bone-dim', render: (s) => (s.date ? s.date.slice(0, 4) : dash) },
       { key: 'cr', label: 'Credit', w: 'w-[22%] sm:w-[17%]', render: (s) => s.roles.map((r) => SHORT_ROLE[r] || ROLE[r] || r).join(', ') },

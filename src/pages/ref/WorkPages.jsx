@@ -1,7 +1,7 @@
 // /albums/:slug and /songs/:slug.
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { ArtistList, Automated, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, PageMeta, SectionTitle, WorkName, WRAP } from '../../components/ref/ui';
+import { ArtistList, Automated, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, PageMeta, SectionTitle, Thumb, WorkName, WRAP } from '../../components/ref/ui';
 import { AwardTable, CertTable, ChartTable, StreamTable } from '../../components/ref/tables';
 import { SourceList } from './ArtistPage';
 import { refGet, fmtDate, releaseType, num, titleCase, SITE, certLevel, yearOf } from '../../lib/ref';
@@ -167,7 +167,7 @@ export function SongPage() {
       <main className={`${WRAP} mt-10 space-y-12`}>
         <Block id="releases" title="Releases" rows={releases}>
           <DataTable rows={releases} defaultSort="date" columns={[
-            { key: 'title', label: 'Release', sort: (x) => x.title, render: (x) => <WorkName w={x} className="font-semibold text-bone" /> },
+            { key: 'title', label: 'Release', sort: (x) => x.title, render: (x) => <span className="flex items-center gap-2.5"><Thumb url={x.cover_url} /><WorkName w={x} className="font-semibold text-bone" /></span> },
             { key: 'type', label: 'Type', render: (x) => releaseType(x.release_type) },
             { key: 'track', label: 'Track', align: 'right', render: (x) => (x.track_number ? `${x.disc_number > 1 ? `${x.disc_number}-` : ''}${x.track_number}` : '—') },
             { key: 'date', label: 'Released', sort: (x) => x.date, render: (x) => fmtDate(x.date, x.precision) || '—' },

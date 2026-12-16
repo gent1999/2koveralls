@@ -261,7 +261,7 @@ function Songs({ d }) {
       <div className={`mt-3 ${loading ? 'opacity-50 transition-opacity' : ''}`} aria-busy={loading}>
         {!loading && res?.error && !first ? <Empty>Could not load these songs. Try again.</Empty> : !first && !res?.songs ? <Loading /> : (
         <DataTable rows={rows} sortState={{ key: q.sort, dir: q.dir }} onSort={(s) => setQ((x) => ({ ...x, sort: s.key, dir: s.dir, page: 1 }))} empty="No songs with this credit." columns={[
-          { key: 'title', label: 'Song', sort: (s) => s.title, render: (s) => <><WorkName w={{ ...s, type: 'song' }} className="font-semibold text-bone" />{s.version && <span className="ml-1 text-xs text-bone-dim">({s.version})</span>}{s.automated && <Automated />}</> },
+          { key: 'title', label: 'Song', sort: (s) => s.title, render: (s) => <span className="flex items-center gap-2.5"><Thumb url={s.cover_url} /><span className="min-w-0"><WorkName w={{ ...s, type: 'song' }} className="font-semibold text-bone" />{s.version && <span className="ml-1 text-xs text-bone-dim">({s.version})</span>}{s.automated && <Automated />}</span></span> },
           { key: 'release', label: 'Release', sort: (s) => s.release?.title, render: (s) => (s.release ? <WorkName w={s.release} /> : <span className="text-bone-dim/60">—</span>), hideSm: true },
           { key: 'date', label: 'Date', sort: (s) => s.date, className: 'whitespace-nowrap', render: (s) => fmtDate(s.date, s.precision) || '—' },
           { key: 'credit', label: 'Credit', sort: (s) => s.roles.join(), render: (s) => s.roles.map((r) => ROLE[r] || r).join(', ') },
