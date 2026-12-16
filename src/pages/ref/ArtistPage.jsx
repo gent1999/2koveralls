@@ -362,6 +362,45 @@ function Awards({ d }) {
   );
 }
 
+/** RIAA levels by songs and albums, lead and featured apart (current level of each work, counted once). */
+const CERT_COLS = [['gold', 'Gold'], ['platinum', 'Platinum'], ['multi_platinum', 'Multi-Platinum'], ['diamond', 'Diamond']];
+function CertBreakdown({ d }) {
+  const rowsOf = [['songs', 'Songs', 'riaa_song_units'], ['albums', 'Albums', 'riaa_album_units']];
+  if (!rowsOf.some(([k]) => CERT_COLS.some(([c]) => d.stats[`riaa_${c}_${k}`]))) return null;
+  const cell = (s, units) => (
+    <>
+      {units && s?.value != null && s.basis !== 'unknown' ? <span title={`${num(s.value)} units`}>{compact(s.value)}</span> : <StatValue s={s} />}
+      {s && s.basis !== 'unknown' && s.value != null && (s.lead > 0 || s.featured > 0) && (
+        <span className="block text-[10px] font-normal text-bone-dim">{units ? compact(s.lead) : s.lead} lead · {units ? compact(s.featured) : s.featured} feat.</span>
+      )}
+    </>
+  );
+  return (
+    <div className="mt-3 overflow-x-auto">
+      <table className="w-full min-w-[520px] border-collapse text-sm">
+        <caption className="sr-only">RIAA certifications by type and level</caption>
+        <thead>
+          <tr className="border-b border-ink-line text-left text-[11px] uppercase tracking-wider text-bone-dim">
+            <th scope="col" className="py-1.5 pr-3 font-semibold">RIAA</th>
+            {CERT_COLS.map(([k, l]) => <th key={k} scope="col" className="px-2 py-1.5 text-right font-semibold">{l}</th>)}
+            <th scope="col" className="px-2 py-1.5 text-right font-semibold">Units</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rowsOf.map(([k, l, u]) => (
+            <tr key={k} className="border-b border-ink-line/60">
+              <th scope="row" className="py-1.5 pr-3 text-left font-semibold text-bone">{l}</th>
+              {CERT_COLS.map(([c]) => <td key={c} className="px-2 py-1.5 text-right font-semibold text-bone">{cell(d.stats[`riaa_${c}_${k}`])}</td>)}
+              <td className="px-2 py-1.5 text-right font-semibold text-bone">{cell(d.stats[u], true)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-1 text-[11px] text-bone-dim">Each work counts once, at its current level. Platinum = 1×, Multi-Platinum = 2–9×, Diamond = 10× or more. A certification shared by several credited artists counts for each of them.</p>
+    </div>
+  );
+}
+
 function Certifications({ d }) {
   const [history, setHistory] = useState(false);
   const rows = d.certifications;
@@ -374,6 +413,7 @@ function Certifications({ d }) {
         Certifications
       </SectionTitle>
       <StatLine d={d} keys={['riaa_certified_works', 'riaa_gold', 'riaa_platinum', 'riaa_diamond', 'riaa_certified_units']} />
+      <CertBreakdown d={d} />
       <div className="mt-3">
         <DataTable rows={shown} defaultSort="work" empty="No certifications." columns={[
           { key: 'work', label: 'Work', sort: (c) => c.title, render: (c) => <span className={c.is_current ? '' : 'text-bone-dim'}><WorkName w={c.work} className={c.is_current ? 'font-semibold text-bone' : ''} />{!c.is_current && <span className="ml-1.5 text-[10px] uppercase tracking-wider">earlier level</span>}</span> },
@@ -383,6 +423,8 @@ function Certifications({ d }) {
           { key: 'units', label: 'Certified units', abbr: 'UNITS', align: 'right', firstDir: 'desc', sort: (c) => c.units, render: (c) => (c.units ? num(c.units) : <span className="text-bone-dim/60">—</span>) },
           { key: 'terr', label: 'Territory', sort: (c) => c.territory, render: (c) => c.territory || '—', hideSm: true },
           { key: 'date', label: 'Certified', sort: (c) => c.certified_on, className: 'whitespace-nowrap', render: (c) => fmtDate(c.certified_on, 'day') || '—' },
+          // when a secondary source last checked the award -- shown apart, never as the certification date
+          ...(rows.some((c) => c.source_checked_on) ? [{ key: 'checked', label: 'Source checked', abbr: 'CHECKED', sort: (c) => c.source_checked_on, className: 'whitespace-nowrap', hideSm: true, render: (c) => (c.source_checked_on ? <span className="text-bone-dim" title="The date the cited source last checked the RIAA database. Not the certification date.">{fmtDate(c.source_checked_on, 'day')}</span> : '—') }] : []),
         ]} />
       </div>
       <Note className="mt-2">Each work counts once, at its current highest level: an album certified Gold, then Platinum, then 3× Platinum is one certified work with 3,000,000 units — upgrades never add up.</Note>
