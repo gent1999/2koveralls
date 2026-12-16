@@ -9,7 +9,6 @@ import {
 } from '../../components/ref/ui';
 import SectionNav from '../../components/ref/SectionNav';
 import ArtistOverview from '../../components/ref/ArtistOverview';
-import CareerHighlights from '../../components/ref/CareerHighlights';
 import ArtistBadges from '../../components/ref/ArtistBadges';
 import {
   refGet, compact, fmtDate, ageOf, yearsActive, num, releaseType, RELEASE_TYPES_PLURAL, certLevel, certClass, ROLE,
@@ -137,14 +136,9 @@ function Profile({ d }) {
         </div>
       </header>
 
-      {/* BADGES (earned from the statistics; left out when none) */}
+      {/* BADGES (earned from the statistics; left out when none). Career Highlights removed 2026-12-16: every statistic stays in the panels and tabs below. */}
       <div className={`${WRAP} mt-5 empty:hidden`}>
         <ArtistBadges stats={d.stats} onOpen={openTab} />
-      </div>
-
-      {/* CAREER HIGHLIGHTS (every statistic stays in the panels and tabs below) */}
-      <div className={`${WRAP} mt-5`}>
-        <CareerHighlights stats={d.stats} onOpen={openTab} />
       </div>
 
       <SectionNav items={nav} active={tab} onPick={openTab} />
