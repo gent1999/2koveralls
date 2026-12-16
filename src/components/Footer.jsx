@@ -26,7 +26,6 @@ export default function Footer() {
               <img src={logo} alt="" className="h-9 w-auto" width="36" height="36" loading="lazy" />
               <span className="font-display text-2xl uppercase leading-none text-bone">2K Overalls</span>
             </Link>
-            <p className="mt-4 font-display text-3xl uppercase leading-none text-brand">Rap has stats now.</p>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-bone-dim">
               The hip-hop reference database: career statistics, discographies, chart history, certifications and awards — researched and sourced.
             </p>

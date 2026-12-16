@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Database } from 'lucide-react';
 import { PageMeta, Portrait } from '../components/ref/ui';
+import GlobalSearch from '../components/ref/GlobalSearch';
 import { refGet, num, fmtDate, yearsActive } from '../lib/ref';
 import { generateNewsUrl } from '../utils/slugify';
 import { stripMarkdown } from '../utils/markdownUtils';
@@ -72,15 +73,13 @@ export default function Home() {
       <div className="grid gap-10 px-4 py-6 sm:px-6 lg:px-8 xl:grid-cols-2 xl:gap-8 xl:py-7 2xl:gap-10">
         {/* ── LEFT: the database ── */}
         <section className="flex min-w-0 flex-col" aria-labelledby="home-db">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-brand">The hip-hop reference database</p>
-          <h1 id="home-db" className="mt-1.5 font-display text-[clamp(2.4rem,4.2vw,3.6rem)] uppercase leading-[0.9] tracking-tight text-bone">
-            Rap has <span className="text-brand">stats now.</span>
-          </h1>
-          <p className="mt-2.5 max-w-xl text-[15px] leading-relaxed text-bone/75">
-            Explore artist overalls, career statistics, discographies, chart history, certifications, awards and more.
-          </p>
+          {/* the page's heading stays for screen readers and search engines; the search is the visible lead */}
+          <h1 id="home-db" className="sr-only">2K Overalls — the hip-hop reference database and publication</h1>
+          <div className="relative z-30 pt-1">
+            <GlobalSearch size="hero" placeholder="Search artists, albums, songs, labels, articles..." />
+          </div>
 
-          <div className="mt-6"><SectionHead id="home-artists" to="/artists" linkLabel="View all artists">Featured artists</SectionHead></div>
+          <div className="mt-7"><SectionHead id="home-artists" to="/artists" linkLabel="View all artists">Featured artists</SectionHead></div>
           <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-4 min-[480px]:grid-cols-3 sm:grid-cols-5" aria-labelledby="home-artists">
             {!data ? Array.from({ length: 10 }).map((_, i) => <li key={i}><div className="aspect-[4/5] animate-pulse bg-ink-raised" /><div className="mt-2 h-3.5 w-3/4 animate-pulse bg-ink-raised" /></li>)
               : artists.map((a) => <li key={a.id} className="min-w-0"><ArtistCard a={a} /></li>)}
