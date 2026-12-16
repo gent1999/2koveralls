@@ -16,12 +16,9 @@ const count = (n, atLeast, one, many) => `${atLeast ? 'At least ' : ''}${n} ${n 
 const CERT_SORT = { key: 'level', dir: 'desc' };
 
 // riaa_gold / riaa_platinum / riaa_diamond count each work once, at its current
-// level, so "Gold or higher" adds the higher tiers.
+// level, so "Gold or higher" adds the higher tiers. No separate "RIAA Certified"
+// badge: every certified work is Gold or higher, so Gold already says it.
 export const BADGES = [
-  { key: 'riaa', label: 'RIAA Certified', graphic: 'riaa', tab: 'certifications', sort: CERT_SORT,
-    keys: ['riaa_certified_works', 'riaa_gold', 'riaa_platinum', 'riaa_diamond'],
-    earned: (s) => Math.max(val(s, 'riaa_certified_works'), sum(s, ['riaa_gold', 'riaa_platinum', 'riaa_diamond'])),
-    title: (n, a) => `${count(n, a, 'RIAA-certified work', 'RIAA-certified works')} on record.` },
   { key: 'gold', label: 'Gold Certified', graphic: 'gold', tab: 'certifications', sort: CERT_SORT,
     keys: ['riaa_gold', 'riaa_platinum', 'riaa_diamond'],
     earned: (s) => sum(s, ['riaa_gold', 'riaa_platinum', 'riaa_diamond']),

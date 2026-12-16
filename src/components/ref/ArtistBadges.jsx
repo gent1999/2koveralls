@@ -1,5 +1,5 @@
-// "Badges": an achievement snapshot between the artist header and Career
-// Highlights. Which badges show comes from lib/badges.js (backend statistics
+// "Badges": an achievement snapshot between the artist header and the
+// overview tabs. Which badges show comes from lib/badges.js (backend statistics
 // only); the section is left out entirely when nothing is earned.
 //
 // Graphics: 2K Overalls' own badge drawings, not the RIAA or Billboard logos
@@ -10,20 +10,6 @@ import { earnedBadges } from '../../lib/badges';
 import { CertDisc } from './ui';
 
 const SIZE = 44;
-
-/** A record with an "RIAA" label: certified, any level. */
-function RiaaSeal() {
-  return (
-    <svg viewBox="0 0 44 44" width={SIZE} height={SIZE} aria-hidden className="shrink-0">
-      <circle cx="22" cy="22" r="21" fill="#0b0b0b" stroke="#f2f2f2" strokeWidth="1.4" />
-      {[18.5, 16, 13.5].map((r) => <circle key={r} cx="22" cy="22" r={r} fill="none" stroke="#ffffff" strokeOpacity="0.13" strokeWidth="0.7" />)}
-      <circle cx="22" cy="22" r="10.5" fill="#f2f2f2" />
-      <text x="22" y="24.6" textAnchor="middle" fontSize="7.4" fontWeight="800" letterSpacing="0.4" fill="#0b0b0b" fontFamily="Inter, system-ui, sans-serif">RIAA</text>
-      <path d="M8.5 13.5 A16 16 0 0 1 17 7.2" fill="none" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="1.2" strokeLinecap="round" />
-      <circle cx="22" cy="31.4" r="1" fill="#f97316" />
-    </svg>
-  );
-}
 
 /** A chart plaque: small caption over a big number, with rising bars. */
 function ChartPlaque({ top, big, bars }) {
@@ -38,7 +24,6 @@ function ChartPlaque({ top, big, bars }) {
 }
 
 const GRAPHIC = {
-  riaa: () => <RiaaSeal />,
   gold: () => <CertDisc c={{ level: 'gold' }} size={SIZE} />,
   platinum: () => <CertDisc c={{ level: 'platinum' }} size={SIZE} />,
   diamond: () => <CertDisc c={{ level: 'diamond' }} size={SIZE} />,
