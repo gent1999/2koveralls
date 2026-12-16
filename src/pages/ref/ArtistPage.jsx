@@ -5,10 +5,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   ArtistList, ArtistName, Automated, CHART_TIP, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, Note, PageMeta, Pager, Portrait, PortraitCredit,
-  SectionTitle, StatValue, WorkName, WRAP, BASIS,
+  SectionTitle, StatValue, WorkName, WRAP,
 } from '../../components/ref/ui';
 import SectionNav from '../../components/ref/SectionNav';
 import ArtistOverview from '../../components/ref/ArtistOverview';
+import CareerHighlights from '../../components/ref/CareerHighlights';
 import {
   refGet, compact, fmtDate, ageOf, yearsActive, num, releaseType, RELEASE_TYPES_PLURAL, certLevel, certClass, ROLE,
   CAREER_STATUS, KIND, PLATFORM, AFFILIATION, STREAM_METRIC, titleCase, yearOf, SITE,
@@ -26,23 +27,6 @@ const SECTIONS = [
   { id: 'streaming', label: 'Streaming', sec: 'streaming' },
   { id: 'labels', label: 'Labels & Collectives', sec: ['labels', 'info'] },
   { id: 'sources', label: 'Sources', always: true },
-];
-
-// Career summary cells: statistic key -> abbreviation (definitions in the glossary)
-const SUMMARY = [
-  { key: 'studio_albums', abbr: 'ALB', label: 'Studio albums' },
-  { key: 'mixtapes', abbr: 'MIX', label: 'Mixtapes' },
-  { key: 'eps', abbr: 'EP', label: 'EPs' },
-  { key: 'singles', abbr: 'SGL', label: 'Singles' },
-  { key: 'hot100_entries', abbr: 'H100', label: 'Billboard Hot 100 entries' },
-  { key: 'hot100_top10', abbr: 'T10', label: 'Hot 100 top-10 hits' },
-  { key: 'hot100_number_ones', abbr: '#1', label: 'Hot 100 number-one hits' },
-  { key: 'billboard200_entries', abbr: 'B200', label: 'Billboard 200 entries' },
-  { key: 'billboard200_number_ones', abbr: '#1 ALB', label: 'Number-one albums (Billboard 200)' },
-  { key: 'grammy_nominations', abbr: 'GRAM N', label: 'Grammy nominations' },
-  { key: 'grammy_wins', abbr: 'GRAM W', label: 'Grammy wins' },
-  { key: 'riaa_certified_works', abbr: 'RIAA', label: 'RIAA-certified works (current level)' },
-  { key: 'riaa_certified_units', abbr: 'UNITS', label: 'RIAA certified units', compact: true },
 ];
 
 const has = (pub, sec) => (Array.isArray(sec) ? sec.some((s) => pub.includes(s)) : pub.includes(sec));
@@ -70,7 +54,8 @@ function Profile({ d }) {
   const navigate = useNavigate();
   const hash = decodeURIComponent(loc.hash.slice(1));
   const tab = SECTIONS.some((s) => s.id === hash && s.id !== 'overview') ? hash : 'overview';
-  const openTab = (id) => navigate({ pathname: loc.pathname, search: loc.search, hash: id === 'overview' ? '' : `#${id}` });
+  // state.sort: a table order to apply on arrival (from Career Highlights)
+  const openTab = (id, state) => navigate({ pathname: loc.pathname, search: loc.search, hash: id === 'overview' ? '' : `#${id}` }, state ? { state } : undefined);
   // A deep link straight to a tab: bring it into view once the profile has loaded.
   useEffect(() => {
     if (tab !== 'overview') document.getElementById(tab)?.scrollIntoView({ block: 'start' });
@@ -151,40 +136,19 @@ function Profile({ d }) {
         </div>
       </header>
 
-      {/* CAREER SUMMARY */}
-      <section className={`${WRAP} mt-5`} aria-label="Career statistics summary">
-        <div>
-          <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5 md:grid-cols-7 xl:grid-cols-[repeat(13,minmax(0,1fr))]">
-            {SUMMARY.map((c) => {
-              const s = d.stats[c.key];
-              return (
-                <div key={c.key} className="min-w-0 rounded-[4px] border border-ink-line bg-ink-soft px-2.5 py-2">
-                  <abbr title={c.label} className="block truncate text-[11px] font-semibold uppercase tracking-[0.06em] text-bone-dim no-underline">{c.abbr}</abbr>
-                  <p className="mt-1 font-display text-[1.6rem] leading-none text-bone">
-                    {c.compact && s?.value != null && s.basis !== 'unknown' ? <span title={`${num(s.value)} units`}>{compactUnits(s)}</span> : <StatValue s={s} />}
-                  </p>
-                  {s && s.basis !== 'unknown' && s.featured > 0 && <p className="mt-1 text-[10px] text-bone-dim">{c.compact ? compact(s.lead) : s.lead} lead · {c.compact ? compact(s.featured) : s.featured} feat.</p>}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-        <p className="mt-2 text-[11px] text-bone-dim">
-          <span className="mr-3">— {BASIS.unknown.title.split(':')[0]} (not yet researched)</span>
-          <span className="mr-3"><sup className="font-bold text-brand">R</sup> reported total</span>
-          <span className="mr-3">≥ at least (research in progress)</span>
-          Lead and featured appearances are counted separately. <Link to="/glossary" className="text-brand hover:underline">Glossary</Link>
-        </p>
-      </section>
+      {/* CAREER HIGHLIGHTS (every statistic stays in the panels and tabs below) */}
+      <div className={`${WRAP} mt-5`}>
+        <CareerHighlights stats={d.stats} onOpen={openTab} />
+      </div>
 
       <SectionNav items={nav} active={tab} onPick={openTab} />
 
       <main className={`${WRAP} pb-6 ${tab === 'overview' ? 'pt-5' : 'pt-4'}`}>
         {tab === 'overview' ? <ArtistOverview d={d} open={openTab} /> : (
-          <div key={tab}>
+          <div key={`${tab}:${loc.key}`}>
             <a href={`/artists/${a.slug}`} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); openTab('overview'); }}
               className="mb-3 inline-block text-[12px] font-bold text-brand hover:text-bone"><span aria-hidden>←</span> Overview</a>
-            <FullSection d={d} tab={tab} />
+            <FullSection d={d} tab={tab} sort={loc.state?.sort} />
           </div>
         )}
       </main>
@@ -193,14 +157,14 @@ function Profile({ d }) {
 }
 
 /** One category at full width (the existing complete tables, unchanged). */
-function FullSection({ d, tab }) {
+function FullSection({ d, tab, sort }) {
   switch (tab) {
     case 'discography': return <Discography d={d} />;
     case 'songs': return <Songs d={d} />;
-    case 'hot100': return <Chart d={d} id="hot100" title="Billboard Hot 100" workLabel="Song" rows={d.hot100} statKeys={['hot100_entries', 'hot100_top10', 'hot100_number_ones', 'hot100_weeks']} />;
-    case 'billboard200': return <Chart d={d} id="billboard200" title="Billboard 200" workLabel="Album" rows={d.billboard200} statKeys={['billboard200_entries', 'billboard200_top10', 'billboard200_number_ones', 'billboard200_weeks']} />;
-    case 'awards': return <Awards d={d} />;
-    case 'certifications': return <Certifications d={d} />;
+    case 'hot100': return <Chart d={d} id="hot100" title="Billboard Hot 100" workLabel="Song" rows={d.hot100} sort={sort} statKeys={['hot100_entries', 'hot100_top10', 'hot100_number_ones', 'hot100_weeks']} />;
+    case 'billboard200': return <Chart d={d} id="billboard200" title="Billboard 200" workLabel="Album" rows={d.billboard200} sort={sort} statKeys={['billboard200_entries', 'billboard200_top10', 'billboard200_number_ones', 'billboard200_weeks']} />;
+    case 'awards': return <Awards d={d} sort={sort} />;
+    case 'certifications': return <Certifications d={d} sort={sort} />;
     case 'sales': return <Sales d={d} />;
     case 'streaming': return <Streaming d={d} />;
     case 'labels': return <Labels d={d} />;
@@ -208,12 +172,6 @@ function FullSection({ d, tab }) {
     default: return null;
   }
 }
-
-const compactUnits = (s) => {
-  const v = Number(s.value);
-  const t = v >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${+(v / 1e3).toFixed(0)}K` : String(v);
-  return <>{t}{s.basis === 'aggregate' && <sup className="ml-0.5 text-[0.6em] font-bold text-brand">R</sup>}</>;
-};
 
 function Unpublished({ id, title }) {
   return (
@@ -317,14 +275,14 @@ function Songs({ d }) {
   );
 }
 
-function Chart({ d, id, title, workLabel, rows, statKeys }) {
+function Chart({ d, id, title, workLabel, rows, statKeys, sort }) {
   if (!rows) return <Unpublished id={id} title={title} />;
   return (
     <section>
       <SectionTitle id={id} count={rows.length}>{title}</SectionTitle>
       <StatLine d={d} keys={statKeys} />
       <div className="mt-3">
-        <DataTable rows={rows} defaultSort="debut" empty="No chart entries." columns={[
+        <DataTable rows={rows} defaultSort={sort?.key || 'debut'} defaultDir={sort?.dir || 'asc'} empty="No chart entries." columns={[
           { key: 'title', label: workLabel, sort: (r) => r.title, render: (r) => <><WorkName w={r.work} className="font-semibold text-bone" />{r.automated && <Automated tip={CHART_TIP} />}</> },
           { key: 'debut', label: 'Chart debut', sort: (r) => r.debut_date, className: 'whitespace-nowrap', render: (r) => fmtDate(r.debut_date, 'day') || '—' },
           { key: 'dp', label: 'Debut position', abbr: 'DEB', align: 'right', sort: (r) => r.debut_position, render: (r) => r.debut_position ?? <span className="text-bone-dim/60">—</span> },
@@ -349,7 +307,7 @@ function ChartSourceNote() {
   );
 }
 
-function Awards({ d }) {
+function Awards({ d, sort }) {
   if (!d.awards && !d.honors) return <Unpublished id="awards" title="Awards" />;
   return (
     <section className="space-y-6">
@@ -357,7 +315,7 @@ function Awards({ d }) {
         <SectionTitle id="awards" count={d.awards?.length}>Awards</SectionTitle>
         <StatLine d={d} keys={['award_nominations', 'award_wins', 'grammy_nominations', 'grammy_wins']} />
         <div className="mt-3">
-          {d.awards ? <DataTable rows={d.awards} defaultSort="year" defaultDir="desc" empty="No award nominations." columns={[
+          {d.awards ? <DataTable rows={d.awards} defaultSort={sort?.key || 'year'} defaultDir={sort?.dir || 'desc'} empty="No award nominations." columns={[
             { key: 'year', label: 'Year', sort: (r) => r.year, firstDir: 'desc' },
             { key: 'org', label: 'Award', sort: (r) => r.organization, render: (r) => r.organization },
             { key: 'cat', label: 'Category', sort: (r) => r.category, render: (r) => r.category },
@@ -422,7 +380,7 @@ function CertBreakdown({ d }) {
   );
 }
 
-function Certifications({ d }) {
+function Certifications({ d, sort }) {
   const [history, setHistory] = useState(false);
   const rows = d.certifications;
   if (!rows) return <Unpublished id="certifications" title="Certifications" />;
@@ -436,7 +394,7 @@ function Certifications({ d }) {
       <StatLine d={d} keys={['riaa_certified_works', 'riaa_gold', 'riaa_platinum', 'riaa_diamond', 'riaa_certified_units']} />
       <CertBreakdown d={d} />
       <div className="mt-3">
-        <DataTable rows={shown} defaultSort="work" empty="No certifications." columns={[
+        <DataTable rows={shown} defaultSort={sort?.key || 'work'} defaultDir={sort?.dir || 'asc'} empty="No certifications." columns={[
           { key: 'work', label: 'Work', sort: (c) => c.title, render: (c) => <span className={c.is_current ? '' : 'text-bone-dim'}><WorkName w={c.work} className={c.is_current ? 'font-semibold text-bone' : ''} />{!c.is_current && <span className="ml-1.5 text-[10px] uppercase tracking-wider">earlier level</span>}</span> },
           { key: 'type', label: 'Type', sort: (c) => c.work_type, render: (c) => (c.work_type === 'song' ? 'Song' : 'Release'), hideSm: true },
           { key: 'body', label: 'Body', sort: (c) => c.body, render: (c) => <abbr title={c.body_name} className="no-underline">{c.body.toUpperCase()}</abbr> },

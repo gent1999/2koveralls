@@ -230,7 +230,7 @@ function CertsPanel({ d, open }) {
 function AwardsPanel({ d, open }) {
   const published = !!(d.awards || d.honors);
   const count = published ? (d.awards?.length || 0) + (d.honors?.length || 0) : null;
-  const footer = published ? <StatFoot d={d} items={[['award_wins', 'Wins'], ['award_nominations', 'Nominations'], ['grammy_wins', 'Grammy wins']]} /> : null;
+  const footer = published ? <StatFoot d={d} items={[['award_wins', 'Wins'], ['award_nominations', 'Nominations'], ['grammy_wins', 'Grammy wins'], ['grammy_nominations', 'Grammy noms']]} /> : null;
   return (
     <Panel id="awards" title="Awards" count={count} onOpen={open} done={isDone(d, 'awards')} footer={footer}>
       {!count ? <PanelEmpty state={sectionState(d, 'awards', published)} what="awards" /> : (

@@ -96,3 +96,29 @@ export function topLabels(rows, n = PREVIEW) {
 export function recentSources(rows, n = PREVIEW) {
   return top(rows, chain(by((s) => s.accessed_on, 'desc'), by((s) => s.title || s.publisher || s.url)), n);
 }
+
+// ── Career Highlights ──
+// tab: where a click goes; sort: the ordering applied on arrival (the tab's own table sort)
+const FIXED = [
+  { key: 'hot100_entries', label: 'Hot 100 Entries', tab: 'hot100' },
+  { key: 'billboard200_entries', label: 'Billboard 200 Entries', tab: 'billboard200' },
+  { key: 'riaa_certified_works', label: 'RIAA Certifications', tab: 'certifications', sort: { key: 'level', dir: 'desc' } },
+  { key: 'riaa_certified_units', label: 'Certified Units', tab: 'certifications', units: true, sort: { key: 'units', dir: 'desc' } },
+];
+// the fifth slot: the first of these with a known, nonzero value
+const DYNAMIC = [
+  { key: 'grammy_wins', label: 'Grammy Wins', one: 'Grammy Win', tab: 'awards', sort: { key: 'result', dir: 'desc' } },
+  { key: 'hot100_number_ones', label: 'No. 1 Hot 100 Songs', one: 'No. 1 Hot 100 Song', tab: 'hot100', sort: { key: 'pk', dir: 'asc' } },
+  { key: 'billboard200_number_ones', label: 'No. 1 Albums', one: 'No. 1 Album', tab: 'billboard200', sort: { key: 'pk', dir: 'asc' } },
+  { key: 'hot100_top10', label: 'Hot 100 Top 10 Hits', one: 'Hot 100 Top 10 Hit', tab: 'hot100', sort: { key: 'pk', dir: 'asc' } },
+  { key: 'grammy_nominations', label: 'Grammy Nominations', one: 'Grammy Nomination', tab: 'awards', sort: { key: 'year', dir: 'desc' } },
+];
+
+export const knownStat = (s) => !!s && s.basis !== 'unknown' && s.value !== null && s.value !== undefined;
+
+/** Four fixed headline statistics plus the first known, nonzero one from DYNAMIC. */
+export function pickHighlights(stats = {}) {
+  const dyn = DYNAMIC.find((c) => knownStat(stats[c.key]) && Number(stats[c.key].value) > 0);
+  return [...FIXED, ...(dyn ? [dyn] : [])].map((c) => ({ ...c, s: stats[c.key] }));
+}
+
