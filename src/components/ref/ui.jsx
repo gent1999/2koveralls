@@ -1,5 +1,5 @@
 // Shared building blocks of the reference database pages.
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { SITE, releaseType } from '../../lib/ref';
@@ -156,6 +156,37 @@ export function Cover({ url, title, type, className = '', eager = false }) {
       <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-bone-dim">{type ? releaseType(type) : 'Release'}</span>
       <span className="line-clamp-4 font-display text-[clamp(0.8rem,12cqw,1.6rem)] uppercase leading-[0.95] text-bone/85 [container-type:inline-size]">{title}</span>
     </div>
+  );
+}
+
+// ── Certification disc ──────────────────────────────────────────────────────
+// Tier from the record itself: gold | platinum (any multiplier) | diamond.
+const DISC = {
+  gold: { hi: '#f3d27a', lo: '#a87a1c', rim: '#d4a72c' },
+  platinum: { hi: '#f1f3f5', lo: '#8f979e', rim: '#cfd4d8' },
+  diamond: { hi: '#f0fbff', lo: '#5fc4ee', rim: '#bae6fd' },
+};
+const discTier = (c) => (c?.level === 'diamond' ? 'diamond' : c?.level === 'gold' ? 'gold' : 'platinum');
+/** Small record-plaque disc. Decorative: the level is always written next to it. */
+export function CertDisc({ c, size = 18, muted = false, className = '' }) {
+  const id = useId().replace(/:/g, '');
+  const tier = discTier(c);
+  const t = DISC[tier];
+  return (
+    <svg viewBox="0 0 20 20" width={size} height={size} aria-hidden className={`inline-block shrink-0 ${muted ? 'opacity-40 grayscale-[40%]' : ''} ${className}`}>
+      <defs>
+        <linearGradient id={`g${id}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={t.hi} /><stop offset="0.55" stopColor={t.lo} /><stop offset="1" stopColor={t.hi} stopOpacity="0.85" />
+        </linearGradient>
+      </defs>
+      {tier === 'diamond' && <circle cx="10" cy="10" r="9.6" fill="none" stroke={t.rim} strokeOpacity="0.55" strokeWidth="0.8" />}
+      <circle cx="10" cy="10" r={tier === 'diamond' ? 8.4 : 9} fill={`url(#g${id})`} />
+      <circle cx="10" cy="10" r="6.2" fill="none" stroke="#0a0a0a" strokeOpacity="0.22" strokeWidth="0.6" />
+      <circle cx="10" cy="10" r="4.6" fill="none" stroke="#0a0a0a" strokeOpacity="0.16" strokeWidth="0.5" />
+      <circle cx="10" cy="10" r="2.9" fill="#0a0a0a" stroke={t.rim} strokeWidth="0.7" />
+      <circle cx="10" cy="10" r="0.9" fill={t.rim} />
+      {tier === 'diamond' && <path d="M15.2 2.6 L15.8 4.2 L17.4 4.8 L15.8 5.4 L15.2 7 L14.6 5.4 L13 4.8 L14.6 4.2 Z" fill="#ffffff" fillOpacity="0.9" />}
+    </svg>
   );
 }
 

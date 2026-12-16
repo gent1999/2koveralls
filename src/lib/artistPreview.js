@@ -38,17 +38,18 @@ export function topChart(rows, n = PREVIEW) {
 const certRank = (c) => (c.level === 'gold' ? 0.5 : c.multiplier || (c.level === 'diamond' ? 10 : 1));
 /**
  * Highest-certified works: current levels only (the server marks the level that
- * counts), one row per work (RIAA preferred), most units first.
+ * counts), one row per work (RIAA preferred), strongest level first, then units.
  */
 export function topCerts(rows, n = PREVIEW) {
   const best = new Map();
   for (const c of (rows || []).filter((x) => x.is_current)) {
     const k = `${c.work_type}:${c.work_id}`;
     const prev = best.get(k);
-    const better = !prev || (c.body === 'riaa') > (prev.body === 'riaa') || ((c.body === 'riaa') === (prev.body === 'riaa') && (c.units || 0) > (prev.units || 0));
+    // RIAA preferred; otherwise the highest level the work holds
+    const better = !prev || (c.body === 'riaa') > (prev.body === 'riaa') || ((c.body === 'riaa') === (prev.body === 'riaa') && (certRank(c) > certRank(prev) || (certRank(c) === certRank(prev) && (c.units || 0) > (prev.units || 0))));
     if (better) best.set(k, c);
   }
-  return top([...best.values()], chain(by((c) => c.units, 'desc'), by(certRank, 'desc'), by((c) => c.title)), n);
+  return top([...best.values()], chain(by(certRank, 'desc'), by((c) => c.units, 'desc'), by((c) => c.title)), n);
 }
 
 // Award significance: the major televised / industry awards first.

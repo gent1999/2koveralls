@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
-  ArtistList, ArtistName, Automated, CHART_TIP, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, Note, PageMeta, Pager, Portrait, PortraitCredit,
+  ArtistList, ArtistName, Automated, CertDisc, CHART_TIP, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, Note, PageMeta, Pager, Portrait, PortraitCredit,
   SectionTitle, StatValue, WorkName, WRAP,
 } from '../../components/ref/ui';
 import SectionNav from '../../components/ref/SectionNav';
@@ -395,7 +395,7 @@ function Certifications({ d, sort }) {
       <CertBreakdown d={d} />
       <div className="mt-3">
         <DataTable rows={shown} defaultSort={sort?.key || 'work'} defaultDir={sort?.dir || 'asc'} empty="No certifications." columns={[
-          { key: 'work', label: 'Work', sort: (c) => c.title, render: (c) => <span className={c.is_current ? '' : 'text-bone-dim'}><WorkName w={c.work} className={c.is_current ? 'font-semibold text-bone' : ''} />{!c.is_current && <span className="ml-1.5 text-[10px] uppercase tracking-wider">earlier level</span>}</span> },
+          { key: 'work', label: 'Work', sort: (c) => c.title, render: (c) => <span className={`inline-flex items-center gap-2 ${c.is_current ? '' : 'text-bone-dim'}`}><CertDisc c={c} size={16} muted={!c.is_current} /><span><WorkName w={c.work} className={c.is_current ? 'font-semibold text-bone' : ''} />{!c.is_current && <span className="ml-1.5 text-[10px] uppercase tracking-wider">earlier level</span>}</span></span> },
           { key: 'type', label: 'Type', sort: (c) => c.work_type, render: (c) => (c.work_type === 'song' ? 'Song' : 'Release'), hideSm: true },
           { key: 'body', label: 'Body', sort: (c) => c.body, render: (c) => <abbr title={c.body_name} className="no-underline">{c.body.toUpperCase()}</abbr> },
           { key: 'level', label: 'Level', sort: (c) => (c.level === 'gold' ? 0 : c.multiplier), firstDir: 'desc', render: (c) => <b className={certClass(c)}>{certLevel(c)}</b> },

@@ -3,7 +3,7 @@
 // Counts come from the complete datasets; previews never invent records.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArtistName, Automated, CHART_TIP, StatValue, WorkName } from './ui';
+import { ArtistName, Automated, CertDisc, CHART_TIP, StatValue, WorkName } from './ui';
 import { refGet, compact, fmtDate, num, releaseType, certLevel, ROLE, AFFILIATION, PLATFORM, STREAM_METRIC, titleCase } from '../../lib/ref';
 import {
   PREVIEW, recentReleases, recentSongs, topChart, topCerts, topAwards, topSales, latestStreams, labelRows, topLabels, recentSources,
@@ -120,15 +120,6 @@ const sectionState = (d, sec, published) => {
   return st === 'complete' ? 'none' : 'progress';
 };
 
-const CertMark = ({ c }) => {
-  const color = c.level === 'gold' ? '#d4a72c' : c.level === 'diamond' ? '#bae6fd' : '#d6d9dc';
-  return (
-    <svg viewBox="0 0 12 12" className="mr-1.5 inline-block h-2.5 w-2.5 -translate-y-px" aria-hidden>
-      <circle cx="6" cy="6" r="5" fill="none" stroke={color} strokeWidth="1.6" />
-      <circle cx="6" cy="6" r="1.6" fill={color} />
-    </svg>
-  );
-};
 const certText = (c) => (c.level === 'gold' ? 'text-[#d4a72c]' : c.level === 'diamond' ? 'text-sky-200' : 'text-bone');
 
 // ── Panels ──────────────────────────────────────────────────────────────────
@@ -218,9 +209,13 @@ function CertsPanel({ d, open }) {
   return (
     <Panel id="certifications" title="Certifications" count={current} onOpen={open} done={isDone(d, 'certifications')} footer={footer}>
       {!current ? <PanelEmpty state={sectionState(d, 'certifications', !!rows)} what="certifications" /> : (
-        <Rows caption="Five highest-certified works (current level)" rows={topCerts(rows)} cols={[
-          { key: 't', label: 'Work', render: (c) => <><WorkName w={c.work} className="font-semibold text-bone" /><span className="ml-1.5 text-[11px] text-bone-dim">{c.work_type === 'song' ? 'Song' : 'Album'}</span></> },
-          { key: 'lvl', label: 'Level', w: 'w-[38%] sm:w-[34%]', render: (c) => <span className={`font-semibold ${certText(c)}`}><CertMark c={c} />{c.body !== 'riaa' && <span className="mr-1 text-bone-dim">{c.body.toUpperCase()}</span>}{certLevel(c)}</span> },
+        <Rows caption="Five highest-certified works (strongest current level first)" rows={topCerts(rows)} cols={[
+          { key: 't', label: 'Work', render: (c) => (
+            <span className="flex min-w-0 items-center gap-2">
+              <CertDisc c={c} />
+              <span className="min-w-0 truncate"><WorkName w={c.work} className="font-semibold text-bone" /><span className="ml-1.5 text-[11px] text-bone-dim">{c.work_type === 'song' ? 'Song' : 'Album'}</span></span>
+            </span>) },
+          { key: 'lvl', label: 'Level', w: 'w-[38%] sm:w-[34%]', render: (c) => <span className={`font-semibold ${certText(c)}`}>{c.body !== 'riaa' && <span className="mr-1 text-bone-dim">{c.body.toUpperCase()}</span>}{certLevel(c)}</span> },
           { key: 'u', label: 'Certified units', abbr: 'UNITS', w: 'w-[60px]', align: 'right', render: (c) => (c.units ? <span title={`${num(c.units)} units`}>{compact(c.units)}</span> : dash) },
         ]} />)}
     </Panel>
