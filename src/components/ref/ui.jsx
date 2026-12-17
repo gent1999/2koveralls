@@ -8,6 +8,8 @@ import riaaGold from '../../assets/badges/web/riaa_gold.webp';
 import riaaPlatinum from '../../assets/badges/web/riaa_platinum.webp';
 import riaaDiamond from '../../assets/badges/web/riaa_diamond.webp';
 import xxlLogo from '../../assets/badges/web/xxl.webp';
+import grammyLogo from '../../assets/badges/web/grammy.webp';
+import betLogo from '../../assets/badges/web/bet.webp';
 
 // ── Layout ──────────────────────────────────────────────────────────────────
 // Content beside the sidebar: wide, with comfortable gutters.
@@ -193,6 +195,10 @@ const DISC = {
  */
 const AWARD_LOGOS = [
   { test: /^xxl\b/i, src: xxlLogo, name: 'XXL' },
+  // Grammy Awards (not the Latin Grammys)
+  { test: /^(?!latin).*\bgrammy/i, src: grammyLogo, name: 'Grammy' },
+  // BET Awards and BET Hip Hop Awards (a wide wordmark)
+  { test: /^bet\b/i, src: betLogo, name: 'BET', wide: 3.5 },
 ];
 export const awardLogo = (...names) => AWARD_LOGOS.find((l) => names.some((n) => l.test.test(String(n || '').trim()))) || null;
 /** Small inline logo of an award / honor body (like the RIAA discs). Decorative: the name is written next to it. */
@@ -200,7 +206,7 @@ export function AwardLogo({ org, program, size = 16, className = '' }) {
   const l = awardLogo(org, program);
   if (!l) return null;
   return <img src={l.src} alt="" aria-hidden height={size} decoding="async" draggable="false"
-    className={`inline-block shrink-0 object-contain ${className}`} style={{ height: size, width: 'auto', maxWidth: size * 2 }} />;
+    className={`inline-block shrink-0 object-contain ${className}`} style={{ height: size, width: 'auto', maxWidth: size * (l.wide || 2) }} />;
 }
 const discTier = (c) => (c?.level === 'diamond' ? 'diamond' : c?.level === 'gold' ? 'gold' : 'platinum');
 /** Small record-plaque disc. Decorative: the level is always written next to it. */

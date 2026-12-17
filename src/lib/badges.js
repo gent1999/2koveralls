@@ -20,6 +20,20 @@ const CERT_SORT = { key: 'level', dir: 'desc' };
 // riaa_gold / riaa_platinum / riaa_diamond count each work once, at its current
 // level, so "Gold or higher" adds the higher tiers. No separate "RIAA Certified"
 // badge: every certified work is Gold or higher, so Gold already says it.
+// Award-body badges (Grammy, BET): earned with at least one published win of that
+// body (any role: artist, featured, producer, songwriter…); nominations alone do not.
+const AWARD_SORT = { key: 'result', dir: 'desc' };
+const awardBadge = (key, kicker, isOrg, bodyName) => ({ key, kicker, label: 'Award Winner', graphic: key, tab: 'awards', sort: AWARD_SORT,
+  keys: [],
+  fromRecords: (d) => {
+    const recs = (d?.awards || []).filter((a) => isOrg(String(a.organization || '').trim()));
+    const wins = recs.filter((a) => a.result === 'won');
+    if (!wins.length) return null;
+    const noms = recs.length - wins.length;
+    return { n: wins.length, label: wins.length === 1 ? 'Award Winner' : `${wins.length}× Winner`,
+      tip: `${wins.length} ${bodyName} ${wins.length === 1 ? 'win' : 'wins'}${noms > 0 ? `, ${noms} more ${noms === 1 ? 'nomination' : 'nominations'}` : ''}.` };
+  } });
+
 export const BADGES = [
   { key: 'gold', kicker: 'RIAA', label: 'Gold Certified', graphic: 'gold', tab: 'certifications', sort: CERT_SORT,
     keys: ['riaa_gold', 'riaa_platinum', 'riaa_diamond'],
@@ -57,6 +71,8 @@ export const BADGES = [
       ].join(' ');
       return { n: fresh.length + wins.length, tip, ...(fresh.length ? (years.length ? { label: `Freshman Class ${years.map((y) => `'${String(y).slice(-2)}`).join(', ')}` } : {}) : { label: 'Award Winner' }) };
     } },
+  awardBadge('grammy', 'Grammy', (o) => /^(?!latin).*\bgrammy/i.test(o), 'Grammy Award'),
+  awardBadge('bet', 'BET', (o) => /^bet\b/i.test(o), 'BET Award'),
 ];
 
 /** The badges an artist has earned, in display order, with the count and its tooltip.

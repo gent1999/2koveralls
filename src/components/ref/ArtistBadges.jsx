@@ -10,6 +10,8 @@ import { CertDisc } from './ui';
 import hot100Logo from '../../assets/badges/web/bb_hot_100.webp';
 import b200Logo from '../../assets/badges/web/bb_200.webp';
 import xxlLogo from '../../assets/badges/web/xxl.webp';
+import grammyLogo from '../../assets/badges/web/grammy.webp';
+import betLogo from '../../assets/badges/web/bet.webp';
 
 const SIZE = 44;
 
@@ -29,6 +31,8 @@ const GRAPHIC = {
   hot100: () => <ChartLogo src={hot100Logo} />,
   b200: () => <ChartLogo src={b200Logo} />,
   xxl: () => <ChartLogo src={xxlLogo} />,
+  grammy: () => <ChartLogo src={grammyLogo} />,
+  bet: () => <ChartLogo src={betLogo} />,
 };
 
 export default function ArtistBadges({ stats, records, onOpen }) {
