@@ -1,11 +1,13 @@
 // Artist badges: an achievement snapshot under the artist header.
-// Each badge is earned from the backend statistics the profile already
-// receives (never recalculated, never hardcoded per artist). A badge shows only
+// Each badge is earned from the backend statistics (or published records) the
+// profile already receives (never recalculated, never hardcoded per artist). A badge shows only
 // when a figure behind it is known and above zero: "not yet researched" never
 // earns a badge.
 //
 // To add a badge later (Grammy wins, No. 1s, Top 10s, Multi-Platinum…), append
-// one entry: { key, kicker?, label, graphic, tab, sort?, keys, earned(stats) -> count, title(n, atLeast) }.
+// one entry: { key, kicker?, label, graphic, tab, sort?, keys, earned(stats) -> count, title(n, atLeast) }
+// or, for a badge read from records rather than statistics,
+// { key, kicker?, label, graphic, tab, keys: [], fromRecords(profile) -> { n, tip, label? } | null }.
 // `keys` are the statistics it reads; `graphic` names a drawing in
 // components/ref/ArtistBadges.jsx.
 import { knownStat } from './artistPreview';
@@ -39,11 +41,29 @@ export const BADGES = [
     keys: ['billboard200_entries'],
     earned: (s) => val(s, 'billboard200_entries'),
     title: (n, a) => `${count(n, a, 'project', 'projects')} on the Billboard 200.` },
+  // XXL: a published XXL honor (Freshman Class, any distinction) or an XXL Awards
+  // win; nominations alone do not earn it. Reads the honors / awards records.
+  { key: 'xxl', kicker: 'XXL', label: 'Freshman Class', graphic: 'xxl', tab: 'awards',
+    keys: [],
+    fromRecords: (d) => {
+      const isXxl = (org) => /^xxl\b/i.test(String(org || '').trim());
+      const fresh = (d?.honors || []).filter((h) => isXxl(h.organization) || /^xxl freshman/i.test(h.program || ''));
+      const wins = (d?.awards || []).filter((a) => isXxl(a.organization) && a.result === 'won');
+      if (!fresh.length && !wins.length) return null;
+      const years = [...new Set(fresh.map((h) => h.year).filter(Boolean))].sort();
+      const tip = [
+        ...fresh.map((h) => `${h.program}${h.year ? ` ${h.year}` : ''}${h.distinction ? ` (${h.distinction})` : ''}.`),
+        ...(wins.length ? [`${wins.length} XXL Awards ${wins.length === 1 ? 'win' : 'wins'}.`] : []),
+      ].join(' ');
+      return { n: fresh.length + wins.length, tip, ...(fresh.length ? (years.length ? { label: `Freshman Class ${years.map((y) => `'${String(y).slice(-2)}`).join(', ')}` } : {}) : { label: 'Award Winner' }) };
+    } },
 ];
 
-/** The badges an artist has earned, in display order, with the count and its tooltip. */
-export function earnedBadges(stats = {}) {
+/** The badges an artist has earned, in display order, with the count and its tooltip.
+ *  stats: the profile statistics; records: the profile itself (honors, awards). */
+export function earnedBadges(stats = {}, records = {}) {
   return BADGES.map((b) => {
+    if (b.fromRecords) { const r = b.fromRecords(records); return r ? { ...b, ...r } : { ...b, n: 0 }; }
     const n = b.earned(stats || {});
     // research still in progress: the count is "at least" n (the badge itself is certain)
     const atLeast = b.keys.some((k) => knownStat(stats?.[k]) && stats[k].basis !== 'confirmed');

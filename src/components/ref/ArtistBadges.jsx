@@ -9,10 +9,11 @@ import { earnedBadges } from '../../lib/badges';
 import { CertDisc } from './ui';
 import hot100Logo from '../../assets/badges/web/bb_hot_100.webp';
 import b200Logo from '../../assets/badges/web/bb_200.webp';
+import xxlLogo from '../../assets/badges/web/xxl.webp';
 
 const SIZE = 44;
 
-/** A wide chart logo, fitted inside the same 44px-high slot as the discs (aspect kept). */
+/** A logo (chart or publication), fitted inside the same 44px-high slot as the discs (aspect kept). */
 function ChartLogo({ src }) {
   return (
     <span className="flex h-11 w-full items-center justify-center" aria-hidden>
@@ -27,10 +28,11 @@ const GRAPHIC = {
   diamond: () => <CertDisc c={{ level: 'diamond' }} size={SIZE} />,
   hot100: () => <ChartLogo src={hot100Logo} />,
   b200: () => <ChartLogo src={b200Logo} />,
+  xxl: () => <ChartLogo src={xxlLogo} />,
 };
 
-export default function ArtistBadges({ stats, onOpen }) {
-  const badges = earnedBadges(stats);
+export default function ArtistBadges({ stats, records, onOpen }) {
+  const badges = earnedBadges(stats, records);
   if (!badges.length) return null;
   return (
     <section aria-labelledby="artist-badges" className="frame bg-ink-soft">

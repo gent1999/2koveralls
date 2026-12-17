@@ -138,7 +138,7 @@ function Profile({ d }) {
 
       {/* BADGES (earned from the statistics; left out when none). Career Highlights removed 2026-12-16: every statistic stays in the panels and tabs below. */}
       <div className={`${WRAP} mt-5 empty:hidden`}>
-        <ArtistBadges stats={d.stats} onOpen={openTab} />
+        <ArtistBadges stats={d.stats} records={d} onOpen={openTab} />
       </div>
 
       <SectionNav items={nav} active={tab} onPick={openTab} />
