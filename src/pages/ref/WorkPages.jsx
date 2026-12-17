@@ -104,8 +104,18 @@ export function AlbumPage() {
         </section>
         <Block id="charts" title="Chart history" rows={charts}><ChartTable rows={charts} /></Block>
         <Block id="certifications" title="Certifications" rows={certifications}><CertTable rows={certifications} /></Block>
-        <Block id="sales" title="Sales" rows={sales}>
-          <DataTable rows={sales} defaultSort="end" columns={[
+        <Block id="sales" title="First Week Sales" rows={sales && sales.filter((x) => x.period === 'first_week')}>
+          <DataTable rows={(sales || []).filter((x) => x.period === 'first_week')} columns={[
+            { key: 'units', label: 'First-week album-equivalent units', abbr: 'UNITS', align: 'right', render: (x) => (x.equivalent_units != null ? <b className="text-bone">{num(x.equivalent_units)}</b> : '—') },
+            { key: 'pure', label: 'Pure album sales', abbr: 'PURE', align: 'right', render: (x) => num(x.pure_sales) },
+            { key: 'sea', label: 'Streaming equivalent albums', abbr: 'SEA', align: 'right', render: (x) => num(x.sea_units) },
+            { key: 'tea', label: 'Track equivalent albums', abbr: 'TEA', align: 'right', render: (x) => num(x.tea_units) },
+            { key: 'debut', label: 'Billboard 200 debut', abbr: 'B200 DEBUT', align: 'right', render: (x) => (x.b200_debut ? <b className="text-brand">{x.b200_debut}</b> : '—') },
+            { key: 'by', label: 'Reported by', render: (x) => x.reported_by || '—' },
+          ]} />
+        </Block>
+        <Block id="sales-other" title="Other reported sales" rows={sales && sales.filter((x) => x.period !== 'first_week').length ? sales.filter((x) => x.period !== 'first_week') : null}>
+          <DataTable rows={(sales || []).filter((x) => x.period !== 'first_week')} defaultSort="end" columns={[
             { key: 'period', label: 'Period', render: (x) => titleCase(x.period) },
             { key: 'units', label: 'Equivalent album units', abbr: 'UNITS', align: 'right', render: (x) => num(x.equivalent_units) },
             { key: 'pure', label: 'Pure sales', abbr: 'SALES', align: 'right', render: (x) => num(x.pure_sales) },

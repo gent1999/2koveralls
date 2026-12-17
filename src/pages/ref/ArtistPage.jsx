@@ -10,6 +10,7 @@ import {
 import SectionNav from '../../components/ref/SectionNav';
 import ArtistOverview from '../../components/ref/ArtistOverview';
 import ArtistBadges from '../../components/ref/ArtistBadges';
+import { firstWeekRows, firstWeekUnits } from '../../lib/artistPreview';
 import {
   refGet, compact, fmtDate, ageOf, yearsActive, num, releaseType, RELEASE_TYPES_PLURAL, certLevel, certClass, ROLE,
   CAREER_STATUS, KIND, PLATFORM, AFFILIATION, STREAM_METRIC, titleCase, yearOf, SITE,
@@ -23,7 +24,7 @@ const SECTIONS = [
   { id: 'billboard200', label: 'Billboard 200', sec: 'billboard200' },
   { id: 'awards', label: 'Awards', sec: ['awards', 'honors'] },
   { id: 'certifications', label: 'Certifications', sec: 'certifications' },
-  { id: 'sales', label: 'Sales', sec: 'sales' },
+  { id: 'sales', label: 'First Week Sales', sec: 'sales' },
   { id: 'streaming', label: 'Streaming', sec: 'streaming' },
   { id: 'labels', label: 'Labels & Collectives', sec: ['labels', 'info'] },
   { id: 'sources', label: 'Sources', always: true },
@@ -412,12 +413,35 @@ function Certifications({ d, sort }) {
 }
 
 function Sales({ d }) {
-  if (!d.sales) return <Unpublished id="sales" title="Sales" />;
+  if (!d.sales) return <Unpublished id="sales" title="First Week Sales" />;
+  const first = firstWeekRows(d.sales);
+  const other = d.sales.filter((x) => x.period !== 'first_week');
+  const done = d.sections?.sales?.status === 'complete';
   return (
     <section>
-      <SectionTitle id="sales" count={d.sales.length}>Sales</SectionTitle>
+      <SectionTitle id="sales" count={first.length}>First Week Sales</SectionTitle>
       <div className="mt-3">
-        <DataTable rows={d.sales} defaultSort="units" defaultDir="desc" empty="No sales figures yet." columns={[
+        <DataTable rows={first} defaultSort="units" defaultDir="desc" empty={done ? 'No reported first-week sales.' : 'Research pending.'} columns={[
+          { key: 'release', label: 'Project', sort: (x) => x.title, render: (x) => <span className="flex items-center gap-2.5"><Thumb url={x.cover_url} /><WorkName w={x.work} className="font-semibold text-bone" /></span> },
+          { key: 'year', label: 'Release year', abbr: 'YEAR', align: 'right', sort: (x) => x.release_date, render: (x) => (x.release_date ? x.release_date.slice(0, 4) : '—') },
+          { key: 'units', label: 'First-week album-equivalent units', abbr: 'UNITS', align: 'right', firstDir: 'desc', sort: (x) => firstWeekUnits(x), render: (x) => (x.equivalent_units != null ? <b className="text-bone">{num(x.equivalent_units)}</b> : x.pure_sales != null ? <span title="Only pure album sales were reported (before streaming-equivalent units)">{num(x.pure_sales)} <span className="text-[10px] uppercase text-bone-dim">pure</span></span> : '—') },
+          { key: 'pure', label: 'Pure album sales', abbr: 'PURE', align: 'right', firstDir: 'desc', sort: (x) => x.pure_sales, render: (x) => num(x.pure_sales), hideSm: true },
+          { key: 'debut', label: 'Billboard 200 debut', abbr: 'B200 DEBUT', align: 'right', sort: (x) => x.b200_debut ?? 999, render: (x) => (x.b200_debut ? <b className="text-brand">{x.b200_debut}</b> : '—') },
+          { key: 'by', label: 'Reported by', sort: (x) => x.reported_by, render: (x) => x.reported_by || '—', hideSm: true },
+        ]} />
+      </div>
+      {other.length > 0 && <OtherSales rows={other} />}
+    </section>
+  );
+}
+
+/** Reports other than first weeks (e.g. cumulative totals): shown apart, never as first-week sales. */
+function OtherSales({ rows }) {
+  return (
+    <div className="mt-8">
+      <h3 className="text-[15px] font-bold text-bone">Other reported sales</h3>
+      <div className="mt-3">
+        <DataTable rows={rows} defaultSort="units" defaultDir="desc" columns={[
           { key: 'release', label: 'Release', sort: (x) => x.title, render: (x) => <WorkName w={x.work} className="font-semibold text-bone" /> },
           { key: 'period', label: 'Period', sort: (x) => x.period, render: (x) => titleCase(x.period) },
           { key: 'units', label: 'Equivalent album units', abbr: 'UNITS', align: 'right', firstDir: 'desc', sort: (x) => x.equivalent_units, render: (x) => num(x.equivalent_units) },
@@ -429,7 +453,7 @@ function Sales({ d }) {
           { key: 'end', label: 'Tracking week ending', abbr: 'WEEK END', sort: (x) => x.tracking_end_date, render: (x) => fmtDate(x.tracking_end_date, 'day') || '—', hideSm: true },
         ]} />
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -494,7 +518,7 @@ const SUPPORTS = {
   award_nominations: 'awards', honor_recipients: 'honors', certifications: 'certifications', release_sales_reports: 'sales',
   streaming_snapshots: 'streaming', artist_label_affiliations: 'labels', artist_aggregate_stats: 'reported totals', release_tracks: 'tracklists', release_labels: 'release labels',
 };
-const SECTION_NAMES = { info: 'Biography', discography: 'Discography', songs: 'Songs & credits', hot100: 'Hot 100', billboard200: 'Billboard 200', awards: 'Awards', honors: 'Honors', certifications: 'Certifications', sales: 'Sales', streaming: 'Streaming', labels: 'Labels', sources: 'Reported totals' };
+const SECTION_NAMES = { info: 'Biography', discography: 'Discography', songs: 'Songs & credits', hot100: 'Hot 100', billboard200: 'Billboard 200', awards: 'Awards', honors: 'Honors', certifications: 'Certifications', sales: 'First week sales', streaming: 'Streaming', labels: 'Labels', sources: 'Reported totals' };
 
 export function SourceList({ sources }) {
   if (!sources?.length) return <Empty>No sources cited yet.</Empty>;

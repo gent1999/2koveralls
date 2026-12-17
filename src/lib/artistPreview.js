@@ -65,9 +65,13 @@ export function topAwards(awards, honors, n = PREVIEW) {
   return [...a.filter((r) => r.result === 'won'), ...h, ...a.filter((r) => r.result !== 'won')];
 }
 
-/** Biggest reported sales weeks/periods first. */
+/** First-week reports only (other periods are never shown as first-week sales). */
+export const firstWeekRows = (rows) => (rows || []).filter((x) => x.period === 'first_week');
+/** The figure a first week is ranked and shown by: album-equivalent units, or pure sales where only those were reported. */
+export const firstWeekUnits = (x) => x.equivalent_units ?? x.pure_sales ?? null;
+/** Biggest first weeks first. */
 export function topSales(rows, n = PREVIEW) {
-  return top(rows, chain(by((x) => x.equivalent_units, 'desc'), by((x) => x.pure_sales, 'desc'), by((x) => x.tracking_end_date, 'desc')), n);
+  return top(firstWeekRows(rows), chain(by(firstWeekUnits, 'desc'), by((x) => x.release_date, 'desc')), n);
 }
 
 /** The latest measurement of each platform/metric/subject (never summed), largest first. */

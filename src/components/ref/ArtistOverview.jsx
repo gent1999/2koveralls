@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { ArtistName, Automated, AwardLogo, CertDisc, CHART_TIP, StatValue, Thumb, WorkName } from './ui';
 import { refGet, compact, fmtDate, num, releaseType, certLevel, ROLE, AFFILIATION, PLATFORM, STREAM_METRIC, titleCase } from '../../lib/ref';
 import {
-  PREVIEW, recentReleases, recentSongs, topChart, topCerts, topAwards, topSales, latestStreams, labelRows, topLabels, recentSources,
+  PREVIEW, recentReleases, recentSongs, topChart, topCerts, topAwards, topSales, firstWeekRows, firstWeekUnits, latestStreams, labelRows, topLabels, recentSources,
 } from '../../lib/artistPreview';
 import hot100Logo from '../../assets/badges/web/bb_hot_100.webp';
 import b200Logo from '../../assets/badges/web/bb_200.webp';
@@ -49,7 +49,7 @@ const EMPTY_TEXT = {
   billboard200: 'Has not charted on the Billboard 200 yet.',
   certifications: 'Has not received an RIAA certification yet.',
   awards: 'No awards or honors on record.',
-  sales: 'No reported sales figures.',
+  sales: 'No reported first-week sales.',
   streaming: 'No streaming statistics available.',
   discography: 'No releases on record.',
   songs: 'No songs on record.',
@@ -267,18 +267,27 @@ function AwardsPanel({ d, open }) {
 }
 
 function SalesPanel({ d, open }) {
-  const rows = d.sales;
+  const rows = d.sales ? firstWeekRows(d.sales) : null;
   return (
-    <Panel id="sales" title="Sales" count={rows?.length} onOpen={open} done={isDone(d, 'sales')}>
-      {!rows?.length ? <PanelEmpty state={sectionState(d, 'sales', !!rows)} section="sales" /> : (
-        <Rows caption="Largest reported sales" rows={topSales(rows)} cols={[
-          { key: 't', label: 'Release', render: (x) => <WorkName w={x.work} className="font-semibold text-bone" /> },
-          { key: 'p', label: 'Period', w: 'w-[28%]', className: 'text-bone-dim', render: (x) => titleCase(x.period) || dash },
-          { key: 'u', label: 'Equivalent album units', abbr: 'UNITS', w: 'w-[76px]', align: 'right', render: (x) => (x.equivalent_units != null ? <b className="font-semibold text-bone">{num(x.equivalent_units)}</b> : dash) },
-          { key: 'w', label: 'Tracking week ending', abbr: 'WEEK END', w: 'w-[104px]', hideSm: true, align: 'right', className: 'text-bone-dim', render: (x) => fmtDate(x.tracking_end_date, 'day') || dash },
+    <Panel id="sales" title="First Week Sales" count={rows?.length} onOpen={open} done={isDone(d, 'sales')}>
+      {!rows?.length ? <PanelEmpty state={sectionState(d, 'sales', !!d.sales)} section="sales" /> : (
+        <Rows caption="Five biggest first weeks" rows={topSales(rows)} cols={[
+          { key: 't', label: 'Project', render: (x) => <TitleCell thumbs cover={x.cover_url}><WorkName w={x.work} className="font-semibold text-bone" /></TitleCell> },
+          { key: 'y', label: 'Release year', abbr: 'YEAR', w: 'w-[52px]', align: 'right', className: 'text-bone-dim', render: (x) => (x.release_date ? x.release_date.slice(0, 4) : dash) },
+          { key: 'u', label: 'First-week units', abbr: 'UNITS', w: 'w-[84px]', align: 'right', render: (x) => <FirstWeekFigure x={x} /> },
+          { key: 'd', label: 'Billboard 200 debut', abbr: 'B200', w: 'w-[52px]', align: 'right', render: (x) => (x.b200_debut ? <b className="text-brand">{x.b200_debut}</b> : dash) },
         ]} />)}
     </Panel>
   );
+}
+
+/** Album-equivalent units; where only pure sales were reported (before streaming units), those, labelled. */
+function FirstWeekFigure({ x }) {
+  const v = firstWeekUnits(x);
+  if (v == null) return dash;
+  const pureOnly = x.equivalent_units == null;
+  const tip = [x.equivalent_units != null && `${num(x.equivalent_units)} album-equivalent units`, x.pure_sales != null && `${num(x.pure_sales)} pure album sales`, x.sea_units != null && `${num(x.sea_units)} streaming-equivalent`, x.reported_by && `reported by ${x.reported_by}`].filter(Boolean).join(' · ');
+  return <span title={tip}><b className="font-semibold text-bone">{compact(v)}</b>{pureOnly && <span className="ml-1 text-[10px] uppercase text-bone-dim">pure</span>}</span>;
 }
 
 function StreamingPanel({ d, open }) {
