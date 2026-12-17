@@ -228,7 +228,7 @@ function AwardsPanel({ d, open }) {
     <Panel id="awards" title="Awards" count={count} onOpen={open} done={isDone(d, 'awards')} footer={footer}>
       {!count ? <PanelEmpty state={sectionState(d, 'awards', published)} what="awards" /> : (
         <Rows caption="Most significant awards: wins first" rows={topAwards(d.awards, d.honors)} rowKey={(r) => `${r.kind}${r.id}`} cols={[
-          { key: 'org', label: 'Award', w: 'w-[34%]', render: (r) => <span className="inline-flex items-center gap-2 font-semibold text-bone"><AwardLogo org={r.organization} program={r.program} />{r.organization}</span> },
+          { key: 'org', label: 'Award', w: 'w-[34%]', render: (r) => <span className="inline-flex min-w-0 items-center gap-2 font-semibold text-bone" title={r.organization}><AwardLogo org={r.organization} program={r.program} /><span className="truncate">{String(r.organization || '').replace(/\s*\([^)]*\)\s*$/, '')}</span></span> },
           { key: 'cat', label: 'Category', render: (r) => (r.kind === 'honor' ? <>{r.program}{r.distinction && <span className="text-bone-dim"> · {r.distinction}</span>}</> : r.category) },
           { key: 'res', label: 'Result', w: 'w-[76px]', render: (r) => (r.kind === 'honor' ? <span className="text-bone/80">Honored</span> : r.result === 'won' ? <b className="uppercase tracking-wider text-brand">Won</b> : <span className="text-bone-dim">Nominated</span>) },
           { key: 'yr', label: 'Year', w: 'w-[46px]', align: 'right', className: 'text-bone-dim', render: (r) => r.year ?? dash },
