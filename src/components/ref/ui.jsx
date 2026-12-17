@@ -4,6 +4,9 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { SITE, releaseType } from '../../lib/ref';
 import { coverVariant, coverSrcSet } from '../../lib/cover';
+import riaaGold from '../../assets/badges/web/riaa_gold.webp';
+import riaaPlatinum from '../../assets/badges/web/riaa_platinum.webp';
+import riaaDiamond from '../../assets/badges/web/riaa_diamond.webp';
 
 // ── Layout ──────────────────────────────────────────────────────────────────
 // Content beside the sidebar: wide, with comfortable gutters.
@@ -174,7 +177,10 @@ export function Thumb({ url, className = 'h-8 w-8' }) {
 }
 
 // ── Certification disc ──────────────────────────────────────────────────────
-// Tier from the record itself: gold | platinum (any multiplier) | diamond.
+// RIAA records use the RIAA disc artwork (src/assets/badges, trimmed WebP copies
+// in badges/web); a certification from another body keeps the drawn disc, since
+// the artwork reads "RIAA". Tier from the record: gold | platinum (any multiplier) | diamond.
+const RIAA_DISC = { gold: riaaGold, platinum: riaaPlatinum, diamond: riaaDiamond };
 const DISC = {
   gold: { hi: '#f3d27a', lo: '#a87a1c', rim: '#d4a72c' },
   platinum: { hi: '#f1f3f5', lo: '#8f979e', rim: '#cfd4d8' },
@@ -186,6 +192,11 @@ export function CertDisc({ c, size = 18, muted = false, className = '' }) {
   const id = useId().replace(/:/g, '');
   const tier = discTier(c);
   const t = DISC[tier];
+  // records without a body are RIAA (the badges pass only a level)
+  if (!c?.body || c.body === 'riaa') {
+    return <img src={RIAA_DISC[tier]} alt="" aria-hidden width={size} height={size} decoding="async" draggable="false"
+      className={`inline-block shrink-0 object-contain ${muted ? 'opacity-40 grayscale-[40%]' : ''} ${className}`} style={{ width: size, height: size }} />;
+  }
   return (
     <svg viewBox="0 0 20 20" width={size} height={size} aria-hidden className={`inline-block shrink-0 ${muted ? 'opacity-40 grayscale-[40%]' : ''} ${className}`}>
       <defs>

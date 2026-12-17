@@ -2,24 +2,22 @@
 // overview tabs. Which badges show comes from lib/badges.js (backend statistics
 // only); the section is left out entirely when nothing is earned.
 //
-// Graphics: 2K Overalls' own badge drawings, not the RIAA or Billboard logos
-// (no licence for those is on file). The Gold / Platinum / Diamond discs are the
-// site's existing certification disc. To swap in licensed artwork later,
-// replace the matching entry in GRAPHIC.
+// Graphics: the owner's badge artwork in src/assets/badges (originals), served
+// as trimmed WebP copies from badges/web. The RIAA discs come through CertDisc,
+// which the Certifications tables share.
 import { earnedBadges } from '../../lib/badges';
 import { CertDisc } from './ui';
+import hot100Logo from '../../assets/badges/web/bb_hot_100.webp';
+import b200Logo from '../../assets/badges/web/bb_200.webp';
 
 const SIZE = 44;
 
-/** A chart plaque: small caption over a big number, with rising bars. */
-function ChartPlaque({ top, big, bars }) {
+/** A wide chart logo, fitted inside the same 44px-high slot as the discs (aspect kept). */
+function ChartLogo({ src }) {
   return (
-    <svg viewBox="0 0 44 44" width={SIZE} height={SIZE} aria-hidden className="shrink-0">
-      <rect x="1" y="1" width="42" height="42" rx="7" fill="#0b0b0b" stroke="#f2f2f2" strokeWidth="1.4" />
-      <text x="22" y="13.2" textAnchor="middle" fontSize="6.4" fontWeight="800" letterSpacing="1.2" fill="#f97316" fontFamily="Inter, system-ui, sans-serif">{top}</text>
-      <text x="22" y="28.4" textAnchor="middle" fontSize="14" fontWeight="900" letterSpacing="-0.4" fill="#ffffff" fontFamily="Inter, system-ui, sans-serif">{big}</text>
-      {bars.map((h, i) => <rect key={i} x={13.5 + i * 4.5} y={37.5 - h} width="3" height={h} rx="0.6" fill="#ffffff" fillOpacity={0.35 + i * 0.16} />)}
-    </svg>
+    <span className="flex h-11 w-full items-center justify-center" aria-hidden>
+      <img src={src} alt="" decoding="async" draggable="false" className="block h-auto max-h-[34px] w-auto max-w-[92%] object-contain" />
+    </span>
   );
 }
 
@@ -27,8 +25,8 @@ const GRAPHIC = {
   gold: () => <CertDisc c={{ level: 'gold' }} size={SIZE} />,
   platinum: () => <CertDisc c={{ level: 'platinum' }} size={SIZE} />,
   diamond: () => <CertDisc c={{ level: 'diamond' }} size={SIZE} />,
-  hot100: () => <ChartPlaque top="HOT" big="100" bars={[3, 5, 7.5, 4.5, 6]} />,
-  b200: () => <ChartPlaque top="ALBUMS" big="200" bars={[4, 6.5, 5, 7.5, 3.5]} />,
+  hot100: () => <ChartLogo src={hot100Logo} />,
+  b200: () => <ChartLogo src={b200Logo} />,
 };
 
 export default function ArtistBadges({ stats, onOpen }) {
