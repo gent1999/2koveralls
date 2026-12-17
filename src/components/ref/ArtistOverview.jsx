@@ -8,6 +8,8 @@ import { refGet, compact, fmtDate, num, releaseType, certLevel, ROLE, AFFILIATIO
 import {
   PREVIEW, recentReleases, recentSongs, topChart, topCerts, topAwards, topSales, latestStreams, labelRows, topLabels, recentSources,
 } from '../../lib/artistPreview';
+import hot100Logo from '../../assets/badges/web/bb_hot_100.webp';
+import b200Logo from '../../assets/badges/web/bb_200.webp';
 
 const SHORT_ROLE = { primary: 'Lead', featured: 'Feat.', producer: 'Prod.', co_producer: 'Co-prod.', additional_producer: 'Add. prod.' };
 const dash = <span className="text-bone-dim/50">—</span>;
@@ -34,18 +36,45 @@ function Panel({ id, title, count: n, done, onOpen, linkLabel, footer, children 
           </a>
         )}
       </header>
-      <div className="min-w-0 flex-1 px-1.5 pb-1">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col px-1.5 pb-1">{children}</div>
       {footer && <div className="border-t border-ink-line/70 px-3.5 py-1.5 text-[11px] leading-relaxed text-bone-dim">{footer}</div>}
     </section>
   );
 }
 
-/** Research-pending / confirmed-empty / in-progress message (never zeros). */
-function PanelEmpty({ state, what }) {
-  const msg = state === 'pending' ? <>Research pending — {what} not researched yet. Totals show as “—”, never zero.</>
-    : state === 'none' ? <>None on record. This section's research is complete.</>
-      : <>No {what} found yet. Research in progress.</>;
-  return <p className={`px-2 py-5 text-center text-[12px] ${state === 'none' ? 'text-bone/70' : 'text-bone-dim'}`}>{msg}</p>;
+// Empty panels: a muted graphic and one short line. "Research pending." until the
+// section's research is complete; only then does the panel say there is nothing.
+const EMPTY_TEXT = {
+  hot100: 'Has not charted on the Billboard Hot 100 yet.',
+  billboard200: 'Has not charted on the Billboard 200 yet.',
+  certifications: 'Has not received an RIAA certification yet.',
+  awards: 'No awards or honors on record.',
+  sales: 'No reported sales figures.',
+  streaming: 'No streaming statistics available.',
+  discography: 'No releases on record.',
+  songs: 'No songs on record.',
+  labels: 'No label affiliations on record.',
+};
+const MUTED = 'opacity-40 grayscale-[35%]';
+const EMPTY_GRAPHIC = {
+  hot100: () => <img src={hot100Logo} alt="" aria-hidden decoding="async" draggable="false" className={`h-7 w-auto ${MUTED}`} />,
+  billboard200: () => <img src={b200Logo} alt="" aria-hidden decoding="async" draggable="false" className={`h-7 w-auto ${MUTED}`} />,
+  certifications: () => (
+    <span className={`flex items-center ${MUTED}`} aria-hidden>
+      {['gold', 'platinum', 'diamond'].map((level, i) => <CertDisc key={level} c={{ level }} size={34} className={i ? '-ml-3' : ''} />)}
+    </span>
+  ),
+};
+
+function PanelEmpty({ state, section }) {
+  const Graphic = EMPTY_GRAPHIC[section];
+  const done = state === 'none';
+  return (
+    <div className="flex min-h-[132px] flex-1 flex-col items-center justify-center gap-2.5 px-3 py-5 text-center">
+      {Graphic && <Graphic />}
+      <p className={`text-[12.5px] ${done ? 'text-bone/70' : 'text-bone-dim'}`}>{done ? EMPTY_TEXT[section] : 'Research pending.'}</p>
+    </div>
+  );
 }
 
 /** Compact fixed-layout table: long titles truncate instead of overflowing. */
@@ -127,7 +156,7 @@ function DiscographyPanel({ d, open }) {
   const footer = <StatFoot d={d} items={[['studio_albums', 'Albums'], ['mixtapes', 'Mixtapes'], ['eps', 'EPs'], ['singles', 'Singles']]} />;
   return (
     <Panel id="discography" title="Discography" count={rows?.length} onOpen={open} done={isDone(d, 'discography')} footer={rows ? footer : null}>
-      {!rows?.length ? <PanelEmpty state={sectionState(d, 'discography', !!rows)} what="releases" /> : (
+      {!rows?.length ? <PanelEmpty state={sectionState(d, 'discography', !!rows)} section="discography" /> : (
         <Rows caption="Five most recent releases" rows={recentReleases(rows)} cols={[
           { key: 't', label: 'Release', render: (r) => (
             <TitleCell thumbs cover={r.cover_url}>
@@ -166,7 +195,7 @@ function SongsPanel({ d, open }) {
       {[['lead', 'Lead'], ['featured', 'Featured'], ['producer', 'Producer']].filter(([k]) => counts?.[k] != null).map(([k, l]) => <span key={k}>{l} <b className="font-semibold text-bone">{num(counts[k])}</b></span>)}
     </p>) : null;
   let body;
-  if (!d.songs || !counts?.all) body = <PanelEmpty state={sectionState(d, 'songs', !!d.songs)} what="songs" />;
+  if (!d.songs || !counts?.all) body = <PanelEmpty state={sectionState(d, 'songs', !!d.songs)} section="songs" />;
   else if (recent.loading) body = <div className="space-y-1.5 px-2 py-3" aria-busy="true">{Array.from({ length: PREVIEW }).map((_, i) => <div key={i} className="h-5 animate-pulse bg-ink-raised" />)}<span className="sr-only">Loading songs…</span></div>;
   else if (recent.error) body = <p className="px-2 py-5 text-center text-[12px] text-bone-dim">Could not load the latest songs. The full list is under View all.</p>;
   else body = (
@@ -185,7 +214,7 @@ function chartPanel({ d, id, title, rows, statKeys, albums }) {
   const anyFeat = preview.some((r) => r.role !== 'primary');
   return { id, title, rows, statKeys, preview, render: (open) => (
     <Panel id={id} title={title} count={rows?.length} onOpen={open} done={isDone(d, id)} footer={rows ? <StatFoot d={d} items={statKeys} /> : null}>
-      {!rows?.length ? <PanelEmpty state={sectionState(d, id, !!rows)} what="chart entries" /> : (
+      {!rows?.length ? <PanelEmpty state={sectionState(d, id, !!rows)} section={id} /> : (
         <>
           <Rows caption={`Five highest-peaking ${albums ? 'albums' : 'songs'}`} rows={preview} cols={[
             { key: 't', label: albums ? 'Album' : 'Song', render: (r) => (
@@ -206,7 +235,7 @@ function CertsPanel({ d, open }) {
   const footer = rows ? <StatFoot d={d} items={[['riaa_certified_works', 'RIAA works'], ['riaa_certified_units', 'Units']]} /> : null;
   return (
     <Panel id="certifications" title="Certifications" count={current} onOpen={open} done={isDone(d, 'certifications')} footer={footer}>
-      {!current ? <PanelEmpty state={sectionState(d, 'certifications', !!rows)} what="certifications" /> : (
+      {!current ? <PanelEmpty state={sectionState(d, 'certifications', !!rows)} section="certifications" /> : (
         <Rows caption="Five highest-certified works (strongest current level first)" rows={topCerts(rows)} cols={[
           { key: 't', label: 'Work', render: (c) => (
             <span className="flex min-w-0 items-center gap-2">
@@ -226,7 +255,7 @@ function AwardsPanel({ d, open }) {
   const footer = published ? <StatFoot d={d} items={[['award_wins', 'Wins'], ['award_nominations', 'Nominations'], ['grammy_wins', 'Grammy wins'], ['grammy_nominations', 'Grammy noms']]} /> : null;
   return (
     <Panel id="awards" title="Awards" count={count} onOpen={open} done={isDone(d, 'awards')} footer={footer}>
-      {!count ? <PanelEmpty state={sectionState(d, 'awards', published)} what="awards" /> : (
+      {!count ? <PanelEmpty state={sectionState(d, 'awards', published)} section="awards" /> : (
         <Rows caption="Most significant awards: wins first" rows={topAwards(d.awards, d.honors)} rowKey={(r) => `${r.kind}${r.id}`} cols={[
           { key: 'org', label: 'Award', w: 'w-[34%]', render: (r) => <span className="inline-flex min-w-0 items-center gap-2 font-semibold text-bone" title={r.organization}><AwardLogo org={r.organization} program={r.program} /><span className="truncate">{String(r.organization || '').replace(/\s*\([^)]*\)\s*$/, '')}</span></span> },
           { key: 'cat', label: 'Category', render: (r) => (r.kind === 'honor' ? <>{r.program}{r.distinction && <span className="text-bone-dim"> · {r.distinction}</span>}</> : r.category) },
@@ -241,7 +270,7 @@ function SalesPanel({ d, open }) {
   const rows = d.sales;
   return (
     <Panel id="sales" title="Sales" count={rows?.length} onOpen={open} done={isDone(d, 'sales')}>
-      {!rows?.length ? <PanelEmpty state={sectionState(d, 'sales', !!rows)} what="sales figures" /> : (
+      {!rows?.length ? <PanelEmpty state={sectionState(d, 'sales', !!rows)} section="sales" /> : (
         <Rows caption="Largest reported sales" rows={topSales(rows)} cols={[
           { key: 't', label: 'Release', render: (x) => <WorkName w={x.work} className="font-semibold text-bone" /> },
           { key: 'p', label: 'Period', w: 'w-[28%]', className: 'text-bone-dim', render: (x) => titleCase(x.period) || dash },
@@ -257,7 +286,7 @@ function StreamingPanel({ d, open }) {
   return (
     <Panel id="streaming" title="Streaming" count={rows?.length} onOpen={open} done={isDone(d, 'streaming')}
       footer={rows?.length ? <p>Latest dated measurement of each figure; figures from different dates are never added together.</p> : null}>
-      {!rows?.length ? <PanelEmpty state={sectionState(d, 'streaming', !!rows)} what="streaming measurements" /> : (
+      {!rows?.length ? <PanelEmpty state={sectionState(d, 'streaming', !!rows)} section="streaming" /> : (
         <Rows caption="Latest streaming measurements" rows={latestStreams(rows)} cols={[
           { key: 'm', label: 'Measurement', render: (x) => <><span className="font-semibold text-bone">{PLATFORM[x.platform] || titleCase(x.platform)}</span> <span className="text-bone-dim">{STREAM_METRIC[x.metric] || titleCase(x.metric)}</span></> },
           { key: 'of', label: 'Of', w: 'w-[30%]', render: (x) => (x.work ? <WorkName w={x.work} /> : <span className="text-bone-dim">{d.artist.name}</span>) },
@@ -275,7 +304,7 @@ function LabelsPanel({ d, open }) {
   const span = (r) => `${fmtDate(r.from, r.fromP) || '?'} – ${r.status === 'current' ? 'present' : fmtDate(r.to, r.toP) || '?'}`;
   return (
     <Panel id="labels" title="Labels & Collectives" count={published ? all.length : null} onOpen={open} done={isDone(d, 'labels')}>
-      {!all.length ? <PanelEmpty state={sectionState(d, 'labels', published)} what="label affiliations" /> : (
+      {!all.length ? <PanelEmpty state={sectionState(d, 'labels', published)} section="labels" /> : (
         <Rows caption="Current labels and groups first" rows={topLabels(all)} rowKey={(r) => r.key} cols={[
           { key: 'n', label: 'Name', render: (r) => (r.kind === 'label' ? <Link to={`/labels/${r.slug}`} className="font-semibold text-bone hover:text-brand hover:underline">{r.name}</Link> : <ArtistName a={r.artist} className="font-semibold text-bone" />) },
           { key: 'r', label: 'Relation', w: 'w-[30%]', className: 'text-bone-dim', render: (r) => (r.kind === 'label' ? AFFILIATION[r.rel] || titleCase(r.rel) : r.kind === 'group' ? 'Member of' : 'Member') },
