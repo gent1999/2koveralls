@@ -90,7 +90,7 @@ export const AFFILIATION = {
   recording: 'Recording', imprint: 'Imprint', distribution: 'Distribution', joint_venture: 'Joint venture',
   publishing: 'Publishing', management: 'Management', other: 'Other',
 };
-export const STREAM_METRIC = { monthly_listeners: 'Monthly listeners', followers: 'Followers', streams: 'Streams', views: 'Views', subscribers: 'Subscribers' };
+export const STREAM_METRIC = { total_streams: 'Streams', monthly_listeners: 'Monthly listeners', followers: 'Followers', streams: 'Streams', views: 'Views', subscribers: 'Subscribers' };
 export const titleCase = (s) => String(s || '').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
 /** Years active: "2014–present", "2014–2020". */

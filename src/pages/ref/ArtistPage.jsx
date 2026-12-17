@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   ArtistList, ArtistName, Automated, AwardLogo, CertDisc, CHART_TIP, Breadcrumbs, Cover, DataTable, Thumb, Empty, Facts, Loading, NotFound, Note, PageMeta, Pager, Portrait, PortraitCredit,
-  SectionTitle, StatValue, WorkName, WRAP, PlatformHead,
+  SectionTitle, StatValue, WorkName, WRAP, PlatformHead, PlatformCount,
 } from '../../components/ref/ui';
 import SectionNav from '../../components/ref/SectionNav';
 import ArtistOverview from '../../components/ref/ArtistOverview';
@@ -462,7 +462,8 @@ function Streaming({ d }) {
   const songs = songStreams(d.streaming);
   const other = otherStreams(d.streaming);
   const done = d.sections?.streaming?.status === 'complete';
-  const count = (x) => (x ? <b className="text-bone" title={`as of ${fmtDate(x.measured_on, 'day')}`}>{num(x.value)}</b> : <span className="text-bone-dim/60">—</span>);
+  const count = (p, x) => (x ? <PlatformCount p={p} value={x.value} title={`as of ${fmtDate(x.measured_on, 'day')}`} /> : <span className="text-bone-dim/60">—</span>);
+  const hasYt = songs.some((s) => s.youtube);
   return (
     <section>
       <SectionTitle id="streaming" count={songs.length}>Streams</SectionTitle>
@@ -470,8 +471,8 @@ function Streaming({ d }) {
       <div className="mt-3">
         <DataTable rows={songs} defaultSort="spotify" defaultDir="desc" empty={done ? 'No songs with 1 million streams or views.' : 'Research pending.'} columns={[
           { key: 'song', label: 'Song', sort: (x) => x.title, render: (x) => <span className="flex items-center gap-2.5"><Thumb url={x.cover_url} /><span className="min-w-0"><WorkName w={x.work} className="font-semibold text-bone" />{x.version && <span className="ml-1 text-xs text-bone-dim">({x.version})</span>}</span></span> },
-          { key: 'spotify', label: 'Spotify streams', abbr: <PlatformHead p="spotify" label="Spotify streams" />, align: 'right', firstDir: 'desc', sort: (x) => x.spotify?.value ?? -1, render: (x) => count(x.spotify) },
-          { key: 'youtube', label: 'YouTube views', abbr: <PlatformHead p="youtube" label="YouTube views" />, align: 'right', firstDir: 'desc', sort: (x) => x.youtube?.value ?? -1, render: (x) => count(x.youtube) },
+          { key: 'spotify', label: 'Spotify', abbr: <PlatformHead p="spotify" label="" />, align: 'right', firstDir: 'desc', sort: (x) => x.spotify?.value ?? -1, render: (x) => count('spotify', x.spotify) },
+          ...(hasYt ? [{ key: 'youtube', label: 'YouTube', abbr: <PlatformHead p="youtube" label="" />, align: 'right', firstDir: 'desc', sort: (x) => x.youtube?.value ?? -1, render: (x) => count('youtube', x.youtube) }] : []),
         ]} />
       </div>
       {other.length > 0 && <OtherStreams d={d} rows={other} />}

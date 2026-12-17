@@ -209,6 +209,13 @@ export function PlatformHead({ p, label }) {
   return <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><img src={src} alt="" aria-hidden className="h-3.5 w-auto shrink-0" />{label ?? name}</span>;
 }
 
+/** a platform count: the platform logo with the value to its right (no metric wording) */
+export function PlatformCount({ p, value, title, compactFn }) {
+  if (value == null) return <span className="text-bone-dim/60">—</span>;
+  const [src, name] = PLATFORM_LOGOS[p];
+  return <span className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap" title={title}><img src={src} alt={name} className="h-4 w-4 shrink-0 object-contain" /><b className="font-semibold text-bone">{compactFn ? compactFn(value) : Number(value).toLocaleString('en-US')}</b></span>;
+}
+
 export const awardLogo = (...names) => AWARD_LOGOS.find((l) => names.some((n) => l.test.test(String(n || '').trim()))) || null;
 /** Small inline logo of an award / honor body (like the RIAA discs). Decorative: the name is written next to it. */
 export function AwardLogo({ org, program, size = 16, className = '' }) {

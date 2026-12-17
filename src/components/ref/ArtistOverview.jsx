@@ -3,7 +3,7 @@
 // Counts come from the complete datasets; previews never invent records.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArtistName, Automated, AwardLogo, CertDisc, CHART_TIP, PlatformHead, StatValue, Thumb, WorkName } from './ui';
+import { ArtistName, Automated, AwardLogo, CertDisc, CHART_TIP, PlatformCount, StatValue, Thumb, WorkName } from './ui';
 import { refGet, compact, fmtDate, num, releaseType, certLevel, ROLE, AFFILIATION, PLATFORM, STREAM_METRIC, titleCase } from '../../lib/ref';
 import {
   PREVIEW, recentReleases, recentSongs, topChart, topCerts, topAwards, topSales, firstWeekRows, firstWeekUnits, songStreams, topStreams, labelRows, topLabels, recentSources,
@@ -292,15 +292,16 @@ function FirstWeekFigure({ x }) {
 
 function StreamingPanel({ d, open }) {
   const songs = d.streaming ? songStreams(d.streaming) : null;
-  const count = (x) => (x ? <b className="font-semibold text-bone" title={`${num(x.value)} as of ${fmtDate(x.measured_on, 'day')}`}>{compact(x.value)}</b> : dash);
+  const count = (p, x) => (x ? <PlatformCount p={p} value={x.value} compactFn={compact} title={`${num(x.value)} as of ${fmtDate(x.measured_on, 'day')}`} /> : dash);
+  const hasYt = songs?.some((s) => s.youtube);
   return (
     <Panel id="streaming" title="Streams" count={songs?.length} onOpen={open} done={isDone(d, 'streaming')}
       footer={songs?.length ? <p>Latest dated count per platform; counts from different dates are never added together.</p> : null}>
       {!songs?.length ? <PanelEmpty state={sectionState(d, 'streaming', !!d.streaming)} section="streaming" /> : (
         <Rows caption="Five leading songs" rows={topStreams(d.streaming)} cols={[
           { key: 't', label: 'Song', render: (x) => <TitleCell thumbs cover={x.cover_url}><WorkName w={x.work} className="font-semibold text-bone" /></TitleCell> },
-          { key: 's', label: 'Spotify streams', abbr: <PlatformHead p="spotify" />, w: 'w-[96px]', align: 'right', render: (x) => count(x.spotify) },
-          { key: 'y', label: 'YouTube views', abbr: <PlatformHead p="youtube" />, w: 'w-[96px]', align: 'right', render: (x) => count(x.youtube) },
+          { key: 's', label: <span className="sr-only">Spotify</span>, w: 'w-[96px]', align: 'right', render: (x) => count('spotify', x.spotify) },
+          ...(hasYt ? [{ key: 'y', label: <span className="sr-only">YouTube</span>, w: 'w-[96px]', align: 'right', render: (x) => count('youtube', x.youtube) }] : []),
         ]} />)}
     </Panel>
   );
