@@ -62,7 +62,7 @@ export function LabelPage() {
       <div className={`${WRAP} pt-6`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Labels', to: '/labels' }, { label: l.name }]} />
         <header className="mt-4 border-b-2 border-bone/90 pb-5">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">Record label{l.kind && l.kind !== 'other' ? ` · ${titleCase(l.kind)}` : ''}</p>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">{l.kind === 'collective' ? 'Collective' : <>Record label{l.kind && l.kind !== 'other' ? ` · ${titleCase(l.kind)}` : ''}</>}</p>
           <h1 className="mt-1 text-[clamp(2rem,4.2vw,3.25rem)] font-extrabold leading-[1.05] tracking-tight">{l.name}</h1>
           <div className="mt-4"><Facts items={[
             { label: 'Parent label', value: l.parent ? (l.parent.slug ? <Link to={`/labels/${l.parent.slug}`} className="hover:text-brand hover:underline">{l.parent.name}</Link> : l.parent.name) : null },

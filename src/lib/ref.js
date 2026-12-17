@@ -87,7 +87,7 @@ export const PLATFORM = {
   soundcloud: 'SoundCloud', facebook: 'Facebook', website: 'Website', other: 'Link',
 };
 export const AFFILIATION = {
-  recording: 'Recording', imprint: 'Imprint', distribution: 'Distribution', joint_venture: 'Joint venture',
+  recording: 'Recording', imprint: 'Imprint', distribution: 'Distribution', joint_venture: 'Joint venture', collective: 'Collective member',
   publishing: 'Publishing', management: 'Management', other: 'Other',
 };
 export const STREAM_METRIC = { total_streams: 'Streams', monthly_listeners: 'Monthly listeners', followers: 'Followers', streams: 'Streams', views: 'Views', subscribers: 'Subscribers' };
