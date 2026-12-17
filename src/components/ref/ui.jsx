@@ -200,6 +200,15 @@ const AWARD_LOGOS = [
   // BET Awards and BET Hip Hop Awards (a wide wordmark)
   { test: /^bet\b/i, src: betLogo, name: 'BET', wide: 3.5 },
 ];
+import spotifyLogo from '../../assets/platforms/spotify.webp';
+import youtubeLogo from '../../assets/platforms/youtube.webp';
+const PLATFORM_LOGOS = { spotify: [spotifyLogo, 'Spotify'], youtube: [youtubeLogo, 'YouTube'] };
+/** Spotify / YouTube logo with its short label (column headers). */
+export function PlatformHead({ p, label }) {
+  const [src, name] = PLATFORM_LOGOS[p];
+  return <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><img src={src} alt="" aria-hidden className="h-3.5 w-auto shrink-0" />{label ?? name}</span>;
+}
+
 export const awardLogo = (...names) => AWARD_LOGOS.find((l) => names.some((n) => l.test.test(String(n || '').trim()))) || null;
 /** Small inline logo of an award / honor body (like the RIAA discs). Decorative: the name is written next to it. */
 export function AwardLogo({ org, program, size = 16, className = '' }) {

@@ -17,7 +17,7 @@ const TERMS = [
   ['GRAM N / GRAM W', 'Grammy nominations and wins', 'Grammy nominations where the artist is a recipient as artist or featured artist. Producer, songwriter and engineer nominations are listed separately.'],
   ['Honors', 'Honors & recognitions', 'Classes the artist belongs to — e.g. the XXL Freshman Class — one per class. Separate from awards.'],
   ['SALES / SEA / TEA', 'Album sales', 'Pure album sales, streaming-equivalent albums and track-equivalent albums, as reported for a tracking week. Equivalent album units are their sum.'],
-  ['Streaming', 'Streaming measurements', 'Point-in-time figures (monthly listeners, streams, followers), each with its measurement date. Figures from different dates are never added.'],
+  ['Streams', 'Spotify streams and YouTube views', 'All-time counts of songs with at least 1 million on either platform, each with the date it was read. Counts from different dates are never added, and a missing count is unknown, not zero.'],
   ['Lead / Featured', 'Credit roles', 'Every appearance total is split into lead and featured. If an artist is both lead and featured on one work, the lead credit counts.'],
   ['Songs produced', 'Production credits', 'Distinct songs with a producer, co-producer or additional-producer credit. Production never counts as a chart appearance or certification for the producer.'],
 ];
@@ -80,7 +80,7 @@ export function Methodology() {
           <p>Typical sources include Billboard chart archives, the RIAA Gold &amp; Platinum database, the Recording Academy, label and distributor announcements, and reputable music press. Each artist page lists the sources behind its records, with the date each was consulted.</p>
         </Item>
         <Item title="Complete, in progress, not started">
-          <p>An artist profile is researched in twelve sections (biography, discography, songs, Hot 100, Billboard 200, awards, honors, certifications, sales, streaming, labels and sources). A complete section gives exact figures, including real zeros. A section in progress shows “at least” figures (≥). A section not yet started shows “—”.</p>
+          <p>An artist profile is researched in twelve sections (biography, discography, songs, Hot 100, Billboard 200, awards, honors, certifications, first-week sales, streams, labels and sources). A complete section gives exact figures, including real zeros. A section in progress shows “at least” figures (≥). A section not yet started shows “—”.</p>
           <p>Profiles can be partial: an artist page may show a complete discography while chart research is still in progress. Disputed records are never shown.</p>
         </Item>
         <Item title="Counting rules">
@@ -89,7 +89,7 @@ export function Methodology() {
             <li>Deluxe and alternate editions never count as additional releases.</li>
             <li>Certification upgrades never add up — a work counts once, at its current highest level.</li>
             <li>Group work is credited to the group, not to each member.</li>
-            <li>Streaming figures are dated snapshots and are never summed across dates.</li>
+            <li>Streams are dated snapshots and are never summed across dates.</li>
             <li>Disputed records are excluded from every figure.</li>
           </ul>
           <p>Full definitions are in the <Link to="/glossary" className="text-brand hover:underline">statistical glossary</Link>.</p>

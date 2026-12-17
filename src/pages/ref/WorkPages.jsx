@@ -126,7 +126,7 @@ export function AlbumPage() {
           ]} />
         </Block>
         <Block id="awards" title="Awards" rows={awards}><AwardTable rows={awards} /></Block>
-        <Block id="streaming" title="Streaming" rows={streaming}><StreamTable rows={streaming} /></Block>
+        <Block id="streaming" title="Streams" rows={streaming}><StreamTable rows={streaming} /></Block>
         <section><SectionTitle id="sources" count={sources.length}>Sources</SectionTitle><div className="mt-3"><SourceList sources={sources} /></div></section>
       </main>
     </div>
@@ -186,7 +186,7 @@ export function SongPage() {
         <Block id="charts" title="Chart history" rows={charts}><ChartTable rows={charts} showWork={false} /></Block>
         <Block id="certifications" title="Certifications" rows={certifications}><CertTable rows={certifications} /></Block>
         <Block id="awards" title="Awards" rows={awards}><AwardTable rows={awards} /></Block>
-        <Block id="streaming" title="Streaming" rows={streaming}><StreamTable rows={streaming} /></Block>
+        <Block id="streaming" title="Streams" rows={streaming}><StreamTable rows={streaming} /></Block>
         {!charts.length && !certifications.length && !releases.length && <Empty>No chart, certification or release records for this song yet.</Empty>}
         <section><SectionTitle id="sources" count={sources.length}>Sources</SectionTitle><div className="mt-3"><SourceList sources={sources} /></div></section>
       </main>

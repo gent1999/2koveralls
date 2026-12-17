@@ -3,10 +3,10 @@
 // Counts come from the complete datasets; previews never invent records.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArtistName, Automated, AwardLogo, CertDisc, CHART_TIP, StatValue, Thumb, WorkName } from './ui';
+import { ArtistName, Automated, AwardLogo, CertDisc, CHART_TIP, PlatformHead, StatValue, Thumb, WorkName } from './ui';
 import { refGet, compact, fmtDate, num, releaseType, certLevel, ROLE, AFFILIATION, PLATFORM, STREAM_METRIC, titleCase } from '../../lib/ref';
 import {
-  PREVIEW, recentReleases, recentSongs, topChart, topCerts, topAwards, topSales, firstWeekRows, firstWeekUnits, latestStreams, labelRows, topLabels, recentSources,
+  PREVIEW, recentReleases, recentSongs, topChart, topCerts, topAwards, topSales, firstWeekRows, firstWeekUnits, songStreams, topStreams, labelRows, topLabels, recentSources,
 } from '../../lib/artistPreview';
 import hot100Logo from '../../assets/badges/web/bb_hot_100.webp';
 import b200Logo from '../../assets/badges/web/bb_200.webp';
@@ -50,7 +50,7 @@ const EMPTY_TEXT = {
   certifications: 'Has not received an RIAA certification yet.',
   awards: 'No awards or honors on record.',
   sales: 'No reported first-week sales.',
-  streaming: 'No streaming statistics available.',
+  streaming: 'No songs with 1 million streams or views.',
   discography: 'No releases on record.',
   songs: 'No songs on record.',
   labels: 'No label affiliations on record.',
@@ -291,16 +291,16 @@ function FirstWeekFigure({ x }) {
 }
 
 function StreamingPanel({ d, open }) {
-  const rows = d.streaming;
+  const songs = d.streaming ? songStreams(d.streaming) : null;
+  const count = (x) => (x ? <b className="font-semibold text-bone" title={`${num(x.value)} as of ${fmtDate(x.measured_on, 'day')}`}>{compact(x.value)}</b> : dash);
   return (
-    <Panel id="streaming" title="Streaming" count={rows?.length} onOpen={open} done={isDone(d, 'streaming')}
-      footer={rows?.length ? <p>Latest dated measurement of each figure; figures from different dates are never added together.</p> : null}>
-      {!rows?.length ? <PanelEmpty state={sectionState(d, 'streaming', !!rows)} section="streaming" /> : (
-        <Rows caption="Latest streaming measurements" rows={latestStreams(rows)} cols={[
-          { key: 'm', label: 'Measurement', render: (x) => <><span className="font-semibold text-bone">{PLATFORM[x.platform] || titleCase(x.platform)}</span> <span className="text-bone-dim">{STREAM_METRIC[x.metric] || titleCase(x.metric)}</span></> },
-          { key: 'of', label: 'Of', w: 'w-[30%]', render: (x) => (x.work ? <WorkName w={x.work} /> : <span className="text-bone-dim">{d.artist.name}</span>) },
-          { key: 'v', label: 'Value', w: 'w-[64px]', align: 'right', render: (x) => <b className="font-semibold text-bone" title={num(x.value)}>{compact(x.value)}</b> },
-          { key: 'd', label: 'Measured', w: 'w-[104px]', hideSm: true, align: 'right', className: 'text-bone-dim', render: (x) => fmtDate(x.measured_on, 'day') || dash },
+    <Panel id="streaming" title="Streams" count={songs?.length} onOpen={open} done={isDone(d, 'streaming')}
+      footer={songs?.length ? <p>Latest dated count per platform; counts from different dates are never added together.</p> : null}>
+      {!songs?.length ? <PanelEmpty state={sectionState(d, 'streaming', !!d.streaming)} section="streaming" /> : (
+        <Rows caption="Five leading songs" rows={topStreams(d.streaming)} cols={[
+          { key: 't', label: 'Song', render: (x) => <TitleCell thumbs cover={x.cover_url}><WorkName w={x.work} className="font-semibold text-bone" /></TitleCell> },
+          { key: 's', label: 'Spotify streams', abbr: <PlatformHead p="spotify" />, w: 'w-[96px]', align: 'right', render: (x) => count(x.spotify) },
+          { key: 'y', label: 'YouTube views', abbr: <PlatformHead p="youtube" />, w: 'w-[96px]', align: 'right', render: (x) => count(x.youtube) },
         ]} />)}
     </Panel>
   );

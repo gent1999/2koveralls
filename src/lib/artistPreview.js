@@ -75,6 +75,25 @@ export function topSales(rows, n = PREVIEW) {
 }
 
 /** The latest measurement of each platform/metric/subject (never summed), largest first. */
+export const STREAM_METRICS = { spotify: 'total_streams', youtube: 'views' };
+/** Song streams: one row per song with its latest Spotify streams and YouTube views (unknown = null, never 0). */
+export function songStreams(rows) {
+  const songs = new Map();
+  for (const x of rows || []) {
+    if (x.work_type !== 'song' || STREAM_METRICS[x.platform] !== x.metric) continue;
+    const s = songs.get(x.work_id) || { id: x.work_id, work: x.work, title: x.title, version: x.version, cover_url: x.cover_url, spotify: null, youtube: null };
+    const cur = s[x.platform];
+    if (!cur || String(x.measured_on) > String(cur.measured_on)) s[x.platform] = { value: x.value, measured_on: x.measured_on };
+    songs.set(x.work_id, s);
+  }
+  return [...songs.values()];
+}
+/** everything that is not a song's streams or views (artist listeners, followers, release figures...) */
+export const otherStreams = (rows) => (rows || []).filter((x) => !(x.work_type === 'song' && STREAM_METRICS[x.platform] === x.metric));
+const leading = (s) => Math.max(s.spotify?.value ?? -1, s.youtube?.value ?? -1);
+export function topStreams(rows, n = PREVIEW) {
+  return top(songStreams(rows), chain(by(leading, 'desc'), by((s) => s.title, 'asc')), n);
+}
 export function latestStreams(rows, n = PREVIEW) {
   const latest = new Map();
   for (const x of rows || []) {

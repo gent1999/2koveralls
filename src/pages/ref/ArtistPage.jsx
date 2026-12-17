@@ -5,12 +5,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   ArtistList, ArtistName, Automated, AwardLogo, CertDisc, CHART_TIP, Breadcrumbs, Cover, DataTable, Thumb, Empty, Facts, Loading, NotFound, Note, PageMeta, Pager, Portrait, PortraitCredit,
-  SectionTitle, StatValue, WorkName, WRAP,
+  SectionTitle, StatValue, WorkName, WRAP, PlatformHead,
 } from '../../components/ref/ui';
 import SectionNav from '../../components/ref/SectionNav';
 import ArtistOverview from '../../components/ref/ArtistOverview';
 import ArtistBadges from '../../components/ref/ArtistBadges';
-import { firstWeekRows, firstWeekUnits } from '../../lib/artistPreview';
+import { firstWeekRows, firstWeekUnits, songStreams, otherStreams } from '../../lib/artistPreview';
 import {
   refGet, compact, fmtDate, ageOf, yearsActive, num, releaseType, RELEASE_TYPES_PLURAL, certLevel, certClass, ROLE,
   CAREER_STATUS, KIND, PLATFORM, AFFILIATION, STREAM_METRIC, titleCase, yearOf, SITE,
@@ -25,7 +25,7 @@ const SECTIONS = [
   { id: 'awards', label: 'Awards', sec: ['awards', 'honors'] },
   { id: 'certifications', label: 'Certifications', sec: 'certifications' },
   { id: 'sales', label: 'First Week Sales', sec: 'sales' },
-  { id: 'streaming', label: 'Streaming', sec: 'streaming' },
+  { id: 'streaming', label: 'Streams', sec: 'streaming' },
   { id: 'labels', label: 'Labels & Collectives', sec: ['labels', 'info'] },
   { id: 'sources', label: 'Sources', always: true },
 ];
@@ -458,13 +458,34 @@ function OtherSales({ rows }) {
 }
 
 function Streaming({ d }) {
-  if (!d.streaming) return <Unpublished id="streaming" title="Streaming" />;
+  if (!d.streaming) return <Unpublished id="streaming" title="Streams" />;
+  const songs = songStreams(d.streaming);
+  const other = otherStreams(d.streaming);
+  const done = d.sections?.streaming?.status === 'complete';
+  const count = (x) => (x ? <b className="text-bone" title={`as of ${fmtDate(x.measured_on, 'day')}`}>{num(x.value)}</b> : <span className="text-bone-dim/60">—</span>);
   return (
     <section>
-      <SectionTitle id="streaming" count={d.streaming.length}>Streaming</SectionTitle>
-      <Note className="mt-2">Point-in-time measurements, each with its date. Figures from different dates are never added together.</Note>
+      <SectionTitle id="streaming" count={songs.length}>Streams</SectionTitle>
+      <Note className="mt-2">Songs with at least 1 million Spotify streams or YouTube views. Each count is the latest dated figure for its platform (hover for the date); counts from different dates are never added together, and a missing count is unknown, not zero.</Note>
       <div className="mt-3">
-        <DataTable rows={d.streaming} defaultSort="date" defaultDir="desc" empty="No dated streaming measurements." columns={[
+        <DataTable rows={songs} defaultSort="spotify" defaultDir="desc" empty={done ? 'No songs with 1 million streams or views.' : 'Research pending.'} columns={[
+          { key: 'song', label: 'Song', sort: (x) => x.title, render: (x) => <span className="flex items-center gap-2.5"><Thumb url={x.cover_url} /><span className="min-w-0"><WorkName w={x.work} className="font-semibold text-bone" />{x.version && <span className="ml-1 text-xs text-bone-dim">({x.version})</span>}</span></span> },
+          { key: 'spotify', label: 'Spotify streams', abbr: <PlatformHead p="spotify" label="Spotify streams" />, align: 'right', firstDir: 'desc', sort: (x) => x.spotify?.value ?? -1, render: (x) => count(x.spotify) },
+          { key: 'youtube', label: 'YouTube views', abbr: <PlatformHead p="youtube" label="YouTube views" />, align: 'right', firstDir: 'desc', sort: (x) => x.youtube?.value ?? -1, render: (x) => count(x.youtube) },
+        ]} />
+      </div>
+      {other.length > 0 && <OtherStreams d={d} rows={other} />}
+    </section>
+  );
+}
+
+/** artist and release measurements (listeners, followers...): shown apart from song streams */
+function OtherStreams({ d, rows }) {
+  return (
+    <div className="mt-8">
+      <h3 className="text-[15px] font-bold text-bone">Other measurements</h3>
+      <div className="mt-3">
+        <DataTable rows={rows} defaultSort="date" defaultDir="desc" columns={[
           { key: 'platform', label: 'Platform', sort: (x) => x.platform, render: (x) => PLATFORM[x.platform] || titleCase(x.platform) },
           { key: 'metric', label: 'Metric', sort: (x) => x.metric, render: (x) => STREAM_METRIC[x.metric] || titleCase(x.metric) },
           { key: 'subject', label: 'Of', render: (x) => (x.work ? <WorkName w={x.work} /> : d.artist.name) },
@@ -473,7 +494,7 @@ function Streaming({ d }) {
           { key: 'date', label: 'Measured', sort: (x) => x.measured_on, firstDir: 'desc', render: (x) => fmtDate(x.measured_on, 'day') },
         ]} />
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -518,7 +539,7 @@ const SUPPORTS = {
   award_nominations: 'awards', honor_recipients: 'honors', certifications: 'certifications', release_sales_reports: 'sales',
   streaming_snapshots: 'streaming', artist_label_affiliations: 'labels', artist_aggregate_stats: 'reported totals', release_tracks: 'tracklists', release_labels: 'release labels',
 };
-const SECTION_NAMES = { info: 'Biography', discography: 'Discography', songs: 'Songs & credits', hot100: 'Hot 100', billboard200: 'Billboard 200', awards: 'Awards', honors: 'Honors', certifications: 'Certifications', sales: 'First week sales', streaming: 'Streaming', labels: 'Labels', sources: 'Reported totals' };
+const SECTION_NAMES = { info: 'Biography', discography: 'Discography', songs: 'Songs & credits', hot100: 'Hot 100', billboard200: 'Billboard 200', awards: 'Awards', honors: 'Honors', certifications: 'Certifications', sales: 'First week sales', streaming: 'Streams', labels: 'Labels', sources: 'Reported totals' };
 
 export function SourceList({ sources }) {
   if (!sources?.length) return <Empty>No sources cited yet.</Empty>;
