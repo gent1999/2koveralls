@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
-  ArtistList, ArtistName, Automated, CertDisc, CHART_TIP, Breadcrumbs, Cover, DataTable, Thumb, Empty, Facts, Loading, NotFound, Note, PageMeta, Pager, Portrait, PortraitCredit,
+  ArtistList, ArtistName, Automated, AwardLogo, CertDisc, CHART_TIP, Breadcrumbs, Cover, DataTable, Thumb, Empty, Facts, Loading, NotFound, Note, PageMeta, Pager, Portrait, PortraitCredit,
   SectionTitle, StatValue, WorkName, WRAP,
 } from '../../components/ref/ui';
 import SectionNav from '../../components/ref/SectionNav';
@@ -317,7 +317,7 @@ function Awards({ d, sort }) {
         <div className="mt-3">
           {d.awards ? <DataTable rows={d.awards} defaultSort={sort?.key || 'year'} defaultDir={sort?.dir || 'desc'} empty="No award nominations." columns={[
             { key: 'year', label: 'Year', sort: (r) => r.year, firstDir: 'desc' },
-            { key: 'org', label: 'Award', sort: (r) => r.organization, render: (r) => r.organization },
+            { key: 'org', label: 'Award', sort: (r) => r.organization, render: (r) => <span className="inline-flex items-center gap-2"><AwardLogo org={r.organization} />{r.organization}</span> },
             { key: 'cat', label: 'Category', sort: (r) => r.category, render: (r) => r.category },
             { key: 'work', label: 'Nominated work', render: (r) => (r.work ? <WorkName w={r.work} /> : <span className="text-bone-dim">{r.nominee_text || 'Artist'}</span>) },
             { key: 'result', label: 'Result', sort: (r) => r.result, render: (r) => (r.result === 'won' ? <b className="uppercase tracking-wider text-brand">Won</b> : <span className="text-bone-dim">Nominated</span>) },
@@ -330,7 +330,7 @@ function Awards({ d, sort }) {
           <div className="mt-2">
             <DataTable rows={d.honors} defaultSort="year" defaultDir="desc" empty="No honors recorded." columns={[
               { key: 'year', label: 'Year', sort: (r) => r.year, firstDir: 'desc', render: (r) => `${r.year}${r.edition ? ` (${r.edition})` : ''}` },
-              { key: 'program', label: 'Recognition', sort: (r) => r.program, render: (r) => <span className="font-semibold">{r.program}</span> },
+              { key: 'program', label: 'Recognition', sort: (r) => r.program, render: (r) => <span className="inline-flex items-center gap-2"><AwardLogo org={r.organization} program={r.program} /><span className="font-semibold">{r.program}</span></span> },
               { key: 'org', label: 'Organization', sort: (r) => r.organization, render: (r) => r.organization },
               { key: 'dist', label: 'Distinction', render: (r) => r.distinction || <span className="text-bone-dim/60">—</span> },
             ]} />

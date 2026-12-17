@@ -7,6 +7,7 @@ import { coverVariant, coverSrcSet } from '../../lib/cover';
 import riaaGold from '../../assets/badges/web/riaa_gold.webp';
 import riaaPlatinum from '../../assets/badges/web/riaa_platinum.webp';
 import riaaDiamond from '../../assets/badges/web/riaa_diamond.webp';
+import xxlLogo from '../../assets/badges/web/xxl.webp';
 
 // ── Layout ──────────────────────────────────────────────────────────────────
 // Content beside the sidebar: wide, with comfortable gutters.
@@ -186,6 +187,21 @@ const DISC = {
   platinum: { hi: '#f1f3f5', lo: '#8f979e', rim: '#cfd4d8' },
   diamond: { hi: '#f0fbff', lo: '#5fc4ee', rim: '#bae6fd' },
 };
+/**
+ * Logos of award and honor bodies, matched on the organization (or program) name.
+ * One line per body: add an entry here when a new logo arrives in assets/badges.
+ */
+const AWARD_LOGOS = [
+  { test: /^xxl\b/i, src: xxlLogo, name: 'XXL' },
+];
+export const awardLogo = (...names) => AWARD_LOGOS.find((l) => names.some((n) => l.test.test(String(n || '').trim()))) || null;
+/** Small inline logo of an award / honor body (like the RIAA discs). Decorative: the name is written next to it. */
+export function AwardLogo({ org, program, size = 16, className = '' }) {
+  const l = awardLogo(org, program);
+  if (!l) return null;
+  return <img src={l.src} alt="" aria-hidden height={size} decoding="async" draggable="false"
+    className={`inline-block shrink-0 object-contain ${className}`} style={{ height: size, width: 'auto', maxWidth: size * 2 }} />;
+}
 const discTier = (c) => (c?.level === 'diamond' ? 'diamond' : c?.level === 'gold' ? 'gold' : 'platinum');
 /** Small record-plaque disc. Decorative: the level is always written next to it. */
 export function CertDisc({ c, size = 18, muted = false, className = '' }) {
