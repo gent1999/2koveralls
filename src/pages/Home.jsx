@@ -2,7 +2,7 @@
 // (10 artists from Server2K, then the live database overview). Right = the
 // publication (the admin-featured article, else the latest, then the three
 // newest others). Both columns end on one line from 1280px.
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Database } from 'lucide-react';
 import { PageMeta, Portrait } from '../components/ref/ui';
@@ -42,6 +42,17 @@ function SectionHead({ id, icon: Icon, children, to, linkLabel }) {
   );
 }
 
+/** 10 artists: admin-pinned first, then a fresh random order (artists with a photo before those without). */
+function shuffle(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function pick10(pool) {
+  const rest = pool.filter((a) => !a.pinned);
+  return [...pool.filter((a) => a.pinned), ...shuffle(rest.filter((a) => a.image)), ...shuffle(rest.filter((a) => !a.image))].slice(0, 10);
+}
+
 export default function Home() {
   const [data, setData] = useState(null);
   const [articles, setArticles] = useState(null);
@@ -59,7 +70,8 @@ export default function Home() {
   const lead = featured === undefined || !articles ? undefined : (featured || articles[0] || null);
   // The two tables have separate id spaces: match the lead on id and source.
   const more = articles && lead !== undefined ? articles.filter((a) => !(lead && a.id === lead.id && !!a.own === !!lead.own)).slice(0, 3) : null;
-  const artists = data?.home_artists || [];
+  // A random 10 from the server's random pool, drawn again on every visit (pinned artists stay first).
+  const artists = useMemo(() => pick10(data?.home_artists || []), [data]);
   const ld = {
     '@context': 'https://schema.org', '@type': 'WebSite', name: '2K Overalls', url: 'https://2koveralls.com/',
     description: 'The hip-hop reference database and publication: artist career statistics, discographies, chart history, certifications, awards and articles.',
