@@ -8,6 +8,7 @@ import { refGet, compact, fmtDate, num, releaseType, certLevel, ROLE, AFFILIATIO
 import {
   PREVIEW, recentReleases, recentSongs, topChart, topCerts, topAwards, topSales, firstWeekRows, firstWeekUnits, songStreams, topStreams, labelRows, topLabels, recentSources,
 } from '../../lib/artistPreview';
+import { OrgName, anyLogo } from './LabelLogo';
 import hot100Logo from '../../assets/badges/web/bb_hot_100.webp';
 import b200Logo from '../../assets/badges/web/bb_200.webp';
 
@@ -311,12 +312,13 @@ function LabelsPanel({ d, open }) {
   const a = d.artist;
   const all = labelRows(d.labels, a.groups, a.members);
   const published = !!d.labels || all.length > 0;
+  const slot = anyLogo(all.filter((r) => r.kind === 'label'));
   const span = (r) => `${fmtDate(r.from, r.fromP) || '?'} – ${r.status === 'current' ? 'present' : fmtDate(r.to, r.toP) || '?'}`;
   return (
     <Panel id="labels" title="Labels & Collectives" count={published ? all.length : null} onOpen={open} done={isDone(d, 'labels')}>
       {!all.length ? <PanelEmpty state={sectionState(d, 'labels', published)} section="labels" /> : (
         <Rows caption="Current labels and groups first" rows={topLabels(all)} rowKey={(r) => r.key} cols={[
-          { key: 'n', label: 'Name', render: (r) => (r.kind === 'label' ? <Link to={`/labels/${r.slug}`} className="font-semibold text-bone hover:text-brand hover:underline">{r.name}</Link> : <ArtistName a={r.artist} className="font-semibold text-bone" />) },
+          { key: 'n', label: 'Name', render: (r) => (r.kind === 'label' ? <OrgName l={r} slot={slot} /> : <ArtistName a={r.artist} className="font-semibold text-bone" />) },
           { key: 'r', label: 'Relation', w: 'w-[30%]', className: 'text-bone-dim', render: (r) => (r.kind === 'label' ? AFFILIATION[r.rel] || titleCase(r.rel) : r.kind === 'group' ? 'Member of' : 'Member') },
           { key: 's', label: 'Years', w: 'w-[34%] sm:w-[30%]', align: 'right', render: (r) => (r.status === 'current' ? <span><span className="text-bone-dim">{fmtDate(r.from, r.fromP) || '?'} – </span><b className="font-semibold text-brand">Present</b></span> : <span className="text-bone-dim">{r.from || r.to ? span(r) : titleCase(r.status) || '—'}</span>) },
         ]} />)}

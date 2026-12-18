@@ -107,7 +107,7 @@ export function latestStreams(rows, n = PREVIEW) {
 /** Labels and groups together: current first, then the most recent start. */
 export function labelRows(labels, groups, members) {
   return [
-    ...(labels || []).map((l) => ({ key: `l${l.id}`, kind: 'label', name: l.name, slug: l.slug, rel: l.affiliation_type, status: l.status, from: l.start_date, fromP: l.start_date_precision, to: l.end_date, toP: l.end_date_precision })),
+    ...(labels || []).map((l) => ({ key: `l${l.id}`, kind: 'label', label_id: l.label_id, name: l.name, slug: l.slug, rel: l.affiliation_type, status: l.status, from: l.start_date, fromP: l.start_date_precision, to: l.end_date, toP: l.end_date_precision })),
     ...(groups || []).map((g) => ({ key: `g${g.id}`, kind: 'group', artist: g.artist, rel: 'member_of', status: g.status, from: g.start_date, fromP: g.start_date_precision, to: g.end_date, toP: g.end_date_precision })),
     ...(members || []).map((m) => ({ key: `m${m.id}`, kind: 'member', artist: m.artist, rel: 'member', status: m.status, from: m.start_date, fromP: m.start_date_precision, to: m.end_date, toP: m.end_date_precision })),
   ];

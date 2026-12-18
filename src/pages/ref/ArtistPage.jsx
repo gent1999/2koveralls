@@ -10,6 +10,7 @@ import {
 import SectionNav from '../../components/ref/SectionNav';
 import ArtistOverview from '../../components/ref/ArtistOverview';
 import ArtistBadges from '../../components/ref/ArtistBadges';
+import { AffiliationLogos, OrgName, anyLogo } from '../../components/ref/LabelLogo';
 import { firstWeekRows, firstWeekUnits, songStreams, otherStreams } from '../../lib/artistPreview';
 import {
   refGet, compact, fmtDate, ageOf, yearsActive, num, releaseType, RELEASE_TYPES_PLURAL, certLevel, certClass, ROLE,
@@ -89,9 +90,14 @@ function Profile({ d }) {
             <PortraitCredit image={a.image} />
           </figure>
           <div className="min-w-0">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">{KIND[a.kind] || 'Artist'}{a.career_status && a.career_status !== 'unknown' ? ` · ${CAREER_STATUS[a.career_status]}` : ''}</p>
-            <h1 className="mt-0.5 text-[clamp(1.9rem,3.8vw,3rem)] font-extrabold leading-[1.05] tracking-tight text-bone">{a.name}</h1>
-            {a.real_name && <p className="mt-1 text-sm text-bone-dim">{a.kind === 'person' ? 'Born ' : ''}<span className="text-bone">{a.real_name}</span></p>}
+            <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+              <div className="min-w-0">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">{KIND[a.kind] || 'Artist'}{a.career_status && a.career_status !== 'unknown' ? ` · ${CAREER_STATUS[a.career_status]}` : ''}</p>
+                <h1 className="mt-0.5 text-[clamp(1.9rem,3.8vw,3rem)] font-extrabold leading-[1.05] tracking-tight text-bone">{a.name}</h1>
+                {a.real_name && <p className="mt-1 text-sm text-bone-dim">{a.kind === 'person' ? 'Born ' : ''}<span className="text-bone">{a.real_name}</span></p>}
+              </div>
+              <AffiliationLogos list={a.current_affiliations} size={44} className="pt-1" />
+            </div>
             <div className="mt-3">
               <Facts items={[
                 { label: a.kind === 'person' ? 'Born' : 'Formed', value: a.kind === 'person' ? born : null },
@@ -509,7 +515,7 @@ function Labels({ d }) {
         <SectionTitle id="labels" count={d.labels?.length}>Labels &amp; Collectives</SectionTitle>
         <div className="mt-3">
           {d.labels ? <DataTable rows={d.labels} defaultSort="from" empty="No label affiliations." columns={[
-            { key: 'label', label: 'Label', sort: (l) => l.name, render: (l) => <Link to={`/labels/${l.slug}`} className="font-semibold text-bone hover:text-brand hover:underline">{l.name}</Link> },
+            { key: 'label', label: 'Label', sort: (l) => l.name, render: (l) => <OrgName l={l} slot={anyLogo(d.labels)} /> },
             { key: 'type', label: 'Type', sort: (l) => l.affiliation_type, render: (l) => AFFILIATION[l.affiliation_type] || l.affiliation_type },
             { key: 'from', label: 'From', sort: (l) => l.start_date, render: (l) => fmtDate(l.start_date, l.start_date_precision) || '—' },
             { key: 'to', label: 'To', sort: (l) => l.end_date || (l.status === 'current' ? '9999' : null), render: (l) => (l.status === 'current' ? <b className="text-brand">Present</b> : fmtDate(l.end_date, l.end_date_precision) || '—') },

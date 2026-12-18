@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArtistList, ArtistName, Breadcrumbs, Cover, DataTable, Empty, Facts, Loading, NotFound, PageMeta, SectionTitle, Thumb, WRAP } from '../../components/ref/ui';
 import { SourceList } from './ArtistPage';
+import { LabelLogo, OrgName, anyLogo } from '../../components/ref/LabelLogo';
 import { refGet, fmtDate, releaseType, AFFILIATION, titleCase, yearOf, SITE } from '../../lib/ref';
 
 export function LabelsIndex() {
@@ -25,7 +26,7 @@ export function LabelsIndex() {
         <div className="mt-6">
           {!data ? <div className="space-y-1">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-8 animate-pulse bg-ink-soft" />)}</div> : (
             <DataTable rows={data.labels} defaultSort="name" empty="No labels match." columns={[
-              { key: 'name', label: 'Label', sort: (l) => l.name, render: (l) => <Link to={`/labels/${l.slug}`} className="font-semibold text-bone hover:text-brand hover:underline">{l.name}</Link> },
+              { key: 'name', label: 'Label', sort: (l) => l.name, render: (l) => <OrgName l={l} slot={anyLogo(data.labels)} /> },
               { key: 'cur', label: 'Current artists', abbr: 'CURRENT', align: 'right', firstDir: 'desc', sort: (l) => l.current_artists, render: (l) => l.current_artists },
               { key: 'all', label: 'All artists on record', abbr: 'ALL-TIME', align: 'right', firstDir: 'desc', sort: (l) => l.all_artists, render: (l) => l.all_artists },
               { key: 'rel', label: 'Releases', abbr: 'RELEASES', align: 'right', firstDir: 'desc', sort: (l) => l.releases, render: (l) => l.releases || <span className="text-bone-dim/60">—</span> },
@@ -63,7 +64,10 @@ export function LabelPage() {
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Labels', to: '/labels' }, { label: l.name }]} />
         <header className="mt-4 border-b-2 border-bone/90 pb-5">
           <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">{l.kind === 'collective' ? 'Collective' : <>Record label{l.kind && l.kind !== 'other' ? ` · ${titleCase(l.kind)}` : ''}</>}</p>
-          <h1 className="mt-1 text-[clamp(2rem,4.2vw,3.25rem)] font-extrabold leading-[1.05] tracking-tight">{l.name}</h1>
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-4">
+            <h1 className="text-[clamp(2rem,4.2vw,3.25rem)] font-extrabold leading-[1.05] tracking-tight">{l.name}</h1>
+            <LabelLogo l={l} size={56} link={false} />
+          </div>
           <div className="mt-4"><Facts items={[
             { label: 'Parent label', value: l.parent ? (l.parent.slug ? <Link to={`/labels/${l.parent.slug}`} className="hover:text-brand hover:underline">{l.parent.name}</Link> : l.parent.name) : null },
             { label: 'Imprints', value: l.imprints?.length ? l.imprints.map((x, i) => <span key={x.id}>{i > 0 && ', '}<Link to={`/labels/${x.slug}`} className="hover:text-brand hover:underline">{x.name}</Link></span>) : null },
