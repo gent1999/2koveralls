@@ -132,13 +132,6 @@ function Profile({ d }) {
                 <span className="font-display text-4xl leading-none text-brand">{d.overall.overall}</span>
               </Link>
             )}
-            <div className="rounded-[4px] border border-ink-line bg-ink-soft px-4 py-3 text-xs text-bone-dim">
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em]">Profile</p>
-              <p className="mt-1.5">{Object.values(d.sections || {}).filter((s) => s.status === 'complete').length} of 12 research sections complete{a.updated_at ? ` · updated ${fmtDate(a.updated_at.slice(0, 10), 'day')}` : ''}.</p>
-              {(a.automated || (d.discography || []).some((r) => r.automated) || (d.songs || []).some((s) => s.automated)) && (
-                <p className="mt-1.5"><Automated className="ml-0 mr-1.5" />Marked records come from automated research (MusicBrainz open data) and are not yet verified by our editors.</p>)}
-              <Link to="/methodology" className="mt-1.5 inline-block font-bold uppercase tracking-wider text-brand hover:text-bone">How we research →</Link>
-            </div>
           </aside>
         </div>
       </header>
