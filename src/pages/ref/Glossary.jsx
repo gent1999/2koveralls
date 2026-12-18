@@ -71,7 +71,7 @@ export function Methodology() {
   );
   return (
     <div className="bg-ink text-bone">
-      <PageMeta title="Data Sources & Methodology" path="/methodology" description="How 2K Overalls researches and cites hip-hop statistics — and how facts are kept separate from ratings." />
+      <PageMeta title="Data Sources & Methodology" path="/methodology" description="How 2K Overalls researches and cites hip-hop statistics, how the calculated 2K Overall rating works, and how facts are kept separate from ratings." />
       <div className={`${WRAP} max-w-4xl py-8`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Methodology' }]} />
         <h1 className="mt-3 border-b-2 border-bone/90 pb-3 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Data sources &amp; methodology</h1>
@@ -95,7 +95,30 @@ export function Methodology() {
           <p>Full definitions are in the <Link to="/glossary" className="text-brand hover:underline">statistical glossary</Link>.</p>
         </Item>
         <Item title="Facts vs. ratings">
-          <p>The <Link to="/overalls" className="text-brand hover:underline">2K Overall ratings</Link> are editorial opinion. They are kept apart from the statistics, never feed into them, and are always labelled as ratings.</p>
+          <p>Ratings never feed into the statistics. The original <Link to="/overalls" className="text-brand hover:underline">2K Overall ratings</Link> are editorial opinion and are labelled as such. Where an artist page shows a <em>calculated</em> 2K Overall instead, it comes from the formula below, and its Overall Breakdown tab shows how the number was reached.</p>
+        </Item>
+        <Item id="calculated-overall" title="The calculated 2K Overall">
+          <p>The calculated rating combines eight attributes, each scored from the researched statistics on this site:</p>
+          <ul className="list-disc space-y-1.5 pl-5">
+            <li><b>Singles Performance (20%)</b>: Billboard Hot 100. A peak at No. 1 earns 25 points, No. 2–5 15, No. 6–10 10, No. 11–20 7, No. 21–40 4 and No. 41–100 1, plus 0.25 per chart week (up to 52 weeks per song).</li>
+            <li><b>Streaming Power (20%)</b>: documented Spotify streams (70%) and YouTube views (30%), using each song's latest dated count once. Both the total and the number of songs passing 1 million, 10 million, 100 million and 1 billion count.</li>
+            <li><b>Album Performance (15%)</b>: Billboard 200. A No. 1 earns 25 points, No. 2–5 15, No. 6–10 10, No. 11–20 7, No. 21–50 4, No. 51–100 2 and No. 101–200 1, plus 0.1 per chart week (up to 104 weeks per project).</li>
+            <li><b>Commercial Success (15%)</b>: RIAA certifications, counting only the highest award for each work. Gold earns 1 point, Platinum 2, multi-Platinum 2 per million certified units, and Diamond at least 20.</li>
+            <li><b>First Week Sales (10%)</b>: the highest, the median and the total of documented opening-week album units.</li>
+            <li><b>Career Longevity (10%)</b>: the number of distinct years with measurable success (a chart run, a certification, an award or an opening week), not the size of the catalog.</li>
+            <li><b>Awards &amp; Honors (5%)</b>: a Grammy win earns 25 points and a nomination 8, a BET win 12 and a nomination 4, and XXL Freshman Class 5. A nomination that was won counts once, as a win.</li>
+            <li><b>Current Momentum (5%)</b>: chart, sales and streaming activity in the preceding 12 months.</li>
+          </ul>
+          <p>On songs and certifications a lead artist earns the full points and a featured artist 60%. Each attribute's points are turned into a 0–100 score on a logarithmic scale against a fixed reference level, N = min(1, ln(1 + x) / ln(1 + benchmark)), so early achievements count most and each further one adds a little less. The reference levels are fixed, so one artist's score does not change when other artists are added. The overall is <b>50 + 49 × S<sup>0.55</sup></b>, where S is the weighted sum of the eight scores. The weights, points and reference levels are versioned, and every published rating names its formula version.</p>
+          <p>Labels, collectives and media appearances (Genius, Our Generation Music) have no effect on the rating.</p>
+          <p><b>Limitations.</b> A calculated rating can only be as complete as the research behind it.</p>
+          <ul className="list-disc space-y-1.5 pl-5">
+            <li>An attribute that has not been researched yet is left out rather than counted as zero, and the rating is marked <em>provisional</em> with the share of the formula it covers. Artists with too little research get no calculated rating at all.</li>
+            <li>Chart history is summarised (debut, peak and weeks), so momentum is estimated from those dates.</li>
+            <li>Streaming growth needs dated counts months apart and is used only where they exist.</li>
+            <li>Only U.S. charts, RIAA certifications and U.S. opening weeks are counted, and streams cover documented songs only.</li>
+          </ul>
+          <p>The formula measures commercial and critical achievement. It does not measure artistry or influence.</p>
         </Item>
         <Item title="Corrections">
           <p>Spotted an error or have a better source? <Link to="/contact" className="text-brand hover:underline">Contact us</Link> with a link to the source and we will review it.</p>

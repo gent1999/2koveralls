@@ -10,6 +10,7 @@ import {
 import SectionNav from '../../components/ref/SectionNav';
 import ArtistOverview from '../../components/ref/ArtistOverview';
 import ArtistBadges from '../../components/ref/ArtistBadges';
+import OverallBreakdown from '../../components/ref/OverallBreakdown';
 import { AffiliationLogos, OrgName, anyLogo } from '../../components/ref/LabelLogo';
 import { firstWeekRows, firstWeekUnits, songStreams, otherStreams } from '../../lib/artistPreview';
 import {
@@ -19,6 +20,8 @@ import {
 
 const SECTIONS = [
   { id: 'overview', label: 'Overview', always: true },
+  // only once a calculated rating is published (never in shadow mode)
+  { id: 'breakdown', label: 'Overall Breakdown', calculated: true },
   { id: 'discography', label: 'Discography', sec: 'discography' },
   { id: 'songs', label: 'Songs & Credits', sec: 'songs' },
   { id: 'hot100', label: 'Billboard Hot 100', sec: 'hot100' },
@@ -49,13 +52,14 @@ export default function ArtistPage() {
 function Profile({ d }) {
   const a = d.artist;
   const pub = d.public_sections;
-  const nav = SECTIONS.map((s) => ({ ...s, available: s.always || has(pub, s.sec) }));
+  const calc = d.calculated_overall || null;
+  const nav = SECTIONS.filter((s) => !s.calculated || calc).map((s) => ({ ...s, available: s.always || (s.calculated ? !!calc : has(pub, s.sec)) }));
   // Tabs live in the URL hash (#songs, #certifications ...): the old section
   // anchors still deep-link, and back/forward moves between tabs.
   const loc = useLocation();
   const navigate = useNavigate();
   const hash = decodeURIComponent(loc.hash.slice(1));
-  const tab = SECTIONS.some((s) => s.id === hash && s.id !== 'overview') ? hash : 'overview';
+  const tab = nav.some((s) => s.id === hash && s.id !== 'overview') ? hash : 'overview';
   // state.sort: a table order to apply on arrival (from Career Highlights)
   const openTab = (id, state) => navigate({ pathname: loc.pathname, search: loc.search, hash: id === 'overview' ? '' : `#${id}` }, state ? { state } : undefined);
   // A deep link straight to a tab: bring it into view once the profile has loaded.
@@ -123,7 +127,16 @@ function Profile({ d }) {
             </div>
           </div>
           <aside className="space-y-2.5 sm:col-span-2 lg:col-span-1">
-            {d.overall && (
+            {calc ? (
+              <a href="#breakdown" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); openTab('breakdown'); }}
+                className="group flex items-center justify-between rounded-[4px] border border-ink-line bg-ink-soft px-4 py-3 hover:border-brand">
+                <div>
+                  <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-bone-dim">2K Overall rating</p>
+                  <p className="mt-0.5 text-[11px] text-bone-dim">Calculated from the statistics{calc.status !== 'rated' ? ' · provisional' : ''} · see breakdown</p>
+                </div>
+                <span className="font-display text-4xl leading-none text-brand">{calc.ovr}</span>
+              </a>
+            ) : d.overall && (
               <Link to={`/overalls/${d.overall.slug}`} className="group flex items-center justify-between rounded-[4px] border border-ink-line bg-ink-soft px-4 py-3 hover:border-brand">
                 <div>
                   <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-bone-dim">2K Overall rating</p>
@@ -159,6 +172,7 @@ function Profile({ d }) {
 /** One category at full width (the existing complete tables, unchanged). */
 function FullSection({ d, tab, sort }) {
   switch (tab) {
+    case 'breakdown': return d.calculated_overall ? <OverallBreakdown c={d.calculated_overall} /> : null;
     case 'discography': return <Discography d={d} />;
     case 'songs': return <Songs d={d} />;
     case 'hot100': return <Chart d={d} id="hot100" title="Billboard Hot 100" workLabel="Song" rows={d.hot100} sort={sort} statKeys={['hot100_entries', 'hot100_top10', 'hot100_number_ones', 'hot100_weeks']} />;
