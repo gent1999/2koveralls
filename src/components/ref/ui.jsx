@@ -408,7 +408,7 @@ export function Facts({ items }) {
   return (
     <dl className="grid grid-cols-1 gap-x-8 gap-y-1.5 text-sm sm:grid-cols-2">
       {shown.map((x) => (
-        <div key={x.label} className="flex gap-3">
+        <div key={x.label} className={`flex gap-3${x.wide ? ' sm:col-span-2' : ''}`}>
           <dt className="w-28 shrink-0 text-[12px] font-semibold uppercase tracking-[0.04em] text-bone-dim">{x.label}</dt>
           <dd className="min-w-0 text-bone">{x.value}</dd>
         </div>

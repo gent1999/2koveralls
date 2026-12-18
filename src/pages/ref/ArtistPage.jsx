@@ -108,7 +108,7 @@ function Profile({ d }) {
                 { label: 'Labels', value: a.current_labels?.length ? a.current_labels.map((l, i) => <span key={l.slug}>{i > 0 && ', '}<Link to={`/labels/${l.slug}`} className="hover:text-brand hover:underline">{l.name}</Link></span>) : null },
                 { label: 'Groups', value: a.groups?.length ? a.groups.map((g, i) => <span key={g.id}>{i > 0 && ', '}<ArtistName a={g.artist} />{g.status === 'former' ? ' (former)' : ''}</span>) : null },
                 { label: 'Members', value: a.members?.length ? a.members.map((m, i) => <span key={m.id}>{i > 0 && ', '}<ArtistName a={m.artist} />{m.status === 'former' ? ' (former)' : ''}</span>) : null },
-                { label: 'Also known as', value: (a.aliases || []).map((x) => x.alias).filter((x) => x.toLowerCase() !== a.name.toLowerCase()).join(', ') },
+                { label: 'Also known as', wide: true, value: (a.aliases || []).map((x) => x.alias).filter((x) => x.toLowerCase() !== a.name.toLowerCase()).join(', ') },
               ]} />
               {a.links?.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-1.5">
