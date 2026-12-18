@@ -45,7 +45,7 @@ export default function OverallBreakdown({ c }) {
           <p className="mt-1 font-display text-6xl leading-none text-brand">{c.ovr}</p>
           {provisional && <p className="mt-3 text-[12px] font-semibold uppercase tracking-[0.06em] text-bone">Provisional</p>}
           <p className="mt-1.5 text-xs leading-relaxed text-bone-dim">
-            {provisional ? `Based on research covering ${Math.round((c.coverage || 0) * 100)}% of the formula's weight; it can change as research is completed.` : 'Every attribute is fully researched.'}
+            {!provisional ? 'Every attribute is fully researched.' : (c.coverage || 0) >= 0.995 ? 'Every attribute has research, but some of it is still partial; the rating can change as research is completed.' : `Based on research covering ${Math.round((c.coverage || 0) * 100)}% of the formula's weight; it can change as research is completed.`}
           </p>
           <Link to="/methodology#calculated-overall" className="mt-3 inline-block text-[12px] font-bold uppercase tracking-wider text-brand hover:text-bone">How it is calculated →</Link>
         </div>
