@@ -35,7 +35,7 @@ export function Glossary() {
       <PageMeta title="Statistical Glossary" path="/glossary" description="Definitions of every statistic on 2K Overalls: Hot 100 entries, peaks, weeks, RIAA certifications, certified units, awards and more." />
       <div className={`${WRAP} max-w-5xl py-8`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Glossary' }]} />
-        <h1 className="mt-3 border-b-2 border-bone/90 pb-3 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Statistical glossary</h1>
+        <h1 className="mt-3 border-b-2 border-bone/90 pb-3 text-[26px] font-extrabold leading-tight tracking-tight sm:text-5xl">Statistical glossary</h1>
         <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-bone/85">Every figure on 2K Overalls is counted from individually researched and cited records, never typed in as a total. These are the definitions behind the abbreviations used in the tables. See also <Link to="/methodology" className="text-brand hover:underline">data sources &amp; methodology</Link>.</p>
         <section className="mt-10">
           <SectionTitle>How sure is a number?</SectionTitle>
@@ -74,7 +74,7 @@ export function Methodology() {
       <PageMeta title="Data Sources & Methodology" path="/methodology" description="How 2K Overalls researches and cites hip-hop statistics, how the calculated 2K Overall rating works, and how facts are kept separate from ratings." />
       <div className={`${WRAP} max-w-4xl py-8`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Methodology' }]} />
-        <h1 className="mt-3 border-b-2 border-bone/90 pb-3 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Data sources &amp; methodology</h1>
+        <h1 className="mt-3 border-b-2 border-bone/90 pb-3 text-[26px] font-extrabold leading-tight tracking-tight sm:text-5xl">Data sources &amp; methodology</h1>
         <Item id="data-sources" title="Researched, not scraped">
           <p>Every record (a release, a chart run, a certification, an award nomination) is entered and checked by a researcher, with at least one cited source. Nothing is imported automatically, and no statistic is invented or estimated.</p>
           <p>Typical sources include Billboard chart archives, the RIAA Gold &amp; Platinum database, the Recording Academy, label and distributor announcements, and reputable music press. Each artist page lists the sources behind its records, with the date each was consulted.</p>

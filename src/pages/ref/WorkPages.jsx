@@ -28,18 +28,18 @@ function Highlights({ charts, certs }) {
   const best = (slug) => charts.filter((c) => c.chart === slug && c.peak_position).sort((a, b) => a.peak_position - b.peak_position)[0];
   const cur = certs.filter((c) => c.is_current).sort((a, b) => (b.units || 0) - (a.units || 0))[0];
   const cells = [
-    { label: 'Billboard 200 peak', v: best('billboard-200')?.peak_position },
-    { label: 'Hot 100 peak', v: best('billboard-hot-100')?.peak_position },
-    { label: 'Chart weeks', v: weeksTotal(charts), hint: 'Total weeks across listed chart runs (at least, when some runs have no weeks figure)' },
+    { label: 'Billboard 200 peak', short: 'B200 peak', v: best('billboard-200')?.peak_position },
+    { label: 'Hot 100 peak', short: 'Hot 100 pk', v: best('billboard-hot-100')?.peak_position },
+    { label: 'Chart weeks', short: 'Weeks', v: weeksTotal(charts), hint: 'Total weeks across listed chart runs (at least, when some runs have no weeks figure)' },
     { label: 'RIAA', v: cur ? certLevel(cur) : null },
   ].filter((c) => c.v !== null && c.v !== undefined);
   if (!cells.length) return null;
   return (
-    <div className="mt-5 grid grid-cols-2 border-y-2 border-bone/90 sm:grid-cols-4">
+    <div className="mt-3 grid auto-cols-fr grid-flow-col border-y-2 border-bone/90 sm:mt-5 sm:grid-flow-row sm:grid-cols-4">
       {cells.map((c) => (
-        <div key={c.label} className="border-r border-ink-line px-3 py-2.5 last:border-r-0" title={c.hint}>
-          <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-bone-dim">{c.label}</p>
-          <p className="mt-1 font-display text-3xl leading-none">{typeof c.v === 'number' && c.label.includes('peak') ? `#${c.v}` : c.v}</p>
+        <div key={c.label} className="min-w-0 border-r border-ink-line px-2 py-2 last:border-r-0 sm:px-3 sm:py-2.5" title={c.hint}>
+          <p className="truncate text-[9px] font-semibold uppercase tracking-[0.04em] text-bone-dim sm:text-[11.5px] sm:tracking-[0.06em]"><span className="sm:hidden">{c.short || c.label}</span><span className="hidden sm:inline">{c.label}</span></p>
+          <p className="mt-1 font-display text-[22px] leading-none sm:text-3xl sm:leading-none">{typeof c.v === 'number' && c.label.includes('peak') ? `#${c.v}` : c.v}</p>
         </div>
       ))}
     </div>
@@ -67,17 +67,17 @@ export function AlbumPage() {
     <div className="bg-ink text-bone">
       <PageMeta title={`${r.title}${artists ? ` by ${artists}` : ''} | ${releaseType(r.release_type)}${yearOf(r.date) ? ` (${yearOf(r.date)})` : ''}`} path={`/albums/${r.slug}`} image={r.cover_url}
         description={`${r.title}${artists ? ` by ${artists}` : ''}: ${releaseType(r.release_type).toLowerCase()} released ${fmtDate(r.date, r.precision, { long: true }) || 'date unknown'}. Tracklist, chart history and certifications.`} type="music.album" jsonLd={ld} />
-      <div className={`${WRAP} pt-6`}>
+      <div className={`${WRAP} pt-3 sm:pt-6`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Albums', to: '/albums' }, ...(r.primary_artists[0]?.slug ? [{ label: r.primary_artists[0].name, to: `/artists/${r.primary_artists[0].slug}` }] : []), { label: r.title }]} />
-        <header className="mt-4 grid gap-6 sm:grid-cols-[200px_1fr] lg:grid-cols-[260px_1fr]">
+        <header className="mt-3 grid grid-cols-[104px_1fr] gap-3 sm:mt-4 sm:grid-cols-[200px_1fr] sm:gap-6 lg:grid-cols-[260px_1fr]">
           <Cover url={r.cover_url} title={r.title} type={r.release_type} eager />
           <div className="min-w-0">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">{releaseType(r.release_type)}{r.edition_name ? ` · ${r.edition_name}` : ''}</p>
-            <h1 className="mt-1 text-[clamp(1.9rem,4vw,3.1rem)] font-extrabold leading-[1.08] tracking-tight">{r.title}</h1>
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-brand sm:text-[12px]">{releaseType(r.release_type)}{r.edition_name ? ` · ${r.edition_name}` : ''}</p>
+            <h1 className="mt-0.5 text-[22px] font-extrabold sm:mt-1 sm:text-[clamp(1.9rem,4vw,3.1rem)] leading-[1.08] tracking-tight">{r.title}</h1>
             {r.automated && <Automated long className="mt-1.5" />}
-            <p className="mt-2 text-lg text-bone/90"><ArtistList list={r.primary_artists} empty="Unknown artist" />
+            <p className="mt-1 text-[14px] text-bone/90 sm:mt-2 sm:text-lg"><ArtistList list={r.primary_artists} empty="Unknown artist" />
               {r.featured_artists?.length > 0 && <span className="text-bone-dim"> feat. <ArtistList list={r.featured_artists} /></span>}</p>
-            <div className="mt-5"><Facts items={[
+            <div className="mt-2.5 sm:mt-5"><Facts items={[
               { label: 'Released', value: fmtDate(r.date, r.precision, { long: true }) },
               { label: 'Labels', value: labels.length ? labels.map((l, i) => <span key={l.id}>{i > 0 && ', '}<Link to={`/labels/${l.slug}`} className="hover:text-brand hover:underline">{l.name}</Link>{l.role && l.role !== 'label' ? <span className="text-bone-dim"> ({titleCase(l.role)})</span> : null}</span>) : null },
               { label: 'Tracks', value: tracklist.length ? `${tracklist.length}${tracklist.some((t) => t.duration) ? ` · ${dur(tracklist.reduce((n, t) => n + (t.duration || 0), 0))}` : ''}` : null },
@@ -153,17 +153,17 @@ export function SongPage() {
     <div className="bg-ink text-bone">
       <PageMeta title={`${s.title}${artists ? ` by ${artists}` : ''} | Chart History & Certifications`} path={`/songs/${s.slug}`} image={s.artwork}
         description={`${s.title}${artists ? ` by ${artists}` : ''}${s.featured_artists.length ? ` featuring ${s.featured_artists.map((a) => a.name).join(', ')}` : ''}: credits, chart history and certifications.`} type="music.song" jsonLd={ld} />
-      <div className={`${WRAP} pt-6`}>
+      <div className={`${WRAP} pt-3 sm:pt-6`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Songs', to: '/songs' }, ...(lead[0]?.slug ? [{ label: lead[0].name, to: `/artists/${lead[0].slug}` }] : []), { label: s.title }]} />
-        <header className="mt-4 grid gap-6 sm:grid-cols-[160px_1fr] lg:grid-cols-[200px_1fr]">
+        <header className="mt-3 grid grid-cols-[104px_1fr] gap-3 sm:mt-4 sm:grid-cols-[160px_1fr] sm:gap-6 lg:grid-cols-[200px_1fr]">
           <Cover url={s.artwork} title={s.title} type="single" eager />
           <div className="min-w-0">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">Song{s.version ? ` · ${s.version}` : ''}</p>
-            <h1 className="mt-1 text-[clamp(1.9rem,4vw,3.1rem)] font-extrabold leading-[1.08] tracking-tight">{s.title}</h1>
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-brand sm:text-[12px]">Song{s.version ? ` · ${s.version}` : ''}</p>
+            <h1 className="mt-0.5 text-[22px] font-extrabold sm:mt-1 sm:text-[clamp(1.9rem,4vw,3.1rem)] leading-[1.08] tracking-tight">{s.title}</h1>
             {s.automated && <Automated long className="mt-1.5" />}
-            <p className="mt-2 text-lg text-bone/90"><ArtistList list={s.primary_artists} empty="" />
+            <p className="mt-1 text-[14px] text-bone/90 sm:mt-2 sm:text-lg"><ArtistList list={s.primary_artists} empty="" />
               {s.featured_artists.length > 0 && <span className="text-bone-dim">{s.primary_artists.length ? ' feat. ' : 'Featuring '}<ArtistList list={s.featured_artists} /></span>}</p>
-            <div className="mt-5"><Facts items={[
+            <div className="mt-2.5 sm:mt-5"><Facts items={[
               { label: 'Released', value: fmtDate(s.date, s.precision, { long: true }) },
               { label: 'Appears on', value: releases.length ? releases.map((x, i) => <span key={x.id}>{i > 0 && ', '}<WorkName w={x} /></span>) : null },
               { label: 'Producers', value: s.producers.length ? <ArtistList list={s.producers} /> : null },

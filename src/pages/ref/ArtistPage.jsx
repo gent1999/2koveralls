@@ -82,27 +82,27 @@ function Profile({ d }) {
   return (
     <div className="bg-ink text-bone">
       <PageMeta title={`${a.name} | Career Stats, Discography & Charts`} path={`/artists/${a.slug}`} description={desc} image={a.image?.url} type="profile" jsonLd={ld} noindex={a.indexable === false} />
-      <div className={`${WRAP} pt-4`}>
+      <div className={`${WRAP} pt-3 sm:pt-4`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Artists', to: '/artists' }, { label: a.name }]} />
       </div>
 
       {/* HEADER */}
-      <header id="overview" className={`${WRAP} scroll-mt-[calc(var(--hdr,56px)+56px)] pt-3`}>
-        <div className="grid gap-5 sm:grid-cols-[150px_1fr] lg:grid-cols-[180px_1fr_280px]">
-          <figure className="w-32 sm:w-full">
+      <header id="overview" className={`${WRAP} scroll-mt-[calc(var(--hdr,56px)+56px)] pt-2 sm:pt-3`}>
+        <div className="grid grid-cols-[84px_1fr] gap-x-3 gap-y-3 sm:grid-cols-[150px_1fr] sm:gap-5 lg:grid-cols-[180px_1fr_280px]">
+          <figure className="w-full">
             <Portrait image={a.image} name={a.name} eager className="aspect-[4/5] w-full" />
             <PortraitCredit image={a.image} />
           </figure>
           <div className="min-w-0">
             <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
               <div className="min-w-0">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">{KIND[a.kind] || 'Artist'}{a.career_status && a.career_status !== 'unknown' ? ` · ${CAREER_STATUS[a.career_status]}` : ''}</p>
-                <h1 className="mt-0.5 text-[clamp(1.9rem,3.8vw,3rem)] font-extrabold leading-[1.05] tracking-tight text-bone">{a.name}</h1>
+                <p className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-brand sm:text-[12px]">{KIND[a.kind] || 'Artist'}{a.career_status && a.career_status !== 'unknown' ? ` · ${CAREER_STATUS[a.career_status]}` : ''}</p>
+                <h1 className="mt-0.5 text-[24px] font-extrabold sm:text-[clamp(1.9rem,3.8vw,3rem)] leading-[1.05] tracking-tight text-bone">{a.name}</h1>
                 {a.real_name && <p className="mt-1 text-sm text-bone-dim">{a.kind === 'person' ? 'Born ' : ''}<span className="text-bone">{a.real_name}</span></p>}
               </div>
               <AffiliationLogos list={a.current_affiliations} size={44} className="pt-1" />
             </div>
-            <div className="mt-3">
+            <div className="mt-2 sm:mt-3">
               <Facts items={[
                 { label: a.kind === 'person' ? 'Born' : 'Formed', value: a.kind === 'person' ? born : null },
                 { label: 'Died', value: a.death_date ? fmtDate(a.death_date, null, { long: true }) : null },
@@ -126,7 +126,7 @@ function Profile({ d }) {
               {!pub.includes('info') && <Note className="mt-3">Biographical details are not researched yet.</Note>}
             </div>
           </div>
-          <aside className="space-y-2.5 sm:col-span-2 lg:col-span-1">
+          <aside className="col-span-2 space-y-2.5 lg:col-span-1">
             {calc ? (
               <a href="#breakdown" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); openTab('breakdown'); }}
                 className="group flex items-center justify-between rounded-[4px] border border-ink-line bg-ink-soft px-4 py-3 hover:border-brand">
@@ -156,7 +156,7 @@ function Profile({ d }) {
 
       <SectionNav items={nav} active={tab} onPick={openTab} />
 
-      <main className={`${WRAP} pb-6 ${tab === 'overview' ? 'pt-5' : 'pt-4'}`}>
+      <main className={`${WRAP} pb-6 ${tab === 'overview' ? 'pt-3 sm:pt-5' : 'pt-3 sm:pt-4'}`}>
         {tab === 'overview' ? <ArtistOverview d={d} open={openTab} /> : (
           <div key={`${tab}:${loc.key}`}>
             <a href={`/artists/${a.slug}`} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); openTab('overview'); }}

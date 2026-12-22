@@ -15,10 +15,10 @@ export function LabelsIndex() {
   return (
     <div className="bg-ink text-bone">
       <PageMeta title="Record Labels" path="/labels" description="Hip-hop record labels in the 2K Overalls reference database: rosters, affiliation history and releases." />
-      <div className={`${WRAP} py-8`}>
+      <div className={`${WRAP} py-4 sm:py-8`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Labels' }]} />
         <div className="mt-3 flex flex-wrap items-end justify-between gap-4 border-b-2 border-bone/90 pb-3">
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Labels</h1>
+          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight sm:text-5xl">Labels</h1>
           <p className="text-sm text-bone-dim">{data ? `${data.total} labels` : ' '}</p>
         </div>
         <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Search labels…" aria-label="Search labels"

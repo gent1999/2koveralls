@@ -38,10 +38,10 @@ export default function Artists() {
   return (
     <div className="bg-ink text-bone">
       <PageMeta title="Artists" path="/artists" description="Browse hip-hop artists in the 2K Overalls reference database: career statistics, discographies, chart history and certifications." />
-      <div className={`${WRAP} py-8`}>
+      <div className={`${WRAP} py-4 sm:py-8`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Artists' }]} />
         <div className="mt-3 flex flex-wrap items-end justify-between gap-4 border-b-2 border-bone/90 pb-3">
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Artists</h1>
+          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight sm:text-5xl">Artists</h1>
           <p className="text-sm text-bone-dim">{data ? `${data.total.toLocaleString('en-US')} ${data.total === 1 ? 'artist' : 'artists'}` : ' '}</p>
         </div>
 
@@ -71,7 +71,7 @@ export default function Artists() {
         </div>
 
         <div className="mt-6">
-          {!data ? <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">{Array.from({ length: 12 }).map((_, i) => <div key={i} className="aspect-[4/5] animate-pulse bg-ink-soft" />)}</div>
+          {!data ? <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">{Array.from({ length: 12 }).map((_, i) => <div key={i} className="aspect-[4/5] animate-pulse bg-ink-soft" />)}</div>
             : !data.artists.length ? <Empty>No artist profiles match these filters.</Empty>
               : view === 'list' ? (
                 <DataTable rowKey={(a) => a.id} rows={data.artists} defaultSort={null} columns={[
@@ -87,12 +87,12 @@ export default function Artists() {
                   { key: 'updated', label: 'Updated', align: 'right', sort: (a) => a.updated_at, firstDir: 'desc', render: (a) => (a.updated_at ? fmtDate(a.updated_at.slice(0, 10), 'day') : '—') },
                 ]} />
               ) : (
-                <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6">
+                <div className="grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-4 sm:gap-x-4 sm:gap-y-6 lg:grid-cols-6">
                   {data.artists.map((a) => (
                     <Link key={a.id} to={`/artists/${a.slug}`} className="group block">
                       <Portrait image={a.image} name={a.name} className="aspect-[4/5] w-full" />
-                      <p className="mt-2 truncate text-[15px] font-semibold leading-tight text-bone group-hover:text-brand">{a.name}</p>
-                      <p className="truncate text-xs text-bone-dim">{[yearsActive(a), a.hometown?.split(',')[0]].filter(Boolean).join(' · ') || KIND[a.kind]}</p>
+                      <p className="mt-1 truncate text-[12px] font-semibold leading-tight text-bone group-hover:text-brand sm:mt-2 sm:text-[15px]">{a.name}</p>
+                      <p className="truncate text-[10px] text-bone-dim sm:text-xs">{[yearsActive(a), a.hometown?.split(',')[0]].filter(Boolean).join(' · ') || KIND[a.kind]}</p>
                     </Link>
                   ))}
                 </div>

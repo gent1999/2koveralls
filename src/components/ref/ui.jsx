@@ -13,7 +13,7 @@ import betLogo from '../../assets/badges/web/bet.webp';
 
 // ── Layout ──────────────────────────────────────────────────────────────────
 // Content beside the sidebar: wide, with comfortable gutters.
-export const WRAP = 'mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-8';
+export const WRAP = 'mx-auto w-full max-w-[1680px] px-3 sm:px-6 lg:px-8';
 
 export function PageMeta({ title, description, path, image, type = 'website', jsonLd, noindex = false }) {
   const url = `${SITE}${path}`;
@@ -45,7 +45,7 @@ export function Breadcrumbs({ items }) {
     itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.label, ...(it.to ? { item: `${SITE}${it.to}` } : {}) })),
   };
   return (
-    <nav aria-label="Breadcrumb" className="text-[13px] text-bone-dim">
+    <nav aria-label="Breadcrumb" className="text-[11.5px] text-bone-dim sm:text-[13px]">
       <Helmet><script type="application/ld+json">{JSON.stringify(ld)}</script></Helmet>
       <ol className="flex flex-wrap items-center gap-1.5">
         {items.map((it, i) => (
@@ -166,14 +166,14 @@ export function Cover({ url, title, type, className = '', eager = false, sizes =
   return (
     <div className={`relative flex aspect-square w-full flex-col justify-between overflow-hidden border border-ink-line bg-[#141414] p-[8%] ${className}`} role="img" aria-label={`${title} (no artwork)`}>
       <span className="absolute right-0 top-0 h-[14%] w-[14%] bg-brand" aria-hidden />
-      <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-bone-dim">{type ? releaseType(type) : 'Release'}</span>
-      <span className="line-clamp-4 font-display text-[clamp(0.8rem,12cqw,1.6rem)] uppercase leading-[0.95] text-bone/85 [container-type:inline-size]">{title}</span>
+      <span className="text-[8.5px] font-semibold uppercase tracking-[0.06em] text-bone-dim sm:text-[11.5px]">{type ? releaseType(type) : 'Release'}</span>
+      <span className="line-clamp-4 font-display text-[clamp(0.7rem,4vw,1.6rem)] uppercase leading-[0.95] text-bone/85 [container-type:inline-size]">{title}</span>
     </div>
   );
 }
 
 /** Small artwork thumbnail for table rows (250 px variant); a quiet placeholder when missing or broken. */
-export function Thumb({ url, className = 'h-8 w-8' }) {
+export function Thumb({ url, className = 'h-6 w-6 sm:h-8 sm:w-8' }) {
   const [broken, setBroken] = useState(null);
   if (!url || broken === url) return <span className={`${className} shrink-0 rounded-[2px] border border-ink-line bg-[#141414]`} aria-hidden />;
   return <img src={coverVariant(url, 'thumb')} alt="" loading="lazy" decoding="async" width="64" height="64" onError={() => setBroken(url)}
@@ -331,7 +331,7 @@ export function DataTable({ columns, rows, defaultSort, defaultDir = 'asc', empt
   return (
     <>
     <div className="ref-table-wrap overflow-x-auto border border-ink-line">
-      <table className="w-full border-collapse text-[13px] tabular-nums">
+      <table className="w-full border-collapse text-[11.5px] tabular-nums sm:text-[13px]">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>
           <tr className="border-b border-ink-line bg-[#151515]">
@@ -339,7 +339,7 @@ export function DataTable({ columns, rows, defaultSort, defaultDir = 'asc', empt
               const active = sort.key === c.key;
               return (
                 <th key={c.key} scope="col" aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
-                  className={`${align(c)} ${i === 0 ? 'sticky left-0 z-10 bg-[#151515]' : ''} ${c.hideSm ? 'hidden md:table-cell' : ''} whitespace-nowrap px-2.5 py-2 text-[11.5px] font-semibold uppercase tracking-[0.06em] ${active ? 'text-brand' : 'text-bone-dim'}`}>
+                  className={`${align(c)} ${i === 0 ? 'sticky left-0 z-10 bg-[#151515]' : ''} ${c.hideSm ? 'hidden md:table-cell' : ''} whitespace-nowrap px-1.5 py-1.5 text-[9.5px] font-semibold uppercase tracking-[0.05em] sm:px-2.5 sm:py-2 sm:text-[11.5px] sm:tracking-[0.06em] ${active ? 'text-brand' : 'text-bone-dim'}`}>
                   {c.sort ? (
                     <button type="button" onClick={() => setSort({ key: c.key, dir: active && sort.dir === 'asc' ? 'desc' : active ? 'asc' : (c.firstDir || 'asc') })}
                       className={`inline-flex items-center gap-1 uppercase hover:text-bone ${active ? 'border-b border-brand' : ''}`}>
@@ -356,7 +356,7 @@ export function DataTable({ columns, rows, defaultSort, defaultDir = 'asc', empt
           {shown.map((r, ri) => (
             <tr key={rowKey(r)} className={`group border-b border-ink-line/60 last:border-0 hover:bg-brand/[0.06] ${ri % 2 ? 'bg-[#0e0e0e]' : 'bg-ink'}`}>
               {columns.map((c, i) => (
-                <td key={c.key} className={`${align(c)} ${i === 0 ? `sticky left-0 z-[1] group-hover:bg-[#1c140e] ${ri % 2 ? 'bg-[#0e0e0e]' : 'bg-ink'}` : ''} ${c.hideSm ? 'hidden md:table-cell' : ''} ${dense ? 'py-1' : 'py-1.5'} px-2.5 align-top text-bone/90 ${c.className || ''}`}>
+                <td key={c.key} className={`${align(c)} ${i === 0 ? `sticky left-0 z-[1] group-hover:bg-[#1c140e] ${ri % 2 ? 'bg-[#0e0e0e]' : 'bg-ink'}` : ''} ${c.hideSm ? 'hidden md:table-cell' : ''} ${dense ? 'py-1' : 'py-1'} px-1.5 align-top sm:px-2.5 ${dense ? '' : 'sm:py-1.5'} text-bone/90 ${c.className || ''}`}>
                   {c.render ? c.render(r) : (r[c.key] ?? <span className="text-bone-dim/60">—</span>)}
                 </td>
               ))}
@@ -407,10 +407,10 @@ export function Facts({ items }) {
   const shown = items.filter((x) => x && x.value !== null && x.value !== undefined && x.value !== '' && !(Array.isArray(x.value) && !x.value.length));
   if (!shown.length) return null;
   return (
-    <dl className="grid grid-cols-1 gap-x-8 gap-y-1.5 text-sm sm:grid-cols-2">
+    <dl className="grid grid-cols-1 gap-x-8 gap-y-1 text-[12.5px] sm:grid-cols-2 sm:gap-y-1.5 sm:text-sm">
       {shown.map((x) => (
-        <div key={x.label} className={`flex gap-3${x.wide ? ' sm:col-span-2' : ''}`}>
-          <dt className="w-28 shrink-0 text-[12px] font-semibold uppercase tracking-[0.04em] text-bone-dim">{x.label}</dt>
+        <div key={x.label} className={`flex gap-2 sm:gap-3${x.wide ? ' sm:col-span-2' : ''}`}>
+          <dt className="w-[74px] shrink-0 text-[10px] font-semibold uppercase leading-[1.6] tracking-[0.04em] text-bone-dim sm:w-28 sm:text-[12px] sm:leading-normal">{x.label}</dt>
           <dd className="min-w-0 text-bone">{x.value}</dd>
         </div>
       ))}

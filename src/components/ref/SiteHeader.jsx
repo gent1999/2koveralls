@@ -24,13 +24,13 @@ export default function SiteHeader({ onMenu, menuOpen }) {
 
   return (
     <header ref={hdr} className="sticky top-0 z-50 border-b border-brand bg-ink/95 backdrop-blur supports-[backdrop-filter]:bg-ink/85">
-      <div className="flex h-14 items-center gap-3 px-3 sm:px-4 lg:gap-6 lg:px-5">
-        <button type="button" onClick={onMenu} className="-ml-1 p-2 text-bone hover:text-brand lg:hidden" aria-label="Open navigation" aria-expanded={!!menuOpen} aria-controls="site-drawer">
+      <div className="flex h-12 items-center gap-2 px-2 sm:h-14 sm:gap-3 sm:px-4 lg:gap-6 lg:px-5">
+        <button type="button" onClick={onMenu} className="p-1.5 text-bone hover:text-brand sm:-ml-1 sm:p-2 lg:hidden" aria-label="Open navigation" aria-expanded={!!menuOpen} aria-controls="site-drawer">
           <Menu className="h-5 w-5" strokeWidth={2} aria-hidden />
         </button>
-        <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="2K Overalls home">
-          <img src={icon} alt="" className="h-9 w-auto" width="31" height="36" />
-          <img src={logo} alt="2K Overalls" className="h-9 w-auto" width="185" height="36" />
+        <Link to="/" className="flex shrink-0 items-center gap-1.5 sm:gap-2" aria-label="2K Overalls home">
+          <img src={icon} alt="" className="h-7 w-auto sm:h-9" width="31" height="36" />
+          <img src={logo} alt="2K Overalls" className="h-7 w-auto sm:h-9" width="185" height="36" />
         </Link>
         <nav className="hidden items-center lg:flex" aria-label="Main">
           {PRIMARY_NAV.map((l) => <NavLink key={l.to} to={l.to} className={navCls}>{l.label}</NavLink>)}

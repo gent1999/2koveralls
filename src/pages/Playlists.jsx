@@ -24,7 +24,7 @@ export default function Playlists() {
       </Helmet>
 
       <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-        <h1 className="text-4xl font-extrabold tracking-tight text-bone sm:text-5xl">AUX</h1>
+        <h1 className="text-[26px] font-extrabold tracking-tight text-bone sm:text-5xl">AUX</h1>
         <p className="mt-2 text-sm text-bone-dim">What we're playing right now.</p>
 
         <div className="mt-8">

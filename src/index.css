@@ -12,6 +12,14 @@ body {
   background-color: #0a0a0a;
 }
 
+/* Phones: a compact, data-dense scale. Every rem-based size (text-sm, p-4, gap-3, ...) shrinks
+   with the root; px-based sizes are set per component. Desktop (640px and up) is unchanged. */
+@media (max-width: 639.98px) {
+  html { font-size: 87.5%; }
+  /* 16px keeps iOS Safari from zooming the page when a form field is focused */
+  input, select, textarea { font-size: 16px !important; }
+}
+
 /* Subtle grain texture — layer sparingly over dark sections, not the whole page */
 .grain {
   position: relative;

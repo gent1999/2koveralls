@@ -126,7 +126,7 @@ function OverallDetail() {
           </div>
 
           <div>
-            <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-bone sm:text-5xl">{overall.title}</h1>
+            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-bone sm:text-5xl">{overall.title}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-bone-dim">
               {overall.artist_tier && <TierBadge tier={overall.artist_tier} />}
               {overall.location && <span>{overall.location}</span>}

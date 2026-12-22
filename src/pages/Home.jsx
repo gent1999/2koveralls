@@ -33,12 +33,12 @@ const excerpt = (a, n = 180) => {
 
 function SectionHead({ id, icon: Icon, children, to, linkLabel }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-ink-line pb-2">
-      <h2 id={id} className="flex items-center gap-2 text-[15px] font-semibold text-bone">
+    <div className="flex items-center justify-between gap-4 border-b border-ink-line pb-1.5 sm:pb-2">
+      <h2 id={id} className="flex items-center gap-2 text-[13px] font-semibold text-bone sm:text-[15px]">
         {Icon && <Icon className="h-4 w-4 text-brand" strokeWidth={2} aria-hidden />}{children}
       </h2>
       {to && (
-        <Link to={to} className="group flex shrink-0 items-center gap-1 text-[13px] font-medium text-bone/70 hover:text-brand">
+        <Link to={to} className="group flex shrink-0 items-center gap-1 text-[11.5px] font-medium text-bone/70 hover:text-brand sm:text-[13px]">
           {linkLabel}<ArrowRight className="h-3.5 w-3.5 text-brand transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Link>
       )}
@@ -86,41 +86,41 @@ export default function Home() {
     <div className="bg-ink text-bone">
       <PageMeta path="/" description="The hip-hop reference database and publication. Artist career statistics, discographies, chart history, certifications, awards and articles." jsonLd={ld} />
 
-      <div className="grid gap-10 px-4 py-6 sm:px-6 lg:px-8 xl:grid-cols-2 xl:gap-8 xl:py-7 2xl:gap-10">
+      <div className="grid gap-5 px-3 py-3 sm:gap-10 sm:px-6 sm:py-6 lg:px-8 xl:grid-cols-2 xl:gap-8 xl:py-7 2xl:gap-10">
         {/* ── LEFT: the database ── */}
         <section className="flex min-w-0 flex-col" aria-labelledby="home-db">
           {/* the page's heading stays for screen readers and search engines; the search is the visible lead */}
           <h1 id="home-db" className="sr-only">2K Overalls, the hip hop database and publication</h1>
-          <div className="relative z-30 pt-1">
+          <div className="relative z-30 sm:pt-1">
             <GlobalSearch size="hero" placeholder="Search artists, albums, songs, labels, articles..." />
           </div>
 
-          <div className="mt-7"><SectionHead id="home-artists" to="/artists" linkLabel="View all artists">Featured artists</SectionHead></div>
-          <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-4 min-[480px]:grid-cols-3 sm:grid-cols-5" aria-labelledby="home-artists">
-            {!data ? Array.from({ length: 10 }).map((_, i) => <li key={i}><div className="aspect-[4/5] animate-pulse bg-ink-raised" /><div className="mt-2 h-3.5 w-3/4 animate-pulse bg-ink-raised" /></li>)
+          <div className="mt-4 sm:mt-7"><SectionHead id="home-artists" to="/artists" linkLabel="View all artists">Featured artists</SectionHead></div>
+          <ul className="mt-2 grid grid-cols-5 gap-x-1.5 gap-y-2.5 sm:mt-3 sm:gap-x-3 sm:gap-y-4" aria-labelledby="home-artists">
+            {!data ? Array.from({ length: 10 }).map((_, i) => <li key={i}><div className="aspect-[4/5] animate-pulse bg-ink-raised" /><div className="mt-1 h-2.5 w-3/4 animate-pulse bg-ink-raised sm:mt-2 sm:h-3.5" /></li>)
               : artists.map((a) => <li key={a.id} className="min-w-0"><ArtistCard a={a} /></li>)}
           </ul>
-          {data && !artists.length && <p className="mt-3 text-sm text-bone-dim">Artist profiles appear here as research is added.</p>}
+          {data && !artists.length && <p className="mt-2 text-sm text-bone-dim">Artist profiles appear here as research is added.</p>}
 
           {/* database overview (public records, live from Server2K) */}
-          <div className="mt-6 xl:mt-auto xl:pt-6">
+          <div className="mt-4 sm:mt-6 xl:mt-auto xl:pt-6">
             <SectionHead id="home-overview" icon={Database}>Database overview</SectionHead>
-            <dl className="mt-3 grid grid-cols-2 border border-ink-line bg-ink-soft sm:grid-cols-5" aria-labelledby="home-overview">
+            <dl className="mt-2 grid grid-cols-5 border border-ink-line bg-ink-soft sm:mt-3" aria-labelledby="home-overview">
               {COUNTERS.map((c, i) => {
                 const v = data?.counters?.[c.key];
                 const inner = (
                   <>
-                    <dt className="truncate text-[12.5px] font-medium text-bone/70 2xl:text-[13px]">{c.label}</dt>
-                    <dd className="mb-1.5 text-[26px] font-bold leading-none tracking-tight text-brand tabular-nums">{data ? (v != null ? num(v) : '—') : <span className="inline-block h-6 w-12 animate-pulse bg-ink-raised" />}</dd>
+                    <dt className="truncate text-[9px] font-medium text-bone/70 sm:text-[12.5px] 2xl:text-[13px]">{c.label}</dt>
+                    <dd className="mb-1 text-[15px] font-bold leading-none tracking-tight text-brand tabular-nums min-[400px]:text-[17px] sm:mb-1.5 sm:text-[26px]">{data ? (v != null ? num(v) : '—') : <span className="inline-block h-4 w-8 animate-pulse bg-ink-raised sm:h-6 sm:w-12" />}</dd>
                     {/* logo row: reserved in every cell so the numbers line up */}
-                    <span className="mb-2 flex h-5 items-center" aria-hidden>
-                      {c.logo && <img src={c.logo} alt="" width="20" height="20" className="h-5 w-5 invert mix-blend-screen" />}
-                      {c.discs && c.discs.map(([name, src], j) => <img key={name} src={src} alt="" width="20" height="20" className={`relative h-5 w-5 rounded-full drop-shadow-[1px_0_1px_rgba(0,0,0,0.6)] ${j ? '-ml-2.5' : ''}`} style={{ zIndex: j }} />)}
+                    <span className="mb-1 flex h-3.5 items-center sm:mb-2 sm:h-5" aria-hidden>
+                      {c.logo && <img src={c.logo} alt="" width="20" height="20" className="h-3.5 w-3.5 invert mix-blend-screen sm:h-5 sm:w-5" />}
+                      {c.discs && c.discs.map(([name, src], j) => <img key={name} src={src} alt="" width="20" height="20" className={`relative h-3.5 w-3.5 rounded-full drop-shadow-[1px_0_1px_rgba(0,0,0,0.6)] sm:h-5 sm:w-5 ${j ? '-ml-2 sm:-ml-2.5' : ''}`} style={{ zIndex: j }} />)}
                     </span>
                   </>
                 );
                 return (
-                  <div key={c.key} className={`min-w-0 border-ink-line px-3 py-3 2xl:px-3.5 ${i ? 'sm:border-l' : ''} ${i < 4 ? 'border-b sm:border-b-0' : 'col-span-2 sm:col-span-1'} ${i % 2 ? 'border-l' : ''}`}>
+                  <div key={c.key} className={`min-w-0 border-ink-line px-1.5 py-2 sm:px-3 sm:py-3 2xl:px-3.5 ${i ? 'border-l' : ''}`}>
                     {c.to ? <Link to={c.to} className="flex flex-col-reverse hover:[&_dd]:text-bone">{inner}</Link> : <div className="flex flex-col-reverse">{inner}</div>}
                   </div>
                 );
@@ -150,13 +150,14 @@ function ArtistCard({ a }) {
   const meta = [yearsActive(a), a.releases ? `${num(a.releases)} release${a.releases === 1 ? '' : 's'}` : null].filter(Boolean);
   return (
     <Link to={`/artists/${a.slug}`} className="group block">
-      <Portrait image={a.image} name={a.name} className="aspect-[4/5] w-full transition-opacity group-hover:opacity-90" sizes="(min-width: 1280px) 10vw, (min-width: 640px) 18vw, 45vw" />
-      <div className="mt-2 flex items-start gap-1">
+      <Portrait image={a.image} name={a.name} className="aspect-[4/5] w-full transition-opacity group-hover:opacity-90" sizes="(min-width: 1280px) 10vw, 18vw" />
+      <div className="mt-1 flex items-start gap-1 sm:mt-2">
         <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 text-[14px] font-semibold leading-snug text-bone group-hover:text-brand">{a.name}</p>
-          {meta.map((m) => <p key={m} className="truncate text-[12px] leading-snug text-bone/60">{m}</p>)}
+          <p className="truncate text-[10.5px] font-semibold leading-tight text-bone group-hover:text-brand sm:line-clamp-2 sm:whitespace-normal sm:text-[14px] sm:leading-snug">{a.name}</p>
+          {/* phones: the release count only (years active from 640px) */}
+          {meta.map((m, i) => <p key={m} className={`truncate text-[9.5px] leading-tight text-bone/60 sm:text-[12px] sm:leading-snug ${i < meta.length - 1 ? 'hidden sm:block' : ''}`}>{m}</p>)}
         </div>
-        <ArrowRight className="mt-[3px] h-3.5 w-3.5 shrink-0 text-brand transition-transform group-hover:translate-x-0.5" strokeWidth={2.25} aria-hidden />
+        <ArrowRight className="mt-[3px] hidden h-3.5 w-3.5 shrink-0 text-brand sm:block transition-transform group-hover:translate-x-0.5" strokeWidth={2.25} aria-hidden />
       </div>
     </Link>
   );
@@ -165,13 +166,13 @@ function ArtistCard({ a }) {
 function FeaturedArticle({ a, isFeatured }) {
   const img = a.image_url || a.thumbnail_url;
   return (
-    <Link to={generateNewsUrl(a.id, a.title)} className="group relative flex min-h-[380px] flex-1 flex-col justify-between overflow-hidden border border-ink-line bg-ink-soft sm:min-h-[460px]">
+    <Link to={generateNewsUrl(a.id, a.title)} className="group relative flex min-h-[230px] flex-1 flex-col justify-between overflow-hidden border border-ink-line bg-ink-soft sm:min-h-[460px]">
       {img && <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover transition-opacity group-hover:opacity-90" fetchPriority="high" decoding="async" />}
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/5" aria-hidden />
-      <p className="relative m-4 self-start bg-brand px-2 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-ink">{isFeatured ? 'Featured article' : 'Latest article'}</p>
-      <div className="relative p-5 sm:p-7">
-        <h2 className="max-w-3xl text-[clamp(1.5rem,2.3vw,2.25rem)] font-bold leading-[1.15] tracking-tight text-bone group-hover:text-brand">{a.title}</h2>
-        {excerpt(a) && <p className="mt-3 line-clamp-3 max-w-2xl text-[15px] leading-relaxed text-bone/80">{excerpt(a)}</p>}
+      <p className="relative m-3 self-start bg-brand px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-ink sm:m-4 sm:px-2 sm:py-1 sm:text-[11px]">{isFeatured ? 'Featured article' : 'Latest article'}</p>
+      <div className="relative p-3.5 sm:p-7">
+        <h2 className="max-w-3xl text-[19px] font-bold leading-[1.2] tracking-tight text-bone group-hover:text-brand sm:text-[clamp(1.5rem,2.3vw,2.25rem)] sm:leading-[1.15]">{a.title}</h2>
+        {excerpt(a) && <p className="mt-2 line-clamp-2 max-w-2xl text-[13px] leading-relaxed text-bone/80 sm:mt-3 sm:line-clamp-3 sm:text-[15px]">{excerpt(a)}</p>}
         <p className="mt-3 text-[13px] text-bone/65">
           {[a.author ? <span key="a">By <span className="font-semibold text-bone/90">{a.author}</span></span> : null, dateOf(a)].filter(Boolean).reduce((acc, x, i) => (i ? [...acc, ' · ', x] : [x]), [])}
         </p>

@@ -18,8 +18,8 @@ const SIZE = 44;
 /** A logo (chart or publication), fitted inside the same 44px-high slot as the discs (aspect kept). */
 function ChartLogo({ src }) {
   return (
-    <span className="flex h-11 w-full items-center justify-center" aria-hidden>
-      <img src={src} alt="" decoding="async" draggable="false" className="block h-auto max-h-[34px] w-auto max-w-[92%] object-contain" />
+    <span className="flex h-8 w-full items-center justify-center sm:h-11" aria-hidden>
+      <img src={src} alt="" decoding="async" draggable="false" className="block h-auto max-h-[24px] w-auto max-w-[92%] object-contain sm:max-h-[34px]" />
     </span>
   );
 }
@@ -40,17 +40,17 @@ export default function ArtistBadges({ stats, records, onOpen }) {
   if (!badges.length) return null;
   return (
     <section aria-labelledby="artist-badges" className="frame bg-ink-soft">
-      <h2 id="artist-badges" className="flex items-baseline gap-2 px-3.5 pt-2.5 text-[15px] font-bold leading-tight tracking-tight text-bone">
+      <h2 id="artist-badges" className="flex items-baseline gap-2 px-2.5 pt-2 text-[13px] font-bold sm:px-3.5 sm:pt-2.5 sm:text-[15px] leading-tight tracking-tight text-bone">
         <span className="inline-block h-3.5 w-1 shrink-0 translate-y-0.5 bg-brand" aria-hidden />Badges
       </h2>
-      <ul className="grid grid-cols-3 gap-1 sm:gap-2 px-3.5 pb-3 pt-2.5 sm:grid-cols-[repeat(auto-fill,minmax(128px,1fr))]">
+      <ul className="grid grid-cols-4 gap-1 px-2 pb-2 pt-1.5 sm:grid-cols-[repeat(auto-fill,minmax(128px,1fr))] sm:gap-2 sm:px-3.5 sm:pb-3 sm:pt-2.5">
         {badges.map((b) => (
           <li key={b.key} className="min-w-0">
             <a href={`#${b.tab}`} title={b.tip}
               onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); onOpen(b.tab, b.sort ? { sort: b.sort } : undefined); }}
-              className="badge-tile group flex h-full flex-col items-center gap-1.5 px-0 pb-2 pt-2.5 text-center sm:px-1.5">
+              className="badge-tile group flex h-full flex-col items-center gap-1 px-0 pb-1.5 pt-1.5 text-center sm:gap-1.5 sm:px-1.5 sm:pb-2 sm:pt-2.5">
               {GRAPHIC[b.graphic]()}
-              <span className="block text-[10.5px] font-semibold leading-tight text-bone group-hover:text-brand min-[380px]:text-[11px] sm:text-[11.5px]">
+              <span className="block text-[9.5px] font-semibold leading-tight text-bone group-hover:text-brand sm:text-[11.5px]">
                 {b.kicker && <span className="block">{b.kicker}</span>}{b.kicker ? <span className="sr-only"> </span> : null}{b.label}
               </span>
               <span className="sr-only">: {b.tip}</span>

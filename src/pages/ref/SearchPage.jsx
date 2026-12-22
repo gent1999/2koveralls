@@ -19,9 +19,9 @@ export default function SearchPage() {
   return (
     <div className="bg-ink text-bone">
       <PageMeta title={q ? `Search: ${q}` : 'Search'} path="/search" noindex />
-      <div className={`${WRAP} py-8`}>
+      <div className={`${WRAP} py-4 sm:py-8`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Search' }]} />
-        <h1 className="mt-3 text-4xl font-extrabold leading-tight tracking-tight">{q ? <>Results for <span className="text-brand">“{q}”</span></> : 'Search'}</h1>
+        <h1 className="mt-3 text-[26px] font-extrabold leading-tight tracking-tight sm:text-4xl sm:leading-tight">{q ? <>Results for <span className="text-brand">“{q}”</span></> : 'Search'}</h1>
         <div className="mt-5 max-w-2xl"><GlobalSearch size="lg" /></div>
         <div className="mt-8 space-y-10">
           {res === undefined && <p className="text-sm text-bone-dim">Searching…</p>}

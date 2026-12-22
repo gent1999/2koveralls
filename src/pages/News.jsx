@@ -37,7 +37,7 @@ function News() {
       </Helmet>
 
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-        <h1 className="text-4xl font-extrabold tracking-tight text-bone sm:text-5xl">Articles</h1>
+        <h1 className="text-[26px] font-extrabold tracking-tight text-bone sm:text-5xl">Articles</h1>
         <p className="mt-2 text-sm text-bone-dim">News, rating updates, and rap culture coverage.</p>
 
         {loading ? (

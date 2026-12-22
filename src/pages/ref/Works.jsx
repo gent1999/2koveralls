@@ -27,7 +27,7 @@ function Head({ title, crumbs, total, noun }) {
     <>
       <Breadcrumbs items={crumbs} />
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4 border-b-2 border-bone/90 pb-3">
-        <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">{title}</h1>
+        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight sm:text-5xl">{title}</h1>
         <p className="text-sm text-bone-dim">{total !== undefined ? `${total.toLocaleString('en-US')} ${noun}` : ' '}</p>
       </div>
     </>
@@ -46,7 +46,7 @@ export function Albums() {
   return (
     <div className="bg-ink text-bone">
       <PageMeta title="Albums, Mixtapes & EPs" path="/albums" description="Hip-hop albums, mixtapes and EPs in the 2K Overalls reference database, with chart peaks and certifications." />
-      <div className={`${WRAP} py-8`}>
+      <div className={`${WRAP} py-4 sm:py-8`}>
         <Head title="Albums" crumbs={[{ label: 'Home', to: '/' }, { label: 'Albums' }]} total={data?.total} noun="releases" />
         <div className="mt-5 grid gap-3 lg:grid-cols-[1fr_auto]">
           <SearchBox params={params} set={set} placeholder="Search releases…" />
@@ -69,7 +69,7 @@ export function Albums() {
         </div>
         <div className="mt-3"><AlphaNav active={params.get('letter') || ''} onPick={(l) => set({ letter: l })} /></div>
         <div className="mt-6">
-          {!data ? <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">{Array.from({ length: 12 }).map((_, i) => <div key={i} className="aspect-square animate-pulse bg-ink-soft" />)}</div>
+          {!data ? <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">{Array.from({ length: 12 }).map((_, i) => <div key={i} className="aspect-square animate-pulse bg-ink-soft" />)}</div>
             : !data.releases.length ? <Empty>No releases match.</Empty>
               : view === 'list' ? (
                 <DataTable rows={data.releases} defaultSort={null} columns={[
@@ -80,13 +80,13 @@ export function Albums() {
                   { key: 'added', label: 'Added', sort: (r) => r.added_at, firstDir: 'desc', render: (r) => fmtDate(r.added_at?.slice(0, 10), 'day'), hideSm: true },
                 ]} />
               ) : (
-                <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6">
+                <div className="grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-4 sm:gap-x-4 sm:gap-y-6 lg:grid-cols-6">
                   {data.releases.map((r) => (
                     <div key={r.id}>
                       <Link to={`/albums/${r.slug}`} className="group block"><Cover url={r.cover_url} title={r.title} type={r.release_type} className="group-hover:opacity-80" />
-                        <p className="mt-2 line-clamp-2 text-sm font-semibold leading-snug text-bone group-hover:text-brand">{r.title}</p></Link>
-                      <p className="mt-0.5 truncate text-xs text-bone-dim"><ArtistList list={r.primary_artists} max={2} /></p>
-                      <p className="mt-1 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-bone-dim/80">{[yearOf(r.date), releaseType(r.release_type)].filter(Boolean).join(' · ')}</p>
+                        <p className="mt-1 line-clamp-2 text-[11.5px] font-semibold leading-snug text-bone group-hover:text-brand sm:mt-2 sm:text-sm">{r.title}</p></Link>
+                      <p className="mt-0.5 truncate text-[10px] text-bone-dim sm:text-xs"><ArtistList list={r.primary_artists} max={2} /></p>
+                      <p className="mt-0.5 truncate text-[9px] font-semibold uppercase tracking-[0.04em] text-bone-dim/80 sm:mt-1 sm:text-[11.5px] sm:tracking-[0.06em]">{[yearOf(r.date), releaseType(r.release_type)].filter(Boolean).join(' · ')}</p>
                     </div>
                   ))}
                 </div>
@@ -108,7 +108,7 @@ export function Songs() {
   return (
     <div className="bg-ink text-bone">
       <PageMeta title="Songs" path="/songs" description="Hip-hop songs in the 2K Overalls reference database: credits, Billboard Hot 100 runs and RIAA certifications." />
-      <div className={`${WRAP} py-8`}>
+      <div className={`${WRAP} py-4 sm:py-8`}>
         <Head title="Songs" crumbs={[{ label: 'Home', to: '/' }, { label: 'Songs' }]} total={data?.total} noun="songs" />
         <div className="mt-5"><SearchBox params={params} set={set} placeholder="Search songs…" /></div>
         <div className="mt-3"><AlphaNav active={params.get('letter') || ''} onPick={(l) => set({ letter: l })} /></div>
