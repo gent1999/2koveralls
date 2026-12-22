@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import logo from '../assets/logo_2koveralls.png';
+import logo from '../assets/2koveralls_logo_web.webp';
 
 const COLUMNS = [
   { title: 'Database', links: [
@@ -23,8 +23,7 @@ export default function Footer() {
         <div className="grid gap-10 lg:grid-cols-[1.3fr_3fr]">
           <div>
             <Link to="/" className="flex items-center gap-2.5" aria-label="2K Overalls home">
-              <img src={logo} alt="" className="h-9 w-auto" width="36" height="36" loading="lazy" />
-              <span className="font-display text-2xl uppercase leading-none text-bone">2K Overalls</span>
+              <img src={logo} alt="2K Overalls" className="h-14 w-auto" width="168" height="56" loading="lazy" />
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-bone-dim">
               The hip-hop reference database: career statistics, discographies, chart history, certifications and awards — researched and sourced.

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu } from 'lucide-react';
-import logo from '../../assets/logo_2koveralls.png';
+import logo from '../../assets/2koveralls_logo_web.webp';
 import GlobalSearch from './GlobalSearch';
 import { PRIMARY_NAV } from './siteNav';
 
@@ -25,8 +25,7 @@ export default function SiteHeader({ onMenu, menuOpen }) {
           <Menu className="h-5 w-5" strokeWidth={2} aria-hidden />
         </button>
         <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="2K Overalls home">
-          <img src={logo} alt="" className="h-8 w-auto" width="32" height="32" />
-          <span className="whitespace-nowrap font-display text-[22px] uppercase leading-none tracking-wide text-bone">2K Overalls</span>
+          <img src={logo} alt="2K Overalls" className="h-11 w-auto" width="132" height="44" />
         </Link>
         <nav className="hidden items-center lg:flex" aria-label="Main">
           {PRIMARY_NAV.map((l) => <NavLink key={l.to} to={l.to} className={navCls}>{l.label}</NavLink>)}

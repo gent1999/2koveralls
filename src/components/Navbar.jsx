@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import logo from '../assets/logo_2koveralls.png';
+import logo from '../assets/2koveralls_logo_web.webp';
 import { generateNewsUrl } from '../utils/slugify';
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -116,8 +116,7 @@ export default function Navbar() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-4">
           <Link to="/" className="flex flex-shrink-0 items-center gap-2">
-            <img src={logo} alt="2K Overalls" className="h-9 md:h-10" />
-            <span className="font-display text-lg uppercase tracking-wide text-bone sm:text-xl">2K Overalls</span>
+            <img src={logo} alt="2K Overalls" className="h-9 w-auto md:h-10" width="120" height="40" />
           </Link>
 
           <div className="hidden items-center gap-8 md:flex">

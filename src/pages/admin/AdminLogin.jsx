@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import logo from '../../assets/logo_2koveralls.png';
+import logo from '../../assets/2koveralls_logo_web.webp';
 
 function AdminLogin() {
   const [email, setEmail] = useState('');
@@ -49,7 +49,7 @@ function AdminLogin() {
     <div className="flex min-h-screen items-center justify-center bg-ink px-4 py-12">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center text-center">
-          <img src={logo} alt="2K Overalls" className="h-14 w-14 object-contain" />
+          <img src={logo} alt="2K Overalls" className="h-16 w-auto" width="192" height="64" />
           <h1 className="mt-4 font-display text-2xl uppercase tracking-wide text-bone">Command Center</h1>
           <p className="mt-1 text-sm text-bone-dim">Sign in to manage 2K Overalls</p>
         </div>

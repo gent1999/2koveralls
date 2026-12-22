@@ -7,6 +7,7 @@ import { PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import SiteHeader from './SiteHeader';
 import GlobalSearch from './GlobalSearch';
 import Footer from '../Footer';
+import logo from '../../assets/2koveralls_logo_web.webp';
 import { SIDEBAR, isActive } from './siteNav';
 
 const PREF = '2k.sidebar';
@@ -80,7 +81,7 @@ export default function PublicLayout({ children }) {
         <div id="site-drawer" role="dialog" aria-modal="true" aria-label="Navigation" inert={!drawer}
           className={`absolute inset-y-0 left-0 flex w-[290px] max-w-[85vw] flex-col border-r border-ink-line bg-[#0c0c0c] transition-transform duration-200 ${drawer ? 'translate-x-0' : '-translate-x-full'}`}>
           <div className="flex h-14 shrink-0 items-center justify-between border-b border-brand px-4">
-            <Link to="/" className="font-display text-[20px] uppercase leading-none tracking-wide text-bone">2K Overalls</Link>
+            <Link to="/" aria-label="2K Overalls home"><img src={logo} alt="2K Overalls" className="h-11 w-auto" width="132" height="44" /></Link>
             <button type="button" onClick={() => setDrawer(false)} className="-mr-2 p-2 text-bone hover:text-brand" aria-label="Close navigation"><X className="h-5 w-5" aria-hidden /></button>
           </div>
           <div className="border-b border-ink-line p-3"><GlobalSearch size="drawer" onNavigate={() => setDrawer(false)} /></div>

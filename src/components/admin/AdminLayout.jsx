@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from 'react-router-dom';
-import logo from '../../assets/logo_2koveralls.png';
+import logo from '../../assets/2koveralls_logo_web.webp';
 import { Icon } from './ui';
 
 // Each item's `match` decides whether it highlights for the current path —
@@ -39,9 +39,8 @@ function Sidebar({ admin, onLogout }) {
         onClick={() => navigate('/admin/dashboard')}
         className="mb-4 flex items-center gap-3 px-2 py-2 text-left transition-colors hover:bg-ink-soft"
       >
-        <img src={logo} alt="2K Overalls" className="h-8 w-8 object-contain" />
+        <img src={logo} alt="2K Overalls" className="h-9 w-auto" width="108" height="36" />
         <span>
-          <span className="block font-display text-sm uppercase tracking-wide text-bone">2K Overalls</span>
           <span className="block text-[11px] font-medium uppercase tracking-wider text-brand">Command Center</span>
         </span>
       </button>
