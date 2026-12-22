@@ -17,8 +17,8 @@ export default function SiteHeader({ onMenu, menuOpen }) {
   }, []);
   // the homepage has its own large search: no second one in the header there
   const home = useLocation().pathname === '/';
-  // Matches the wordmark: condensed uppercase (Anton) with the logo's orange bar under the current page.
-  const navCls = ({ isActive }) => `relative px-3 py-2 font-display text-[17px] uppercase leading-none tracking-[0.06em] transition-colors 2xl:px-3.5
+  // Bold uppercase (Inter 800) with the wordmark's orange bar under the current page.
+  const navCls = ({ isActive }) => `relative px-3 py-2 text-[13.5px] font-extrabold uppercase leading-none tracking-[0.08em] transition-colors 2xl:px-3.5
     after:absolute after:inset-x-3 after:-bottom-0.5 after:h-[4px] after:origin-left after:bg-brand after:transition-transform after:duration-200 2xl:after:inset-x-3.5
     ${isActive ? 'text-bone after:scale-x-100' : 'text-bone/55 after:scale-x-0 hover:text-bone hover:after:scale-x-100'}`;
 
