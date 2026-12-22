@@ -119,14 +119,14 @@ export default function GlobalSearch({ size = 'md', placeholder = 'Search artist
   const hero = size === 'hero';
   const big = size === 'lg';
   const showList = open && q.trim().length >= 2 && (res || loading || failed);
-  const spinner = loading && <span className={`absolute top-1/2 -translate-y-1/2 animate-spin rounded-full border-2 border-bone/20 border-t-bone/80 ${hero ? 'right-5 h-4 w-4' : 'right-3 h-3.5 w-3.5'}`} aria-hidden />;
+  const spinner = loading && <span className={`absolute top-1/2 -translate-y-1/2 animate-spin rounded-full border-2 ${hero ? 'border-black/15 border-t-black/70 right-5 h-4 w-4' : 'right-3 h-3.5 w-3.5'}`} aria-hidden />;
   let lastGroup = null;
   return (
     <div ref={box} className="relative w-full" role="search">
       <label className="sr-only" htmlFor={`gs-${size}`}>Search the database</label>
-      <div className={hero ? 'hs relative h-10 rounded-full sm:h-14' : 'relative'}>
-        {hero && <SearchGlow />}
-        <svg className={`pointer-events-none absolute top-1/2 z-[1] -translate-y-1/2 ${hero ? 'left-4 h-4 w-4 text-bone sm:left-5 sm:h-5 sm:w-5' : `text-bone-dim ${big ? 'left-4 h-5 w-5' : 'left-3 h-4 w-4'}`}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+      <div className={hero ? 'relative h-10 bg-white sm:h-14' : 'relative'}>
+
+        <svg className={`pointer-events-none absolute top-1/2 z-[1] -translate-y-1/2 ${hero ? 'left-4 h-4 w-4 text-ink sm:left-5 sm:h-5 sm:w-5' : `text-bone-dim ${big ? 'left-4 h-5 w-5' : 'left-3 h-4 w-4'}`}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
           <path strokeLinecap={hero ? 'round' : 'square'} strokeWidth={2.2} d="M21 21l-5.2-5.2M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
         </svg>
         <input id={`gs-${size}`} type="search" value={q} autoFocus={autoFocus} autoComplete="off" spellCheck={false}
@@ -134,7 +134,7 @@ export default function GlobalSearch({ size = 'md', placeholder = 'Search artist
           placeholder={placeholder} role="combobox" aria-expanded={!!showList} aria-controls={`gs-list-${size}`} aria-autocomplete="list"
           aria-activedescendant={hi >= 0 ? `gs-opt-${size}-${hi}` : undefined}
           className={hero
-            ? 'relative h-full w-full text-ellipsis rounded-full border-0 bg-ink pl-11 pr-10 sm:pl-14 text-[15px] sm:pr-12 text-bone placeholder-bone/45 focus:outline-none sm:text-base [&::-webkit-search-cancel-button]:hidden'
+            ? 'relative h-full w-full text-ellipsis border-0 bg-white pl-11 pr-10 sm:pl-14 text-[15px] sm:pr-12 text-ink placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand sm:text-base [&::-webkit-search-cancel-button]:hidden'
             : `w-full border bg-ink text-bone placeholder-bone-dim/70 focus:border-brand focus:outline-none ${big ? 'border-bone/25 py-4 pl-12 pr-4 text-base sm:text-lg' : 'border-ink-line py-2 pl-9 pr-3 text-sm'}`} />
         {spinner}
       </div>
