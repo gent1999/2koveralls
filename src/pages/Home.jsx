@@ -9,6 +9,7 @@ import { PageMeta, Portrait } from '../components/ref/ui';
 import GlobalSearch from '../components/ref/GlobalSearch';
 import { refGet, num, fmtDate, yearsActive } from '../lib/ref';
 import { generateNewsUrl } from '../utils/slugify';
+import billboardLogo from '../assets/billboard-logo-big-b-2015-billboard-650.webp';
 import { stripMarkdown } from '../utils/markdownUtils';
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -16,7 +17,7 @@ const COUNTERS = [
   { key: 'artists', label: 'Artists', to: '/artists' },
   { key: 'releases', label: 'Releases', to: '/albums' },
   { key: 'songs', label: 'Songs', to: '/songs' },
-  { key: 'chart_runs', label: 'Chart runs' },
+  { key: 'chart_runs', label: 'Chart runs', logo: billboardLogo, logoAlt: 'Billboard' },
   { key: 'certifications', label: 'Certifications' },
 ];
 const getJson = (path) => fetch(`${API_URL}${path}`).then((r) => (r.ok ? r.json() : null));
@@ -106,7 +107,10 @@ export default function Home() {
                 const v = data?.counters?.[c.key];
                 const inner = (
                   <>
-                    <dt className="truncate text-[12.5px] font-medium text-bone/70 2xl:text-[13px]">{c.label}</dt>
+                    <dt className="flex min-w-0 items-center gap-1.5 text-[12.5px] font-medium text-bone/70 2xl:text-[13px]">
+                      {c.logo && <img src={c.logo} alt={c.logoAlt} width="16" height="16" className="h-4 w-4 shrink-0 invert mix-blend-screen" />}
+                      <span className="truncate">{c.label}</span>
+                    </dt>
                     <dd className="mb-1.5 text-[26px] font-bold leading-none tracking-tight text-brand tabular-nums">{data ? (v != null ? num(v) : '—') : <span className="inline-block h-6 w-12 animate-pulse bg-ink-raised" />}</dd>
                   </>
                 );
