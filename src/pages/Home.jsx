@@ -10,6 +10,9 @@ import GlobalSearch from '../components/ref/GlobalSearch';
 import { refGet, num, fmtDate, yearsActive } from '../lib/ref';
 import { generateNewsUrl } from '../utils/slugify';
 import billboardLogo from '../assets/billboard-logo-big-b-2015-billboard-650.webp';
+import riaaGold from '../assets/badges/web/riaa_gold.webp';
+import riaaPlatinum from '../assets/badges/web/riaa_platinum.webp';
+import riaaDiamond from '../assets/badges/web/riaa_diamond.webp';
 import { stripMarkdown } from '../utils/markdownUtils';
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -18,7 +21,7 @@ const COUNTERS = [
   { key: 'releases', label: 'Releases', to: '/albums' },
   { key: 'songs', label: 'Songs', to: '/songs' },
   { key: 'chart_runs', label: 'Chart runs', logo: billboardLogo, logoAlt: 'Billboard' },
-  { key: 'certifications', label: 'Certifications' },
+  { key: 'certifications', label: 'Certifications', discs: [['Gold', riaaGold], ['Platinum', riaaPlatinum], ['Diamond', riaaDiamond]] },
 ];
 const getJson = (path) => fetch(`${API_URL}${path}`).then((r) => (r.ok ? r.json() : null));
 const time = (a) => Date.parse(a?.created_at) || 0;
@@ -107,11 +110,13 @@ export default function Home() {
                 const v = data?.counters?.[c.key];
                 const inner = (
                   <>
-                    <dt className="flex min-w-0 items-center gap-1.5 text-[12.5px] font-medium text-bone/70 2xl:text-[13px]">
-                      {c.logo && <img src={c.logo} alt={c.logoAlt} width="16" height="16" className="h-4 w-4 shrink-0 invert mix-blend-screen" />}
-                      <span className="truncate">{c.label}</span>
-                    </dt>
+                    <dt className="truncate text-[12.5px] font-medium text-bone/70 2xl:text-[13px]">{c.label}</dt>
                     <dd className="mb-1.5 text-[26px] font-bold leading-none tracking-tight text-brand tabular-nums">{data ? (v != null ? num(v) : '—') : <span className="inline-block h-6 w-12 animate-pulse bg-ink-raised" />}</dd>
+                    {/* logo row: reserved in every cell so the numbers line up */}
+                    <span className="mb-2 flex h-5 items-center" aria-hidden>
+                      {c.logo && <img src={c.logo} alt="" width="20" height="20" className="h-5 w-5 invert mix-blend-screen" />}
+                      {c.discs && c.discs.map(([name, src], j) => <img key={name} src={src} alt="" width="20" height="20" className={`relative h-5 w-5 rounded-full drop-shadow-[1px_0_1px_rgba(0,0,0,0.6)] ${j ? '-ml-2.5' : ''}`} style={{ zIndex: j }} />)}
+                    </span>
                   </>
                 );
                 return (
