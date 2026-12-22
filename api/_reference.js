@@ -96,7 +96,7 @@ function artistHtml(d) {
   const summary = [['Studio albums', 'studio_albums'], ['Mixtapes', 'mixtapes'], ['EPs', 'eps'], ['Billboard Hot 100 entries', 'hot100_entries'], ['Hot 100 top 10s', 'hot100_top10'],
     ['Billboard 200 entries', 'billboard200_entries'], ['Grammy nominations', 'grammy_nominations'], ['RIAA-certified works', 'riaa_certified_works'], ['RIAA certified units', 'riaa_certified_units']]
     .map(([l, k]) => [l, val(k)]).filter(([, v]) => v !== null);
-  const desc = `${a.name} career statistics${summary.length ? `: ${summary.slice(0, 3).map(([l, v]) => `${v} ${l.toLowerCase()}`).join(', ')}` : ''}. Discography, Billboard chart history, RIAA certifications and awards on 2K Overalls.`;
+  const desc = `${a.name} career statistics${summary.length ? `: ${summary.slice(0, 3).map(([l, v]) => `${v} ${l.toLowerCase().replace(/\beps\b/g, "EPs")}`).join(', ')}` : ''}. Discography, Billboard chart history, RIAA certifications and awards on 2K Overalls.`;
   const body = `<article>
   <h1>${esc(a.name)}</h1>
   ${a.image?.url ? `<figure><img src="${esc(a.image.url)}" alt="${esc(a.name)}" width="400">${a.image.license ? `<figcaption>${(() => { const au = (a.image.attribution || '').replace(/\s*\/\s*Wikimedia Commons/i, '').replace(/,\s*(CC[ -]?(BY|0)[^,]*|public domain)\s*$/i, '').trim(); return au && au.length <= 120 ? `Photo: ${esc(au)} · ` : ''; })()}${esc(a.image.license)}${a.image.source_url ? ` · <a href="${esc(a.image.source_url)}" rel="nofollow">Wikimedia Commons</a>` : ''}</figcaption>` : ''}</figure>` : ''}
