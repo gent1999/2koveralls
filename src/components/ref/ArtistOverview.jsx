@@ -10,6 +10,7 @@ import {
 } from '../../lib/artistPreview';
 import { OrgName, anyLogo } from './LabelLogo';
 import hot100Logo from '../../assets/badges/web/bb_hot_100.webp';
+import { EMPTY_TEXT } from './emptyText';
 import b200Logo from '../../assets/badges/web/bb_200.webp';
 
 const SHORT_ROLE = { primary: 'Lead', featured: 'Feat.', producer: 'Prod.', co_producer: 'Co-prod.', additional_producer: 'Add. prod.' };
@@ -43,19 +44,7 @@ function Panel({ id, title, count: n, done, onOpen, linkLabel, footer, children 
   );
 }
 
-// Empty panels: a muted graphic and one short line. "Research pending." until the
-// section's research is complete; only then does the panel say there is nothing.
-const EMPTY_TEXT = {
-  hot100: 'Has not charted on the Billboard Hot 100 yet.',
-  billboard200: 'Has not charted on the Billboard 200 yet.',
-  certifications: 'Has not received an RIAA certification yet.',
-  awards: 'No awards or honors on record.',
-  sales: 'No reported first-week sales.',
-  streaming: 'No songs with 1 million streams or views.',
-  discography: 'No releases on record.',
-  songs: 'No songs on record.',
-  labels: 'No label affiliations on record.',
-};
+// Empty panels: a muted graphic and one short line (shared wording in emptyText.js).
 const MUTED = 'opacity-40 grayscale-[35%]';
 const EMPTY_GRAPHIC = {
   hot100: () => <img src={hot100Logo} alt="" aria-hidden decoding="async" draggable="false" className={`h-7 w-auto ${MUTED}`} />,
@@ -73,7 +62,7 @@ function PanelEmpty({ state, section }) {
   return (
     <div className="flex min-h-[132px] flex-1 flex-col items-center justify-center gap-2.5 px-3 py-5 text-center">
       {Graphic && <Graphic />}
-      <p className={`text-[12.5px] ${done ? 'text-bone/70' : 'text-bone-dim'}`}>{done ? EMPTY_TEXT[section] : 'Research pending.'}</p>
+      <p className={`text-[12.5px] ${done ? 'text-bone/70' : 'text-bone-dim'}`}>{EMPTY_TEXT[section]}</p>
     </div>
   );
 }

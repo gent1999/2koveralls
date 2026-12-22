@@ -13,6 +13,7 @@ import ArtistBadges from '../../components/ref/ArtistBadges';
 import OverallBreakdown from '../../components/ref/OverallBreakdown';
 import { AffiliationLogos, OrgName, anyLogo } from '../../components/ref/LabelLogo';
 import { firstWeekRows, firstWeekUnits, songStreams, otherStreams } from '../../lib/artistPreview';
+import { EMPTY_TEXT } from '../../components/ref/emptyText';
 import {
   refGet, compact, fmtDate, ageOf, yearsActive, num, releaseType, RELEASE_TYPES_PLURAL, certLevel, certClass, ROLE,
   CAREER_STATUS, KIND, PLATFORM, AFFILIATION, STREAM_METRIC, titleCase, yearOf, SITE,
@@ -191,7 +192,7 @@ function Unpublished({ id, title }) {
   return (
     <section>
       <SectionTitle id={id}>{title}</SectionTitle>
-      <div className="mt-3"><Empty>Not researched yet. Totals for this section show as “—” (unknown), never zero.</Empty></div>
+      <div className="mt-3"><Empty>{EMPTY_TEXT[id] || 'Nothing listed for this artist yet.'}</Empty></div>
     </section>
   );
 }
@@ -296,7 +297,7 @@ function Chart({ d, id, title, workLabel, rows, statKeys, sort }) {
       <SectionTitle id={id} count={rows.length}>{title}</SectionTitle>
       <StatLine d={d} keys={statKeys} />
       <div className="mt-3">
-        <DataTable rows={rows} defaultSort={sort?.key || 'debut'} defaultDir={sort?.dir || 'asc'} empty="No chart entries." columns={[
+        <DataTable rows={rows} defaultSort={sort?.key || 'debut'} defaultDir={sort?.dir || 'asc'} empty={EMPTY_TEXT[id]} columns={[
           { key: 'title', label: workLabel, sort: (r) => r.title, render: (r) => <span className="flex items-center gap-2.5"><Thumb url={r.cover_url} /><span className="min-w-0"><WorkName w={r.work} className="font-semibold text-bone" />{r.automated && <Automated tip={CHART_TIP} />}</span></span> },
           { key: 'debut', label: 'Chart debut', sort: (r) => r.debut_date, className: 'whitespace-nowrap', render: (r) => fmtDate(r.debut_date, 'day') || '—' },
           { key: 'dp', label: 'Debut position', abbr: 'DEB', align: 'right', sort: (r) => r.debut_position, render: (r) => r.debut_position ?? <span className="text-bone-dim/60">—</span> },
@@ -329,13 +330,13 @@ function Awards({ d, sort }) {
         <SectionTitle id="awards" count={d.awards?.length}>Awards</SectionTitle>
         <StatLine d={d} keys={['award_nominations', 'award_wins', 'grammy_nominations', 'grammy_wins']} />
         <div className="mt-3">
-          {d.awards ? <DataTable rows={d.awards} defaultSort={sort?.key || 'year'} defaultDir={sort?.dir || 'desc'} empty="No award nominations." columns={[
+          {d.awards ? <DataTable rows={d.awards} defaultSort={sort?.key || 'year'} defaultDir={sort?.dir || 'desc'} empty={EMPTY_TEXT.awards} columns={[
             { key: 'year', label: 'Year', sort: (r) => r.year, firstDir: 'desc' },
             { key: 'org', label: 'Award', sort: (r) => r.organization, render: (r) => <span className="inline-flex items-center gap-2"><AwardLogo org={r.organization} />{r.organization}</span> },
             { key: 'cat', label: 'Category', sort: (r) => r.category, render: (r) => r.category },
             { key: 'work', label: 'Nominated work', render: (r) => (r.work ? <WorkName w={r.work} /> : <span className="text-bone-dim">{r.nominee_text || 'Artist'}</span>) },
             { key: 'result', label: 'Result', sort: (r) => r.result, render: (r) => (r.result === 'won' ? <b className="uppercase tracking-wider text-brand">Won</b> : <span className="text-bone-dim">Nominated</span>) },
-          ]} /> : <Empty>Award research not added yet.</Empty>}
+          ]} /> : <Empty>{EMPTY_TEXT.awards}</Empty>}
         </div>
       </div>
       {d.honors && (
@@ -408,7 +409,7 @@ function Certifications({ d, sort }) {
       <StatLine d={d} keys={['riaa_certified_works', 'riaa_gold', 'riaa_platinum', 'riaa_diamond', 'riaa_certified_units']} />
       <CertBreakdown d={d} />
       <div className="mt-3">
-        <DataTable rows={shown} defaultSort={sort?.key || 'work'} defaultDir={sort?.dir || 'asc'} empty="No certifications." columns={[
+        <DataTable rows={shown} defaultSort={sort?.key || 'work'} defaultDir={sort?.dir || 'asc'} empty={EMPTY_TEXT.certifications} columns={[
           { key: 'work', label: 'Work', sort: (c) => c.title, render: (c) => <span className={`inline-flex items-center gap-2 ${c.is_current ? '' : 'text-bone-dim'}`}><CertDisc c={c} size={16} muted={!c.is_current} /><span><WorkName w={c.work} className={c.is_current ? 'font-semibold text-bone' : ''} />{!c.is_current && <span className="ml-1.5 text-[10px] uppercase tracking-wider">earlier level</span>}</span></span> },
           { key: 'type', label: 'Type', sort: (c) => c.work_type, render: (c) => (c.work_type === 'song' ? 'Song' : 'Release'), hideSm: true },
           { key: 'body', label: 'Body', sort: (c) => c.body, render: (c) => <abbr title={c.body_name} className="no-underline">{c.body.toUpperCase()}</abbr> },
@@ -429,12 +430,11 @@ function Sales({ d }) {
   if (!d.sales) return <Unpublished id="sales" title="First Week Sales" />;
   const first = firstWeekRows(d.sales);
   const other = d.sales.filter((x) => x.period !== 'first_week');
-  const done = d.sections?.sales?.status === 'complete';
   return (
     <section>
       <SectionTitle id="sales" count={first.length}>First Week Sales</SectionTitle>
       <div className="mt-3">
-        <DataTable rows={first} defaultSort="units" defaultDir="desc" empty={done ? 'No reported first-week sales.' : 'Research pending.'} columns={[
+        <DataTable rows={first} defaultSort="units" defaultDir="desc" empty={EMPTY_TEXT.sales} columns={[
           { key: 'release', label: 'Project', sort: (x) => x.title, render: (x) => <span className="flex items-center gap-2.5"><Thumb url={x.cover_url} /><WorkName w={x.work} className="font-semibold text-bone" /></span> },
           { key: 'year', label: 'Release year', abbr: 'YEAR', align: 'right', sort: (x) => x.release_date, render: (x) => (x.release_date ? x.release_date.slice(0, 4) : '—') },
           { key: 'units', label: 'First-week album-equivalent units', abbr: 'UNITS', align: 'right', firstDir: 'desc', sort: (x) => firstWeekUnits(x), render: (x) => (x.equivalent_units != null ? <b className="text-bone">{num(x.equivalent_units)}</b> : x.pure_sales != null ? <span title="Only pure album sales were reported (before streaming-equivalent units)">{num(x.pure_sales)} <span className="text-[10px] uppercase text-bone-dim">pure</span></span> : '—') },
@@ -474,7 +474,6 @@ function Streaming({ d }) {
   if (!d.streaming) return <Unpublished id="streaming" title="Streams" />;
   const songs = songStreams(d.streaming);
   const other = otherStreams(d.streaming);
-  const done = d.sections?.streaming?.status === 'complete';
   const count = (p, x) => (x ? <PlatformCount p={p} value={x.value} title={`as of ${fmtDate(x.measured_on, 'day')}`} /> : <span className="text-bone-dim/60">—</span>);
   const hasYt = songs.some((s) => s.youtube);
   return (
@@ -482,7 +481,7 @@ function Streaming({ d }) {
       <SectionTitle id="streaming" count={songs.length}>Streams</SectionTitle>
       <Note className="mt-2">Songs with at least 1 million Spotify streams or YouTube views. Each count is the latest dated figure for its platform (hover for the date); counts from different dates are never added together, and a missing count is unknown, not zero.</Note>
       <div className="mt-3">
-        <DataTable rows={songs} defaultSort="spotify" defaultDir="desc" empty={done ? 'No songs with 1 million streams or views.' : 'Research pending.'} columns={[
+        <DataTable rows={songs} defaultSort="spotify" defaultDir="desc" empty={EMPTY_TEXT.streaming} columns={[
           { key: 'song', label: 'Song', sort: (x) => x.title, render: (x) => <span className="flex items-center gap-2.5"><Thumb url={x.cover_url} /><span className="min-w-0"><WorkName w={x.work} className="font-semibold text-bone" />{x.version && <span className="ml-1 text-xs text-bone-dim">({x.version})</span>}</span></span> },
           { key: 'spotify', label: 'Spotify', abbr: <PlatformHead p="spotify" label="" />, align: 'right', firstDir: 'desc', sort: (x) => x.spotify?.value ?? -1, render: (x) => count('spotify', x.spotify) },
           ...(hasYt ? [{ key: 'youtube', label: 'YouTube', abbr: <PlatformHead p="youtube" label="" />, align: 'right', firstDir: 'desc', sort: (x) => x.youtube?.value ?? -1, render: (x) => count('youtube', x.youtube) }] : []),
@@ -521,13 +520,13 @@ function Labels({ d }) {
       <div>
         <SectionTitle id="labels" count={d.labels?.length}>Labels &amp; Collectives</SectionTitle>
         <div className="mt-3">
-          {d.labels ? <DataTable rows={d.labels} defaultSort="from" empty="No label affiliations." columns={[
+          {d.labels ? <DataTable rows={d.labels} defaultSort="from" empty={EMPTY_TEXT.labels} columns={[
             { key: 'label', label: 'Label', sort: (l) => l.name, render: (l) => <OrgName l={l} slot={anyLogo(d.labels)} /> },
             { key: 'type', label: 'Type', sort: (l) => l.affiliation_type, render: (l) => AFFILIATION[l.affiliation_type] || l.affiliation_type },
             { key: 'from', label: 'From', sort: (l) => l.start_date, render: (l) => fmtDate(l.start_date, l.start_date_precision) || '—' },
             { key: 'to', label: 'To', sort: (l) => l.end_date || (l.status === 'current' ? '9999' : null), render: (l) => (l.status === 'current' ? <b className="text-brand">Present</b> : fmtDate(l.end_date, l.end_date_precision) || '—') },
             { key: 'status', label: 'Status', sort: (l) => l.status, render: (l) => titleCase(l.status) },
-          ]} /> : <Empty>Label research not added yet.</Empty>}
+          ]} /> : <Empty>{EMPTY_TEXT.labels}</Empty>}
         </div>
       </div>
       {groups.length > 0 && (
