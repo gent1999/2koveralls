@@ -58,7 +58,7 @@ export function LabelPage() {
   const ld = { '@context': 'https://schema.org', '@type': 'Organization', name: l.name, url: `${SITE}/labels/${l.slug}`, ...(l.founded_year ? { foundingDate: String(l.founded_year) } : {}) };
   return (
     <div className="bg-ink text-bone">
-      <PageMeta title={`${l.name} — Roster, Artists & Releases`} path={`/labels/${l.slug}`} jsonLd={ld}
+      <PageMeta title={`${l.name} | Roster, Artists & Releases`} path={`/labels/${l.slug}`} jsonLd={ld}
         description={`${l.name}: current and former artists, affiliation history and releases in the 2K Overalls hip-hop reference database.`} />
       <div className={`${WRAP} pt-6`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Labels', to: '/labels' }, { label: l.name }]} />

@@ -17,7 +17,7 @@ export const WRAP = 'mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-8';
 
 export function PageMeta({ title, description, path, image, type = 'website', jsonLd, noindex = false }) {
   const url = `${SITE}${path}`;
-  const full = title ? `${title} | 2K Overalls` : '2K Overalls — The Hip-Hop Reference Database';
+  const full = title ? `${title} | 2K Overalls` : '2K Overalls | Hip Hop Database & Publication';
   return (
     <Helmet>
       <title>{full}</title>
@@ -28,11 +28,12 @@ export function PageMeta({ title, description, path, image, type = 'website', js
       <meta property="og:url" content={url} />
       <meta property="og:title" content={full} />
       {description && <meta property="og:description" content={description} />}
-      <meta property="og:image" content={image || `${SITE}/2koveralls_banner.png`} />
+      <meta property="og:image" content={image || `${SITE}/2koveralls-banner-20261222.jpg`} />
       <meta property="og:site_name" content="2K Overalls" />
       <meta name="twitter:card" content={image ? 'summary' : 'summary_large_image'} />
       <meta name="twitter:title" content={full} />
       {description && <meta name="twitter:description" content={description} />}
+      <meta name="twitter:image" content={image || `${SITE}/2koveralls-banner-20261222.jpg`} />
       {jsonLd && <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>}
     </Helmet>
   );

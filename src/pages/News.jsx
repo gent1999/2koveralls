@@ -30,10 +30,10 @@ function News() {
   return (
     <div className="min-h-screen bg-ink">
       <Helmet>
-        <title>Articles | 2koveralls</title>
+        <title>Articles | 2K Overalls</title>
         <meta name="description" content="Stay updated with the latest in hip-hop and music culture." />
-        <meta property="og:title" content="Articles | 2koveralls" />
-        <meta property="og:site_name" content="2koveralls" />
+        <meta property="og:title" content="Articles | 2K Overalls" />
+        <meta property="og:site_name" content="2K Overalls" />
       </Helmet>
 
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">

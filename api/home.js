@@ -3,9 +3,9 @@
 // function, so there's no UA check needed.
 export default async function handler(req, res) {
   const url = 'https://2koveralls.com/';
-  const title = '2K Overalls — The Hip-Hop Reference Database | Rap Has Stats Now';
+  const title = '2K Overalls | Hip Hop Database &amp; Publication';
   const description = 'Explore the numbers behind the culture. Artist career statistics, discographies, chart history, certifications, awards and more.';
-  const image = 'https://2koveralls.com/2koveralls_banner.png';
+  const image = 'https://2koveralls.com/2koveralls-banner-20261222.jpg';
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -25,9 +25,10 @@ export default async function handler(req, res) {
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
   <meta property="og:image" content="${image}">
-  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1672">
   <meta property="og:image:height" content="941">
+  <meta property="og:image:alt" content="2K Overalls, Hip Hop Database &amp; Publication">
   <meta property="og:site_name" content="2K Overalls">
 
   <!-- Twitter -->
@@ -36,11 +37,12 @@ export default async function handler(req, res) {
   <meta name="twitter:title" content="${title}">
   <meta name="twitter:description" content="${description}">
   <meta name="twitter:image" content="${image}">
+  <meta name="twitter:image:alt" content="2K Overalls, Hip Hop Database &amp; Publication">
 </head>
 <body>
   <h1>${title}</h1>
   <p>${description}</p>
-  <img src="${image}" alt="2koveralls" style="max-width: 100%; height: auto;">
+  <img src="${image}" alt="2K Overalls, Hip Hop Database &amp; Publication" style="max-width: 100%; height: auto;">
   <nav><a href="/artists">Artists</a> · <a href="/albums">Albums</a> · <a href="/songs">Songs</a> · <a href="/labels">Labels</a> · <a href="/news">Articles</a> · <a href="/glossary">Glossary</a></nav>
 </body>
 </html>`;

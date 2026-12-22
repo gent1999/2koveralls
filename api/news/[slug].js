@@ -35,7 +35,7 @@ export default async function handler(req, res) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Article Not Found | 2koveralls</title>
+  <title>Article Not Found | 2K Overalls</title>
   <meta name="robots" content="noindex">
 </head>
 <body>
@@ -80,10 +80,10 @@ export default async function handler(req, res) {
       },
       "publisher": {
         "@type": "Organization",
-        "name": "2koveralls",
+        "name": "2K Overalls",
         "logo": {
           "@type": "ImageObject",
-          "url": "https://2koveralls.com/2koveralls_banner.png"
+          "url": "https://2koveralls.com/2koveralls-banner-20261222.jpg"
         }
       },
       "mainEntityOfPage": {
@@ -102,7 +102,7 @@ export default async function handler(req, res) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${article.title} | 2koveralls</title>
+  <title>${article.title} | 2K Overalls</title>
   <meta name="description" content="${description}">
   ${article.tags && article.tags.length > 0 ? `<meta name="keywords" content="${article.tags.join(', ')}, hip hop, rap, music news">` : ''}
   <meta name="author" content="${article.author}">
@@ -118,11 +118,11 @@ export default async function handler(req, res) {
   <meta property="og:url" content="${url}">
   <meta property="og:title" content="${article.title}">
   <meta property="og:description" content="${description}">
-  ${ogImage ? `<meta property="og:image" content="${ogImage}">` : ''}
-  ${ogImage ? `<meta property="og:image:width" content="1200">` : ''}
-  ${ogImage ? `<meta property="og:image:height" content="630">` : ''}
-  ${ogImage ? `<meta property="og:image:type" content="image/jpeg">` : ''}
-  <meta property="og:site_name" content="2koveralls">
+  <meta property="og:image" content="${ogImage || 'https://2koveralls.com/2koveralls-banner-20261222.jpg'}">
+  <meta property="og:image:width" content="${ogImage ? 1200 : 1672}">
+  <meta property="og:image:height" content="${ogImage ? 630 : 941}">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:site_name" content="2K Overalls">
   <meta property="article:published_time" content="${article.created_at}">
   <meta property="article:author" content="${article.author}">
   ${article.tags ? article.tags.map(tag => `<meta property="article:tag" content="${tag}">`).join('\n  ') : ''}
@@ -132,7 +132,7 @@ export default async function handler(req, res) {
   <meta name="twitter:url" content="${url}">
   <meta name="twitter:title" content="${article.title}">
   <meta name="twitter:description" content="${description}">
-  ${ogImage ? `<meta name="twitter:image" content="${ogImage}">` : ''}
+  <meta name="twitter:image" content="${ogImage || 'https://2koveralls.com/2koveralls-banner-20261222.jpg'}">
 </head>
 <body>
   <h1>${article.title}</h1>
@@ -154,7 +154,7 @@ export default async function handler(req, res) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Error Loading Article | 2koveralls</title>
+  <title>Error Loading Article | 2K Overalls</title>
   <meta name="robots" content="noindex">
 </head>
 <body>

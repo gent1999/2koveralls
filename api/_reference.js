@@ -28,7 +28,7 @@ const names = (list) => (list || []).map(artistLink).join(', ');
 function page({ path, title, description, image, type = 'website', jsonLd = [], crumbs = [], body, noindex = false }) {
   const url = `${SITE}${path}`;
   const full = `${title} | 2K Overalls`;
-  const img = image || `${SITE}/2koveralls_banner.png`;
+  const img = image || `${SITE}/2koveralls-banner-20261222.jpg`;
   const bc = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c[0], ...(c[1] ? { item: `${SITE}${c[1]}` } : {}) })) };
   return `<!DOCTYPE html>
 <html lang="en">
@@ -51,7 +51,7 @@ function page({ path, title, description, image, type = 'website', jsonLd = [], 
   ${[...jsonLd, ...(crumbs.length ? [bc] : [])].map((o) => `<script type="application/ld+json">${ld(o)}</script>`).join('\n  ')}
 </head>
 <body>
-  <header><a href="/">2K Overalls</a> — Rap has stats now. <nav><a href="/artists">Artists</a> · <a href="/albums">Albums</a> · <a href="/songs">Songs</a> · <a href="/labels">Labels</a> · <a href="/news">Articles</a></nav></header>
+  <header><a href="/">2K Overalls</a> · Hip Hop Database &amp; Publication. <nav><a href="/artists">Artists</a> · <a href="/albums">Albums</a> · <a href="/songs">Songs</a> · <a href="/labels">Labels</a> · <a href="/news">Articles</a></nav></header>
   ${crumbs.length ? `<nav aria-label="Breadcrumb">${crumbs.map((c) => (c[1] ? `<a href="${esc(c[1])}">${esc(c[0])}</a>` : esc(c[0]))).join(' / ')}</nav>` : ''}
   <main>
 ${body}
@@ -96,7 +96,7 @@ function artistHtml(d) {
   const summary = [['Studio albums', 'studio_albums'], ['Mixtapes', 'mixtapes'], ['EPs', 'eps'], ['Billboard Hot 100 entries', 'hot100_entries'], ['Hot 100 top 10s', 'hot100_top10'],
     ['Billboard 200 entries', 'billboard200_entries'], ['Grammy nominations', 'grammy_nominations'], ['RIAA-certified works', 'riaa_certified_works'], ['RIAA certified units', 'riaa_certified_units']]
     .map(([l, k]) => [l, val(k)]).filter(([, v]) => v !== null);
-  const desc = `${a.name} career statistics${summary.length ? `: ${summary.slice(0, 3).map(([l, v]) => `${v} ${l.toLowerCase()}`).join(', ')}` : ''} — discography, Billboard chart history, RIAA certifications and awards on 2K Overalls.`;
+  const desc = `${a.name} career statistics${summary.length ? `: ${summary.slice(0, 3).map(([l, v]) => `${v} ${l.toLowerCase()}`).join(', ')}` : ''}. Discography, Billboard chart history, RIAA certifications and awards on 2K Overalls.`;
   const body = `<article>
   <h1>${esc(a.name)}</h1>
   ${a.image?.url ? `<figure><img src="${esc(a.image.url)}" alt="${esc(a.name)}" width="400">${a.image.license ? `<figcaption>${(() => { const au = (a.image.attribution || '').replace(/\s*\/\s*Wikimedia Commons/i, '').replace(/,\s*(CC[ -]?(BY|0)[^,]*|public domain)\s*$/i, '').trim(); return au && au.length <= 120 ? `Photo: ${esc(au)} · ` : ''; })()}${esc(a.image.license)}${a.image.source_url ? ` · <a href="${esc(a.image.source_url)}" rel="nofollow">Wikimedia Commons</a>` : ''}</figcaption>` : ''}</figure>` : ''}
@@ -113,7 +113,7 @@ function artistHtml(d) {
 </article>`;
   const person = a.kind === 'person';
   return page({
-    path: `/artists/${a.slug}`, title: `${a.name} — Career Stats, Discography & Charts`, description: desc, image: a.image?.url, type: 'profile', noindex: a.indexable === false,
+    path: `/artists/${a.slug}`, title: `${a.name} | Career Stats, Discography & Charts`, description: desc, image: a.image?.url, type: 'profile', noindex: a.indexable === false,
     crumbs: [['Home', '/'], ['Artists', '/artists'], [a.name]],
     jsonLd: [{ '@context': 'https://schema.org', '@type': person ? 'Person' : 'MusicGroup', name: a.name, url: `${SITE}/artists/${a.slug}`,
       ...(a.image?.url ? { image: a.image.url } : {}), ...(a.aliases?.length ? { alternateName: a.aliases.map((x) => x.alias) } : {}),
@@ -135,7 +135,7 @@ function albumHtml(d) {
   ${section('Certifications', table(['Body', 'Level', 'Units', 'Certified'], d.certifications.map((c) => [esc(c.body.toUpperCase()), esc(cert(c)), n(c.units), esc(date(c.certified_on))])))}
 </article>`;
   return page({
-    path: `/albums/${r.slug}`, title: `${r.title}${by ? ` by ${by}` : ''} — ${TYPE[r.release_type] || 'Release'}`, image: r.cover_url, type: 'music.album',
+    path: `/albums/${r.slug}`, title: `${r.title}${by ? ` by ${by}` : ''} | ${TYPE[r.release_type] || 'Release'}`, image: r.cover_url, type: 'music.album',
     description: `${r.title}${by ? ` by ${by}` : ''}: ${(TYPE[r.release_type] || 'release').toLowerCase()} released ${date(r.date, r.precision) || 'on an unknown date'}. Tracklist, chart history and certifications.`,
     crumbs: [['Home', '/'], ['Albums', '/albums'], [r.title]],
     jsonLd: [{ '@context': 'https://schema.org', '@type': 'MusicAlbum', name: r.title, url: `${SITE}/albums/${r.slug}`,
@@ -157,7 +157,7 @@ function songHtml(d) {
   ${section('Certifications', table(['Body', 'Level', 'Units', 'Certified'], d.certifications.map((c) => [esc(c.body.toUpperCase()), esc(cert(c)), n(c.units), esc(date(c.certified_on))])))}
 </article>`;
   return page({
-    path: `/songs/${s.slug}`, title: `${s.title}${by ? ` by ${by}` : ''} — Chart History & Certifications`, image: s.artwork, type: 'music.song',
+    path: `/songs/${s.slug}`, title: `${s.title}${by ? ` by ${by}` : ''} | Chart History & Certifications`, image: s.artwork, type: 'music.song',
     description: `${s.title}${by ? ` by ${by}` : ''}${s.featured_artists?.length ? ` featuring ${s.featured_artists.map((a) => a.name).join(', ')}` : ''}: credits, Billboard chart history and RIAA certifications.`,
     crumbs: [['Home', '/'], ['Songs', '/songs'], [s.title]],
     jsonLd: [{ '@context': 'https://schema.org', '@type': 'MusicRecording', name: s.title, url: `${SITE}/songs/${s.slug}`,
@@ -177,7 +177,7 @@ function labelHtml(d) {
   ${section('Releases', table(['Release', 'Artist', 'Released'], d.releases.map((r) => [workLink(r), names(r.primary_artists), esc(date(r.date, r.precision))])))}
 </article>`;
   return page({
-    path: `/labels/${l.slug}`, title: `${l.name} — Roster, Artists & Releases`,
+    path: `/labels/${l.slug}`, title: `${l.name} | Roster, Artists & Releases`,
     description: `${l.name}: current and former artists, affiliation history and releases in the 2K Overalls hip-hop reference database.`,
     crumbs: [['Home', '/'], ['Labels', '/labels'], [l.name]],
     jsonLd: [{ '@context': 'https://schema.org', '@type': 'Organization', name: l.name, url: `${SITE}/labels/${l.slug}`, ...(l.founded_year ? { foundingDate: String(l.founded_year) } : {}) }],
@@ -213,9 +213,9 @@ const INDEX = {
   artists: { api: '/artists?per=120', title: 'Artists', h1: 'Artists', desc: 'Browse hip-hop artists in the 2K Overalls reference database: career statistics, discographies, chart history and certifications.',
     list: (b) => b.artists.map((a) => `<li><a href="/artists/${esc(a.slug)}">${esc(a.name)}</a></li>`) },
   albums: { api: '/releases?per=200', title: 'Albums, Mixtapes & EPs', h1: 'Albums', desc: 'Hip-hop albums, mixtapes and EPs in the 2K Overalls reference database, with chart peaks and certifications.',
-    list: (b) => b.releases.map((r) => `<li><a href="/albums/${esc(r.slug)}">${esc(r.title)}</a>${r.primary_artists?.length ? ` — ${esc(r.primary_artists.map((a) => a.name).join(', '))}` : ''}</li>`) },
+    list: (b) => b.releases.map((r) => `<li><a href="/albums/${esc(r.slug)}">${esc(r.title)}</a>${r.primary_artists?.length ? ` by ${esc(r.primary_artists.map((a) => a.name).join(', '))}` : ''}</li>`) },
   songs: { api: '/songs?per=200', title: 'Songs', h1: 'Songs', desc: 'Hip-hop songs in the 2K Overalls reference database: credits, Billboard Hot 100 runs and RIAA certifications.',
-    list: (b) => b.songs.map((s) => `<li><a href="/songs/${esc(s.slug)}">${esc(s.title)}</a>${s.primary_artists?.length ? ` — ${esc(s.primary_artists.map((a) => a.name).join(', '))}` : ''}</li>`) },
+    list: (b) => b.songs.map((s) => `<li><a href="/songs/${esc(s.slug)}">${esc(s.title)}</a>${s.primary_artists?.length ? ` by ${esc(s.primary_artists.map((a) => a.name).join(', '))}` : ''}</li>`) },
   labels: { api: '/labels', title: 'Record Labels', h1: 'Labels', desc: 'Hip-hop record labels in the 2K Overalls reference database: rosters, affiliation history and releases.',
     list: (b) => b.labels.map((l) => `<li><a href="/labels/${esc(l.slug)}">${esc(l.name)}</a></li>`) },
 };

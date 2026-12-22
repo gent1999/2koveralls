@@ -19,8 +19,8 @@ export default function Playlists() {
   return (
     <div className="min-h-screen bg-ink">
       <Helmet>
-        <title>Playlists | 2koveralls</title>
-        <meta name="description" content="AUX — what 2K Overalls is playing right now." />
+        <title>Playlists | 2K Overalls</title>
+        <meta name="description" content="AUX: what 2K Overalls is playing right now." />
       </Helmet>
 
       <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">

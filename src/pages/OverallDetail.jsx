@@ -85,19 +85,19 @@ function OverallDetail() {
   return (
     <div className="min-h-screen bg-ink">
       <Helmet>
-        <title>{overall.title} Overall Rating | 2koveralls</title>
+        <title>{overall.title} Overall Rating | 2K Overalls</title>
         <meta name="description" content={overallDescription} />
         <link rel="canonical" href={overallUrl} />
         <meta property="og:type" content="article" />
         <meta property="og:url" content={overallUrl} />
-        <meta property="og:title" content={`${overall.title} Overall Rating | 2koveralls`} />
+        <meta property="og:title" content={`${overall.title} Overall Rating | 2K Overalls`} />
         <meta property="og:description" content={overallDescription} />
         {overall.image_url && <meta property="og:image" content={overall.image_url} />}
-        <meta property="og:site_name" content="2koveralls" />
+        <meta property="og:site_name" content="2K Overalls" />
         <meta property="article:published_time" content={overall.created_at} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:url" content={overallUrl} />
-        <meta name="twitter:title" content={`${overall.title} Overall Rating | 2koveralls`} />
+        <meta name="twitter:title" content={`${overall.title} Overall Rating | 2K Overalls`} />
         <meta name="twitter:description" content={overallDescription} />
         {overall.image_url && <meta name="twitter:image" content={overall.image_url} />}
       </Helmet>
@@ -177,7 +177,7 @@ function OverallDetail() {
                       <div className="min-w-0">
                         <div className="font-bold text-bone">
                           {h.program}{h.edition ? <span className="font-normal text-bone-dim"> · {h.edition}</span> : null}
-                          {h.distinction ? <span className="font-normal text-bone-dim"> — {h.distinction}</span> : null}
+                          {h.distinction ? <span className="font-normal text-bone-dim">, {h.distinction}</span> : null}
                         </div>
                         <div className="mt-0.5 text-xs uppercase tracking-wide text-bone-dim">{h.organization}</div>
                       </div>

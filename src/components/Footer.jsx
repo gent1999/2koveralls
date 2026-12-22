@@ -26,7 +26,7 @@ export default function Footer() {
               <img src={logo} alt="2K Overalls" className="h-14 w-auto" width="168" height="56" loading="lazy" />
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-bone-dim">
-              The hip-hop reference database: career statistics, discographies, chart history, certifications and awards — researched and sourced.
+              The hip-hop reference database: career statistics, discographies, chart history, certifications and awards, researched and sourced.
             </p>
             <a href="https://www.instagram.com/2koveralls" target="_blank" rel="noopener noreferrer"
               className="mt-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-bone-dim hover:text-brand">

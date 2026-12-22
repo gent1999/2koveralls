@@ -65,7 +65,7 @@ export function AlbumPage() {
   const discs = new Set(tracklist.map((t) => t.disc)).size > 1;
   return (
     <div className="bg-ink text-bone">
-      <PageMeta title={`${r.title}${artists ? ` by ${artists}` : ''} — ${releaseType(r.release_type)}${yearOf(r.date) ? ` (${yearOf(r.date)})` : ''}`} path={`/albums/${r.slug}`} image={r.cover_url}
+      <PageMeta title={`${r.title}${artists ? ` by ${artists}` : ''} | ${releaseType(r.release_type)}${yearOf(r.date) ? ` (${yearOf(r.date)})` : ''}`} path={`/albums/${r.slug}`} image={r.cover_url}
         description={`${r.title}${artists ? ` by ${artists}` : ''}: ${releaseType(r.release_type).toLowerCase()} released ${fmtDate(r.date, r.precision, { long: true }) || 'date unknown'}. Tracklist, chart history and certifications.`} type="music.album" jsonLd={ld} />
       <div className={`${WRAP} pt-6`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Albums', to: '/albums' }, ...(r.primary_artists[0]?.slug ? [{ label: r.primary_artists[0].name, to: `/artists/${r.primary_artists[0].slug}` }] : []), { label: r.title }]} />
@@ -151,7 +151,7 @@ export function SongPage() {
   };
   return (
     <div className="bg-ink text-bone">
-      <PageMeta title={`${s.title}${artists ? ` by ${artists}` : ''} — Chart History & Certifications`} path={`/songs/${s.slug}`} image={s.artwork}
+      <PageMeta title={`${s.title}${artists ? ` by ${artists}` : ''} | Chart History & Certifications`} path={`/songs/${s.slug}`} image={s.artwork}
         description={`${s.title}${artists ? ` by ${artists}` : ''}${s.featured_artists.length ? ` featuring ${s.featured_artists.map((a) => a.name).join(', ')}` : ''}: credits, chart history and certifications.`} type="music.song" jsonLd={ld} />
       <div className={`${WRAP} pt-6`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Songs', to: '/songs' }, ...(lead[0]?.slug ? [{ label: lead[0].name, to: `/artists/${lead[0].slug}` }] : []), { label: s.title }]} />

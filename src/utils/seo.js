@@ -3,7 +3,7 @@
  */
 export const setSEO = ({ title, description, url, image, type = 'article', author, publishedTime, tags }) => {
   // Set page title
-  document.title = `${title} | 2koveralls`;
+  document.title = `${title} | 2K Overalls`;
 
   // Helper to set or create a meta tag
   const setMeta = (attr, key, content) => {

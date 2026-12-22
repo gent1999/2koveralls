@@ -16,7 +16,7 @@ export default function Hero({ hero, isTopRanked, loading }) {
         <div className="relative md:aspect-[3/1]">
           <img
             src={heroBanner}
-            alt="Rap Has Stats Now — 2K Overalls"
+            alt="2K Overalls: Rap Has Stats Now"
             width={2172}
             height={724}
             loading="eager"

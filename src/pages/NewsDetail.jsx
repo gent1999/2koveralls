@@ -90,7 +90,7 @@ function NewsDetail() {
   return (
     <div className="min-h-screen bg-ink">
       <Helmet>
-        <title>{article.title} | 2koveralls</title>
+        <title>{article.title} | 2K Overalls</title>
         <meta name="description" content={articleDescription} />
         <link rel="canonical" href={articleUrl} />
         <meta property="og:type" content="article" />
@@ -98,7 +98,7 @@ function NewsDetail() {
         <meta property="og:title" content={article.title} />
         <meta property="og:description" content={articleDescription} />
         {article.image_url && <meta property="og:image" content={article.image_url} />}
-        <meta property="og:site_name" content="2koveralls" />
+        <meta property="og:site_name" content="2K Overalls" />
         <meta property="article:published_time" content={article.created_at} />
         <meta property="article:author" content={article.author} />
         {article.tags && article.tags.map((tag, index) => (

@@ -60,10 +60,10 @@ export default function Overalls() {
   return (
     <div className="min-h-screen bg-ink">
       <Helmet>
-        <title>Overalls | 2koveralls</title>
+        <title>Overalls | 2K Overalls</title>
         <meta name="description" content="Browse every artist Overall rating on 2K Overalls." />
-        <meta property="og:title" content="Overalls | 2koveralls" />
-        <meta property="og:site_name" content="2koveralls" />
+        <meta property="og:title" content="Overalls | 2K Overalls" />
+        <meta property="og:site_name" content="2K Overalls" />
       </Helmet>
 
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">

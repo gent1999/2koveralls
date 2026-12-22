@@ -15,7 +15,7 @@ const TERMS = [
   ['Gold / Platinum / Diamond', 'Certification levels', 'Gold (500,000 units), Platinum (1,000,000), Multi-Platinum (2–9× Platinum) and Diamond (10,000,000 or more). An upgraded work counts once, at its latest level.'],
   ['UNITS', 'Certified units', 'Sum of the units at each work’s current certification level. Units of earlier, upgraded levels are never added.'],
   ['GRAM N / GRAM W', 'Grammy nominations and wins', 'Grammy nominations where the artist is a recipient as artist or featured artist. Producer, songwriter and engineer nominations are listed separately.'],
-  ['Honors', 'Honors & recognitions', 'Classes the artist belongs to — e.g. the XXL Freshman Class — one per class. Separate from awards.'],
+  ['Honors', 'Honors & recognitions', 'Classes the artist belongs to, such as the XXL Freshman Class, one per class. Separate from awards.'],
   ['SALES / SEA / TEA', 'Album sales', 'Pure album sales, streaming-equivalent albums and track-equivalent albums, as reported for a tracking week. Equivalent album units are their sum.'],
   ['Streams', 'Spotify streams and YouTube views', 'All-time counts of songs with at least 1 million on either platform, each with the date it was read. Counts from different dates are never added, and a missing count is unknown, not zero.'],
   ['Lead / Featured', 'Credit roles', 'Every appearance total is split into lead and featured. If an artist is both lead and featured on one work, the lead credit counts.'],
@@ -23,7 +23,7 @@ const TERMS = [
 ];
 
 const BASES = [
-  ['12', 'Confirmed', 'The research section is complete. This is the only way a figure — including zero — is shown without qualification.'],
+  ['12', 'Confirmed', 'The research section is complete. This is the only way a figure, including zero, is shown without qualification.'],
   ['≥12', 'At least', 'Research for the section is still in progress; the true figure may be higher.'],
   ['12R', 'Reported total', 'Detailed research is still in progress; the figure is a total reported by a cited source, with its date. It is never added to researched records.'],
   ['—', 'Unknown', 'Not researched yet. Unknown is never shown as zero.'],
@@ -36,7 +36,7 @@ export function Glossary() {
       <div className={`${WRAP} max-w-5xl py-8`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Glossary' }]} />
         <h1 className="mt-3 border-b-2 border-bone/90 pb-3 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Statistical glossary</h1>
-        <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-bone/85">Every figure on 2K Overalls is counted from individually researched and cited records — never typed in as a total. These are the definitions behind the abbreviations used in the tables. See also <Link to="/methodology" className="text-brand hover:underline">data sources &amp; methodology</Link>.</p>
+        <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-bone/85">Every figure on 2K Overalls is counted from individually researched and cited records, never typed in as a total. These are the definitions behind the abbreviations used in the tables. See also <Link to="/methodology" className="text-brand hover:underline">data sources &amp; methodology</Link>.</p>
         <section className="mt-10">
           <SectionTitle>How sure is a number?</SectionTitle>
           <dl className="mt-3 divide-y divide-ink-line border-b border-ink-line">
@@ -76,7 +76,7 @@ export function Methodology() {
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Methodology' }]} />
         <h1 className="mt-3 border-b-2 border-bone/90 pb-3 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Data sources &amp; methodology</h1>
         <Item id="data-sources" title="Researched, not scraped">
-          <p>Every record — a release, a chart run, a certification, an award nomination — is entered and checked by a researcher, with at least one cited source. Nothing is imported automatically, and no statistic is invented or estimated.</p>
+          <p>Every record (a release, a chart run, a certification, an award nomination) is entered and checked by a researcher, with at least one cited source. Nothing is imported automatically, and no statistic is invented or estimated.</p>
           <p>Typical sources include Billboard chart archives, the RIAA Gold &amp; Platinum database, the Recording Academy, label and distributor announcements, and reputable music press. Each artist page lists the sources behind its records, with the date each was consulted.</p>
         </Item>
         <Item title="Complete, in progress, not started">
@@ -87,7 +87,7 @@ export function Methodology() {
           <ul className="list-disc space-y-1.5 pl-5">
             <li>Each work counts once per artist; lead and featured appearances are always shown separately.</li>
             <li>Deluxe and alternate editions never count as additional releases.</li>
-            <li>Certification upgrades never add up — a work counts once, at its current highest level.</li>
+            <li>Certification upgrades never add up: a work counts once, at its current highest level.</li>
             <li>Group work is credited to the group, not to each member.</li>
             <li>Streams are dated snapshots and are never summed across dates.</li>
             <li>Disputed records are excluded from every figure.</li>

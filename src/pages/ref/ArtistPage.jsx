@@ -68,7 +68,7 @@ function Profile({ d }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const age = ageOf(a.birth_date, a.death_date);
   const born = a.birth_date ? `${fmtDate(a.birth_date, null, { long: true })}${age !== null && !a.death_date ? ` (age ${age})` : ''}${a.birthplace ? ` · ${a.birthplace}` : ''}` : (a.birthplace || null);
-  const desc = `${a.name} career statistics: ${[d.stats.studio_albums?.value != null && `${d.stats.studio_albums.value} studio albums`, d.stats.hot100_entries?.value != null && `${d.stats.hot100_entries.value} Hot 100 entries`, d.stats.riaa_certified_works?.value != null && `${d.stats.riaa_certified_works.value} RIAA-certified works`].filter(Boolean).join(', ') || 'discography, chart history, certifications and awards'} — on 2K Overalls.`;
+  const desc = `${a.name} career statistics: ${[d.stats.studio_albums?.value != null && `${d.stats.studio_albums.value} studio albums`, d.stats.hot100_entries?.value != null && `${d.stats.hot100_entries.value} Hot 100 entries`, d.stats.riaa_certified_works?.value != null && `${d.stats.riaa_certified_works.value} RIAA-certified works`].filter(Boolean).join(', ') || 'discography, chart history, certifications and awards'} on 2K Overalls.`;
   const ld = {
     '@context': 'https://schema.org', '@type': a.kind === 'person' ? 'Person' : 'MusicGroup', name: a.name, url: `${SITE}/artists/${a.slug}`,
     ...(a.image?.url ? { image: a.image.url } : {}),
@@ -81,7 +81,7 @@ function Profile({ d }) {
 
   return (
     <div className="bg-ink text-bone">
-      <PageMeta title={`${a.name} — Career Stats, Discography & Charts`} path={`/artists/${a.slug}`} description={desc} image={a.image?.url} type="profile" jsonLd={ld} noindex={a.indexable === false} />
+      <PageMeta title={`${a.name} | Career Stats, Discography & Charts`} path={`/artists/${a.slug}`} description={desc} image={a.image?.url} type="profile" jsonLd={ld} noindex={a.indexable === false} />
       <div className={`${WRAP} pt-4`}>
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Artists', to: '/artists' }, { label: a.name }]} />
       </div>
@@ -140,7 +140,7 @@ function Profile({ d }) {
               <Link to={`/overalls/${d.overall.slug}`} className="group flex items-center justify-between rounded-[4px] border border-ink-line bg-ink-soft px-4 py-3 hover:border-brand">
                 <div>
                   <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-bone-dim">2K Overall rating</p>
-                  <p className="mt-0.5 text-[11px] text-bone-dim">Editorial opinion — not a statistic</p>
+                  <p className="mt-0.5 text-[11px] text-bone-dim">Editorial opinion, not a statistic</p>
                 </div>
                 <span className="font-display text-4xl leading-none text-brand">{d.overall.overall}</span>
               </Link>
@@ -420,7 +420,7 @@ function Certifications({ d, sort }) {
           ...(rows.some((c) => c.source_checked_on) ? [{ key: 'checked', label: 'Source checked', abbr: 'CHECKED', sort: (c) => c.source_checked_on, className: 'whitespace-nowrap', hideSm: true, render: (c) => (c.source_checked_on ? <span className="text-bone-dim" title="The date the cited source last checked the RIAA database. Not the certification date.">{fmtDate(c.source_checked_on, 'day')}</span> : '—') }] : []),
         ]} />
       </div>
-      <Note className="mt-2">Each work counts once, at its current highest level: an album certified Gold, then Platinum, then 3× Platinum is one certified work with 3,000,000 units — upgrades never add up.</Note>
+      <Note className="mt-2">Each work counts once, at its current highest level: an album certified Gold, then Platinum, then 3× Platinum is one certified work with 3,000,000 units. Upgrades never add up.</Note>
     </section>
   );
 }

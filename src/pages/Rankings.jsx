@@ -55,8 +55,8 @@ export default function Rankings() {
   return (
     <div className="min-h-screen bg-ink">
       <Helmet>
-        <title>Rankings | 2koveralls</title>
-        <meta name="description" content="The rap leaderboard — top Overalls, risers, fallers, and legends." />
+        <title>Rankings | 2K Overalls</title>
+        <meta name="description" content="The rap leaderboard: top Overalls, risers, fallers, and legends." />
       </Helmet>
 
       <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
