@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu } from 'lucide-react';
 import logo from '../../assets/2koveralls_logo_web.webp';
+import icon from '../../assets/2ko_icon_web.webp';
 import GlobalSearch from './GlobalSearch';
 import { PRIMARY_NAV } from './siteNav';
 
@@ -24,7 +25,8 @@ export default function SiteHeader({ onMenu, menuOpen }) {
         <button type="button" onClick={onMenu} className="-ml-1 p-2 text-bone hover:text-brand lg:hidden" aria-label="Open navigation" aria-expanded={!!menuOpen} aria-controls="site-drawer">
           <Menu className="h-5 w-5" strokeWidth={2} aria-hidden />
         </button>
-        <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="2K Overalls home">
+        <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="2K Overalls home">
+          <img src={icon} alt="" className="h-10 w-auto" width="34" height="40" />
           <img src={logo} alt="2K Overalls" className="h-11 w-auto" width="132" height="44" />
         </Link>
         <nav className="hidden items-center lg:flex" aria-label="Main">
