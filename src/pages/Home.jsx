@@ -31,9 +31,9 @@ const excerpt = (a, n = 180) => {
   return t.length > n ? `${t.slice(0, n).replace(/\s+\S*$/, '')}…` : t;
 };
 
-function SectionHead({ id, icon: Icon, children, to, linkLabel }) {
+function SectionHead({ id, icon: Icon, children, to, linkLabel, accent = false }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-ink-line pb-1.5 sm:pb-2">
+    <div className={`flex items-center justify-between gap-4 border-b pb-1.5 sm:pb-2 ${accent ? 'border-brand/70' : 'border-ink-line'}`}>
       <h2 id={id} className="flex items-center gap-2 text-[13px] font-semibold text-bone sm:text-[15px]">
         {Icon && <Icon className="h-4 w-4 text-brand" strokeWidth={2} aria-hidden />}{children}
       </h2>
@@ -103,15 +103,15 @@ export default function Home() {
           {data && !artists.length && <p className="mt-2 text-sm text-bone-dim">Artist profiles appear here as research is added.</p>}
 
           {/* database overview (public records, live from Server2K) */}
-          <div className="mt-4 sm:mt-6 xl:mt-auto xl:pt-6">
-            <SectionHead id="home-overview" icon={Database}>Database overview</SectionHead>
-            <dl className="mt-2 grid grid-cols-5 border border-ink-line bg-ink-soft sm:mt-3" aria-labelledby="home-overview">
+          <div className="mt-3 sm:mt-4">
+            <SectionHead id="home-overview" icon={Database} accent>Database overview</SectionHead>
+            <dl className="mt-2 grid grid-cols-5 sm:mt-2.5" aria-labelledby="home-overview">
               {COUNTERS.map((c, i) => {
                 const v = data?.counters?.[c.key];
                 const inner = (
                   <>
-                    <dt className="truncate text-[9px] font-medium text-bone/70 sm:text-[12.5px] 2xl:text-[13px]">{c.label}</dt>
-                    <dd className="mb-1 text-[15px] font-bold leading-none tracking-tight text-brand tabular-nums min-[400px]:text-[17px] sm:mb-1.5 sm:text-[26px]">{data ? (v != null ? num(v) : '—') : <span className="inline-block h-4 w-8 animate-pulse bg-ink-raised sm:h-6 sm:w-12" />}</dd>
+                    <dt className="truncate text-[9px] font-medium text-bone/55 sm:text-[12.5px] 2xl:text-[13px]">{c.label}</dt>
+                    <dd className="mb-1 text-[15px] font-extrabold leading-none tracking-tight text-bone tabular-nums transition-colors min-[400px]:text-[17px] sm:mb-1.5 sm:text-[26px] xl:text-[22px] 2xl:text-[26px]">{data ? (v != null ? num(v) : '—') : <span className="inline-block h-4 w-8 animate-pulse bg-ink-raised sm:h-6 sm:w-12" />}</dd>
                     {/* logo row: reserved in every cell so the numbers line up */}
                     <span className="mb-1 flex h-3.5 items-center sm:mb-2 sm:h-5" aria-hidden>
                       {c.logo && <img src={c.logo} alt="" width="20" height="20" className="h-3.5 w-3.5 invert mix-blend-screen sm:h-5 sm:w-5" />}
@@ -120,8 +120,8 @@ export default function Home() {
                   </>
                 );
                 return (
-                  <div key={c.key} className={`min-w-0 border-ink-line px-1.5 py-2 sm:px-3 sm:py-3 2xl:px-3.5 ${i ? 'border-l' : ''}`}>
-                    {c.to ? <Link to={c.to} className="flex flex-col-reverse hover:[&_dd]:text-bone">{inner}</Link> : <div className="flex flex-col-reverse">{inner}</div>}
+                  <div key={c.key} className={`min-w-0 py-1 ${i ? 'border-l border-white/10 pl-2 sm:pl-4 2xl:pl-5' : ''} pr-1 sm:pr-3`}>
+                    {c.to ? <Link to={c.to} className="flex flex-col-reverse hover:[&_dd]:text-brand">{inner}</Link> : <div className="flex flex-col-reverse">{inner}</div>}
                   </div>
                 );
               })}
