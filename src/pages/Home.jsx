@@ -1,12 +1,16 @@
-// Home: a 50/50 split beside the site sidebar. Left = the reference database
-// (10 artists from Server2K, then the live database overview). Right = the
-// publication (the admin-featured article, else the latest, then the three
-// newest others). Both columns end on one line from 1280px.
+// Home: publication first, database close behind.
+//   search
+//   featured story (60%) | latest trends (40%)
+//   "Get featured" banner
+//   explore the database: 10 artists + live overview (60%) | latest articles (40%)
+// Trends (/api/lowkeygrid/articles) and Articles (2K Overalls write-ups,
+// /api/koveralls-articles) stay separate. Everything is live data.
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Database } from 'lucide-react';
 import { PageMeta, Portrait } from '../components/ref/ui';
 import GlobalSearch from '../components/ref/GlobalSearch';
+import GetFeaturedLink from '../components/ref/GetFeaturedLink';
 import { refGet, num, fmtDate, yearsActive } from '../lib/ref';
 import { generateNewsUrl } from '../utils/slugify';
 import billboardLogo from '../assets/billboard-logo-big-b-2015-billboard-650.webp';
@@ -23,9 +27,13 @@ const COUNTERS = [
   { key: 'chart_runs', label: 'Chart runs', logo: billboardLogo, logoAlt: 'Billboard' },
   { key: 'certifications', label: 'Certifications', discs: [['Gold', riaaGold], ['Platinum', riaaPlatinum], ['Diamond', riaaDiamond]] },
 ];
+const KIND = { trends: 'Trends', review: 'Review', interview: 'Interview', article: 'Feature', editorial: 'Editorial', rating_update: 'Rating update', rankings: 'Rankings' };
+const kindOf = (a) => (a?.own ? (KIND[a.category] || 'Article') : 'Trends');
 const getJson = (path) => fetch(`${API_URL}${path}`).then((r) => (r.ok ? r.json() : null));
 const time = (a) => Date.parse(a?.created_at) || 0;
+const newest = (list) => [...list].sort((x, y) => time(y) - time(x));
 const dateOf = (a) => (a?.created_at ? fmtDate(String(a.created_at).slice(0, 10), 'day') : '');
+const keyOf = (a) => `${a.own ? 'w' : 't'}${a.id}`; // the two tables have separate id spaces
 const excerpt = (a, n = 180) => {
   const t = stripMarkdown(a?.content || '').replace(/\s+/g, ' ').trim();
   return t.length > n ? `${t.slice(0, n).replace(/\s+\S*$/, '')}…` : t;
@@ -33,12 +41,12 @@ const excerpt = (a, n = 180) => {
 
 function SectionHead({ id, icon: Icon, children, to, linkLabel, accent = false }) {
   return (
-    <div className={`flex items-center justify-between gap-4 border-b pb-1.5 sm:pb-2 ${accent ? 'border-brand/70' : 'border-ink-line'}`}>
-      <h2 id={id} className="flex items-center gap-2 text-[13px] font-semibold text-bone sm:text-[15px]">
-        {Icon && <Icon className="h-4 w-4 text-brand" strokeWidth={2} aria-hidden />}{children}
+    <div className={`flex items-end justify-between gap-4 border-b pb-1.5 sm:pb-2 ${accent ? 'border-brand/70' : 'border-ink-line'}`}>
+      <h2 id={id} className="flex items-center gap-2 text-[15px] font-extrabold tracking-tight text-bone sm:text-[18px]">
+        {Icon && <Icon className="h-4 w-4 text-brand sm:h-[18px] sm:w-[18px]" strokeWidth={2.25} aria-hidden />}{children}
       </h2>
       {to && (
-        <Link to={to} className="group flex shrink-0 items-center gap-1 text-[11.5px] font-medium text-bone/70 hover:text-brand sm:text-[13px]">
+        <Link to={to} className="group flex shrink-0 items-center gap-1 pb-px text-[11.5px] font-semibold text-bone/70 hover:text-brand sm:text-[13px]">
           {linkLabel}<ArrowRight className="h-3.5 w-3.5 text-brand transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Link>
       )}
@@ -59,88 +67,113 @@ function pick10(pool) {
 
 export default function Home() {
   const [data, setData] = useState(null);
-  const [articles, setArticles] = useState(null);
+  const [feeds, setFeeds] = useState(null); // { own: [...write-ups], trends: [...] }
   const [featured, setFeatured] = useState(undefined);
   useEffect(() => {
     refGet('/home').then(setData).catch(() => setData({ error: true }));
-    // The publication = 2K Overalls write-ups + the Trends articles (/news), newest first.
     Promise.all([getJson('/api/koveralls-articles').catch(() => null), getJson('/api/lowkeygrid/articles').catch(() => null)])
-      .then(([own, trends]) => {
-        const list = [...(Array.isArray(own) ? own.map((a) => ({ ...a, own: true })) : []), ...(Array.isArray(trends) ? trends : [])];
-        setArticles(list.sort((x, y) => time(y) - time(x)));
-      });
+      .then(([own, trends]) => setFeeds({
+        own: newest(Array.isArray(own) ? own.map((a) => ({ ...a, own: true })) : []),
+        trends: newest(Array.isArray(trends) ? trends : []),
+      }));
     getJson('/api/koveralls-articles/featured/article').then((d) => setFeatured(d?.article ? { ...d.article, own: true } : null)).catch(() => setFeatured(null));
   }, []);
-  const lead = featured === undefined || !articles ? undefined : (featured || articles[0] || null);
-  // The two tables have separate id spaces: match the lead on id and source.
-  const more = articles && lead !== undefined ? articles.filter((a) => !(lead && a.id === lead.id && !!a.own === !!lead.own)).slice(0, 3) : null;
+  // Lead story: the admin-featured write-up, else the newest story of either kind.
+  const lead = featured === undefined || !feeds ? undefined : (featured || newest([...feeds.own, ...feeds.trends])[0] || null);
+  const notLead = (a) => !(lead && keyOf(a) === keyOf(lead));
+  const trends = feeds && lead !== undefined ? feeds.trends.filter(notLead).slice(0, 3) : null;
+  const writeups = feeds && lead !== undefined ? feeds.own.filter(notLead).slice(0, 4) : null;
   // A random 10 from the server's random pool, drawn again on every visit (pinned artists stay first).
   const artists = useMemo(() => pick10(data?.home_artists || []), [data]);
   const ld = {
     '@context': 'https://schema.org', '@type': 'WebSite', name: '2K Overalls', url: 'https://2koveralls.com/',
-    description: 'The hip-hop reference database and publication: artist career statistics, discographies, chart history, certifications, awards and articles.',
+    description: 'The hip-hop publication and reference database: news, features, interviews and reviews, plus artist career statistics, discographies, chart history, certifications and awards.',
     potentialAction: { '@type': 'SearchAction', target: 'https://2koveralls.com/search?q={search_term_string}', 'query-input': 'required name=search_term_string' },
   };
 
   return (
     <div className="bg-ink text-bone">
-      <PageMeta path="/" description="The hip-hop reference database and publication. Artist career statistics, discographies, chart history, certifications, awards and articles." jsonLd={ld} />
+      <PageMeta path="/" description="The hip-hop publication and reference database. News, features, interviews and reviews, plus artist career statistics, discographies, chart history, certifications and awards." jsonLd={ld} />
 
-      <div className="grid gap-5 px-3 py-3 sm:gap-10 sm:px-6 sm:py-6 lg:px-8 xl:grid-cols-2 xl:gap-8 xl:py-7 2xl:gap-10">
-        {/* ── LEFT: the database ── */}
-        <section className="flex min-w-0 flex-col" aria-labelledby="home-db">
-          {/* the page's heading stays for screen readers and search engines; the search is the visible lead */}
-          <h1 id="home-db" className="sr-only">2K Overalls, the hip hop database and publication</h1>
-          <div className="relative z-30 sm:pt-1">
-            <GlobalSearch size="hero" placeholder="Search artists, albums, songs, labels, articles..." />
+      <div className="px-3 py-3 sm:px-6 sm:py-5 lg:px-8 xl:py-6">
+        <h1 className="sr-only">2K Overalls, the hip hop publication and database</h1>
+        <div className="relative z-30">
+          <GlobalSearch size="hero" placeholder="Search artists, albums, songs, labels, articles..." />
+        </div>
+
+        {/* ── featured story | latest trends ── */}
+        <div className="mt-4 grid gap-5 sm:mt-6 sm:gap-7 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-8">
+          <section className="flex min-w-0 flex-col" aria-label="Featured story">
+            {lead === undefined ? <div className="min-h-[240px] flex-1 animate-pulse bg-ink-soft sm:min-h-[420px]" />
+              : lead ? <FeaturedStory a={lead} isFeatured={!!featured} />
+                : <div className="flex min-h-[240px] flex-1 items-center justify-center border border-ink-line text-sm text-bone-dim">No stories yet.</div>}
+          </section>
+          <section className="flex min-w-0 flex-col" aria-labelledby="home-trends">
+            <SectionHead id="home-trends" to="/trends" linkLabel="All trends">Latest trends</SectionHead>
+            <ul className="flex flex-1 flex-col" aria-labelledby="home-trends">
+              {!trends ? Array.from({ length: 3 }).map((_, i) => <li key={i} className="flex gap-3 border-b border-ink-line py-3"><div className="aspect-[16/10] w-28 animate-pulse bg-ink-raised sm:w-40" /><div className="flex-1 space-y-2"><div className="h-4 animate-pulse bg-ink-raised" /><div className="h-4 w-2/3 animate-pulse bg-ink-raised" /></div></li>)
+                : trends.map((a) => <li key={keyOf(a)} className="flex flex-1 border-b border-ink-line last:border-b-0"><StoryRow a={a} /></li>)}
+            </ul>
+            {trends && !trends.length && <p className="mt-3 text-sm text-bone-dim">New trends are on the way.</p>}
+          </section>
+        </div>
+
+        {/* ── get featured ── */}
+        <section className="mt-5 flex flex-col gap-3 border border-brand/60 bg-ink-soft px-4 py-3.5 sm:mt-7 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6 sm:py-4" aria-labelledby="home-feature">
+          <div className="min-w-0">
+            <h2 id="home-feature" className="text-[17px] font-extrabold leading-tight tracking-tight text-bone sm:text-[20px]">Your music deserves to be heard.</h2>
+            <p className="mt-1 text-[13px] text-bone/70 sm:text-[14.5px]">Submit your music for a feature or interview.</p>
           </div>
-
-          <div className="mt-4 sm:mt-7"><SectionHead id="home-artists" to="/artists" linkLabel="View all artists">Featured artists</SectionHead></div>
-          <ul className="mt-2 grid grid-cols-5 gap-x-1.5 gap-y-2.5 sm:mt-3 sm:gap-x-3 sm:gap-y-4" aria-labelledby="home-artists">
-            {!data ? Array.from({ length: 10 }).map((_, i) => <li key={i}><div className="aspect-[4/5] animate-pulse bg-ink-raised" /><div className="mt-1 h-2.5 w-3/4 animate-pulse bg-ink-raised sm:mt-2 sm:h-3.5" /></li>)
-              : artists.map((a) => <li key={a.id} className="min-w-0"><ArtistCard a={a} /></li>)}
-          </ul>
-          {data && !artists.length && <p className="mt-2 text-sm text-bone-dim">Artist profiles appear here as research is added.</p>}
-
-          {/* database overview (public records, live from Server2K) */}
-          <div className="mt-3 sm:mt-4">
-            <SectionHead id="home-overview" icon={Database} accent>Database overview</SectionHead>
-            <dl className="mt-2 grid grid-cols-5 sm:mt-2.5" aria-labelledby="home-overview">
-              {COUNTERS.map((c, i) => {
-                const v = data?.counters?.[c.key];
-                const inner = (
-                  <>
-                    <dt className="truncate text-[9px] font-medium text-bone/55 sm:text-[12.5px] 2xl:text-[13px]">{c.label}</dt>
-                    <dd className="mb-1 text-[15px] font-extrabold leading-none tracking-tight text-bone tabular-nums transition-colors min-[400px]:text-[17px] sm:mb-1.5 sm:text-[26px] xl:text-[22px] 2xl:text-[26px]">{data ? (v != null ? num(v) : '—') : <span className="inline-block h-4 w-8 animate-pulse bg-ink-raised sm:h-6 sm:w-12" />}</dd>
-                    {/* logo row: reserved in every cell so the numbers line up */}
-                    <span className="mb-1 flex h-3.5 items-center sm:mb-2 sm:h-5" aria-hidden>
-                      {c.logo && <img src={c.logo} alt="" width="20" height="20" className="h-3.5 w-3.5 invert mix-blend-screen sm:h-5 sm:w-5" />}
-                      {c.discs && c.discs.map(([name, src], j) => <img key={name} src={src} alt="" width="20" height="20" className={`relative h-3.5 w-3.5 rounded-full drop-shadow-[1px_0_1px_rgba(0,0,0,0.6)] sm:h-5 sm:w-5 ${j ? '-ml-2 sm:-ml-2.5' : ''}`} style={{ zIndex: j }} />)}
-                    </span>
-                  </>
-                );
-                return (
-                  <div key={c.key} className={`min-w-0 py-1 ${i ? 'border-l border-white/10 pl-2 sm:pl-4 2xl:pl-5' : ''} pr-1 sm:pr-3`}>
-                    {c.to ? <Link to={c.to} className="flex flex-col-reverse hover:[&_dd]:text-brand">{inner}</Link> : <div className="flex flex-col-reverse">{inner}</div>}
-                  </div>
-                );
-              })}
-            </dl>
-          </div>
+          <GetFeaturedLink className="h-10 self-start px-5 text-[14px] sm:self-auto" />
         </section>
 
-        {/* ── RIGHT: the publication ── */}
-        <section className="flex min-w-0 flex-col" aria-label="Publication">
-          {lead === undefined ? <div className="min-h-[380px] flex-1 animate-pulse bg-ink-soft" /> : lead ? <FeaturedArticle a={lead} isFeatured={!!featured} /> : (
-            <div className="flex min-h-[300px] flex-1 items-center justify-center border border-ink-line text-sm text-bone-dim">No articles yet.</div>
-          )}
-          <div className="mt-6"><SectionHead id="home-latest" to="/news" linkLabel="View all articles">Latest articles</SectionHead></div>
-          <ul className="mt-3 grid grid-cols-1 gap-3 min-[480px]:grid-cols-3" aria-labelledby="home-latest">
-            {!more ? Array.from({ length: 3 }).map((_, i) => <li key={i} className="h-48 animate-pulse bg-ink-soft" />)
-              : more.map((a) => <li key={`${a.own ? 'w' : 't'}${a.id}`} className="flex"><ArticleCard a={a} /></li>)}
-          </ul>
-          {more && !more.length && <p className="mt-3 text-sm text-bone-dim">More articles are on the way.</p>}
-        </section>
+        {/* ── explore the database | latest articles ── */}
+        <div className="mt-6 grid gap-6 sm:mt-8 sm:gap-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <section className="flex min-w-0 flex-col" aria-labelledby="home-artists">
+            <SectionHead id="home-artists" to="/artists" linkLabel="View all artists">Explore the database</SectionHead>
+            <ul className="mt-2 grid grid-cols-5 gap-x-1.5 gap-y-2.5 sm:mt-3 sm:gap-x-3 sm:gap-y-4" aria-labelledby="home-artists">
+              {!data ? Array.from({ length: 10 }).map((_, i) => <li key={i}><div className="aspect-[4/5] animate-pulse bg-ink-raised" /><div className="mt-1 h-2.5 w-3/4 animate-pulse bg-ink-raised sm:mt-2 sm:h-3.5" /></li>)
+                : artists.map((a) => <li key={a.id} className="min-w-0"><ArtistCard a={a} /></li>)}
+            </ul>
+            {data && !artists.length && <p className="mt-2 text-sm text-bone-dim">Artist profiles appear here as research is added.</p>}
+
+        {/* database overview (public records, live from Server2K) */}
+        <div className="mt-3 sm:mt-4">
+          <SectionHead id="home-overview" icon={Database} accent>Database overview</SectionHead>
+          <dl className="mt-2 grid grid-cols-5 sm:mt-2.5" aria-labelledby="home-overview">
+            {COUNTERS.map((c, i) => {
+              const v = data?.counters?.[c.key];
+              const inner = (
+                <>
+                  <dt className="truncate text-[9px] font-medium text-bone/55 sm:text-[12.5px] 2xl:text-[13px]">{c.label}</dt>
+                  <dd className="mb-1 text-[15px] font-extrabold leading-none tracking-tight text-bone tabular-nums transition-colors min-[400px]:text-[17px] sm:mb-1.5 sm:text-[26px] xl:text-[22px] 2xl:text-[26px]">{data ? (v != null ? num(v) : '—') : <span className="inline-block h-4 w-8 animate-pulse bg-ink-raised sm:h-6 sm:w-12" />}</dd>
+                  {/* logo row: reserved in every cell so the numbers line up */}
+                  <span className="mb-1 flex h-3.5 items-center sm:mb-2 sm:h-5" aria-hidden>
+                    {c.logo && <img src={c.logo} alt="" width="20" height="20" className="h-3.5 w-3.5 invert mix-blend-screen sm:h-5 sm:w-5" />}
+                    {c.discs && c.discs.map(([name, src], j) => <img key={name} src={src} alt="" width="20" height="20" className={`relative h-3.5 w-3.5 rounded-full drop-shadow-[1px_0_1px_rgba(0,0,0,0.6)] sm:h-5 sm:w-5 ${j ? '-ml-2 sm:-ml-2.5' : ''}`} style={{ zIndex: j }} />)}
+                  </span>
+                </>
+              );
+              return (
+                <div key={c.key} className={`min-w-0 py-1 ${i ? 'border-l border-white/10 pl-2 sm:pl-4 2xl:pl-5' : ''} pr-1 sm:pr-3`}>
+                  {c.to ? <Link to={c.to} className="flex flex-col-reverse hover:[&_dd]:text-brand">{inner}</Link> : <div className="flex flex-col-reverse">{inner}</div>}
+                </div>
+              );
+            })}
+          </dl>
+        </div>
+          </section>
+
+          <section className="flex min-w-0 flex-col" aria-labelledby="home-articles">
+            <SectionHead id="home-articles" to="/articles" linkLabel="All articles">Latest articles</SectionHead>
+            {!writeups ? <div className="mt-3 aspect-[16/9] animate-pulse bg-ink-soft" />
+              : writeups.length ? (
+                <ul aria-labelledby="home-articles">
+                  {writeups.map((a, i) => <li key={keyOf(a)} className="border-b border-ink-line last:border-b-0">{i === 0 ? <ArticleLead a={a} /> : <StoryRow a={a} showKind />}</li>)}
+                </ul>
+              ) : <p className="mt-3 text-sm text-bone-dim">More articles are on the way.</p>}
+          </section>
+        </div>
       </div>
     </div>
   );
@@ -163,32 +196,60 @@ function ArtistCard({ a }) {
   );
 }
 
-function FeaturedArticle({ a, isFeatured }) {
+const Byline = ({ a, className = '' }) => (
+  <p className={className}>
+    {[a.author ? <span key="a">By <span className="font-semibold text-bone/90">{a.author}</span></span> : null, dateOf(a)].filter(Boolean).reduce((acc, x, i) => (i ? [...acc, ' · ', x] : [x]), [])}
+  </p>
+);
+
+function FeaturedStory({ a, isFeatured }) {
   const img = a.image_url || a.thumbnail_url;
   return (
-    <Link to={generateNewsUrl(a.id, a.title)} className="group relative flex min-h-[230px] flex-1 flex-col justify-between overflow-hidden border border-ink-line bg-ink-soft sm:min-h-[460px]">
-      {img && <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover transition-opacity group-hover:opacity-90" fetchPriority="high" decoding="async" />}
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/5" aria-hidden />
-      <p className="relative m-3 self-start bg-brand px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-ink sm:m-4 sm:px-2 sm:py-1 sm:text-[11px]">{isFeatured ? 'Featured article' : 'Latest article'}</p>
-      <div className="relative p-3.5 sm:p-7">
-        <h2 className="max-w-3xl text-[19px] font-bold leading-[1.2] tracking-tight text-bone group-hover:text-brand sm:text-[clamp(1.5rem,2.3vw,2.25rem)] sm:leading-[1.15]">{a.title}</h2>
-        {excerpt(a) && <p className="mt-2 line-clamp-2 max-w-2xl text-[13px] leading-relaxed text-bone/80 sm:mt-3 sm:line-clamp-3 sm:text-[15px]">{excerpt(a)}</p>}
-        <p className="mt-3 text-[13px] text-bone/65">
-          {[a.author ? <span key="a">By <span className="font-semibold text-bone/90">{a.author}</span></span> : null, dateOf(a)].filter(Boolean).reduce((acc, x, i) => (i ? [...acc, ' · ', x] : [x]), [])}
+    <Link to={generateNewsUrl(a.id, a.title)} className="group relative flex min-h-[260px] flex-1 flex-col justify-end overflow-hidden border border-ink-line bg-ink-soft sm:min-h-[440px]">
+      {img && <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.015]" fetchPriority="high" decoding="async" />}
+      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/10" aria-hidden />
+      <div className="relative p-4 sm:p-7 xl:p-8">
+        <p className="flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.14em] sm:text-[11.5px]">
+          <span className="bg-brand px-1.5 py-0.5 text-ink sm:px-2">{isFeatured ? 'Featured' : 'Latest'}</span>
+          <span className="text-bone/80">{kindOf(a)}</span>
         </p>
+        <h2 className="mt-2.5 max-w-3xl text-[22px] font-extrabold leading-[1.12] tracking-[-0.02em] text-bone group-hover:text-brand sm:mt-3.5 sm:text-[clamp(1.75rem,2.9vw,2.75rem)] sm:leading-[1.06]">{a.title}</h2>
+        {excerpt(a) && <p className="mt-2 line-clamp-2 max-w-2xl text-[13px] leading-relaxed text-bone/80 sm:mt-3 sm:text-[15.5px]">{excerpt(a)}</p>}
+        <Byline a={a} className="mt-3 text-[12px] text-bone/65 sm:text-[13px]" />
       </div>
     </Link>
   );
 }
 
-function ArticleCard({ a }) {
+/** Thumbnail + headline + date: Latest trends, and the smaller Latest articles rows. */
+function StoryRow({ a, showKind = false }) {
   const img = a.thumbnail_url || a.image_url;
   return (
-    <Link to={generateNewsUrl(a.id, a.title)} className="group flex w-full border border-ink-line bg-ink-soft hover:border-brand min-[480px]:flex-col">
-      {img ? <img src={img} alt="" loading="lazy" decoding="async" className="aspect-square w-28 shrink-0 object-cover min-[480px]:aspect-[16/10] min-[480px]:w-full" /> : <div className="aspect-square w-28 shrink-0 bg-ink-raised min-[480px]:aspect-[16/10] min-[480px]:w-full" />}
-      <div className="flex min-w-0 flex-1 flex-col p-3">
-        <p className="line-clamp-3 text-[14px] font-semibold leading-snug text-bone group-hover:text-brand">{a.title}</p>
-        <p className="mt-auto pt-2 text-[12px] text-bone/60">{dateOf(a)}</p>
+    <Link to={generateNewsUrl(a.id, a.title)} className="group flex w-full items-start gap-3 py-3 sm:gap-4">
+      {img ? <img src={img} alt="" loading="lazy" decoding="async" className="aspect-[16/10] w-28 shrink-0 border border-ink-line object-cover sm:w-40" />
+        : <div className="aspect-[16/10] w-28 shrink-0 border border-ink-line bg-ink-raised sm:w-40" />}
+      <div className="min-w-0 flex-1">
+        {showKind && <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-brand sm:text-[11px]">{kindOf(a)}</p>}
+        <p className={`line-clamp-3 text-[14.5px] font-bold leading-snug tracking-[-0.01em] text-bone group-hover:text-brand sm:text-[16.5px] ${showKind ? 'mt-0.5' : ''}`}>{a.title}</p>
+        <p className="mt-1.5 text-[12px] text-bone/55">{dateOf(a)}</p>
+      </div>
+    </Link>
+  );
+}
+
+/** First of the Latest articles: big image, headline, byline. */
+function ArticleLead({ a }) {
+  const img = a.image_url || a.thumbnail_url;
+  return (
+    // tablet to laptop (one column): image beside the text so it doesn't fill the screen
+    <Link to={generateNewsUrl(a.id, a.title)} className="group block py-3 sm:flex sm:items-start sm:gap-5 xl:block">
+      {img ? <img src={img} alt="" loading="lazy" decoding="async" className="aspect-[16/9] w-full border border-ink-line object-cover transition-opacity group-hover:opacity-90 sm:w-[46%] sm:shrink-0 xl:w-full" />
+        : <div className="aspect-[16/9] w-full border border-ink-line bg-ink-raised sm:w-[46%] sm:shrink-0 xl:w-full" />}
+      <div className="min-w-0 sm:flex-1">
+      <p className="mt-3 text-[10.5px] sm:mt-0 xl:mt-3 font-bold uppercase tracking-[0.12em] text-brand sm:text-[11px]">{kindOf(a)}</p>
+      <h3 className="mt-1 text-[18px] font-extrabold leading-[1.18] tracking-[-0.015em] text-bone group-hover:text-brand sm:text-[22px]">{a.title}</h3>
+      {excerpt(a, 140) && <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-bone/70 sm:text-[14px]">{excerpt(a, 140)}</p>}
+      <Byline a={a} className="mt-2 text-[12px] text-bone/55" />
       </div>
     </Link>
   );

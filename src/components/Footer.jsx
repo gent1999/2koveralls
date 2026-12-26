@@ -9,7 +9,7 @@ const COLUMNS = [
     { to: '/glossary', label: 'Statistical glossary' }, { to: '/methodology', label: 'Data sources & methodology' }, { to: '/overalls', label: '2K Overall ratings' },
   ] },
   { title: '2K Overalls', links: [
-    { to: '/news', label: 'Articles' }, { to: '/playlists', label: 'Playlists' }, { to: '/about', label: 'About' }, { to: '/contact', label: 'Contact' }, { to: '/submit-music', label: 'Submit music' },
+    { to: '/trends', label: 'Trends' }, { to: '/articles', label: 'Articles' }, { to: '/playlists', label: 'Playlists' }, { to: '/about', label: 'About' }, { to: '/contact', label: 'Contact' }, { to: '/submit-music', label: 'Submit music' },
   ] },
   { title: 'Legal', links: [
     { to: '/privacy', label: 'Privacy policy' }, { to: '/terms', label: 'Terms of use' }, { to: '/dmca', label: 'DMCA' },

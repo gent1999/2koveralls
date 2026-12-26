@@ -7,6 +7,7 @@ import logo from '../../assets/2koveralls_logo_header.webp'; // cropped to the v
 import icon from '../../assets/2ko_icon_web.webp';
 import GlobalSearch from './GlobalSearch';
 import { PRIMARY_NAV } from './siteNav';
+import GetFeaturedLink from './GetFeaturedLink';
 
 export default function SiteHeader({ onMenu, menuOpen }) {
   const hdr = useRef(null);
@@ -18,8 +19,8 @@ export default function SiteHeader({ onMenu, menuOpen }) {
   // the homepage has its own large search: no second one in the header there
   const home = useLocation().pathname === '/';
   // Bold uppercase (Inter 800) with the wordmark's orange bar under the current page.
-  const navCls = ({ isActive }) => `relative px-3 py-2 text-[13.5px] font-extrabold uppercase leading-none tracking-[0.08em] transition-colors 2xl:px-3.5
-    after:absolute after:inset-x-3 after:-bottom-0.5 after:h-[4px] after:origin-left after:bg-brand after:transition-transform after:duration-200 2xl:after:inset-x-3.5
+  const navCls = ({ isActive }) => `relative px-2.5 py-2 text-[13px] xl:px-3 xl:text-[13.5px] font-extrabold uppercase leading-none tracking-[0.08em] transition-colors 2xl:px-3.5
+    after:absolute after:inset-x-2.5 xl:after:inset-x-3 after:-bottom-0.5 after:h-[4px] after:origin-left after:bg-brand after:transition-transform after:duration-200 2xl:after:inset-x-3.5
     ${isActive ? 'text-bone after:scale-x-100' : 'text-bone/55 after:scale-x-0 hover:text-bone hover:after:scale-x-100'}`;
 
   return (
@@ -35,7 +36,10 @@ export default function SiteHeader({ onMenu, menuOpen }) {
         <nav className="hidden items-center lg:flex" aria-label="Main">
           {PRIMARY_NAV.map((l) => <NavLink key={l.to} to={l.to} className={navCls}>{l.label}</NavLink>)}
         </nav>
-        {!home && <div className="ml-auto hidden w-full max-w-[380px] md:block"><GlobalSearch /></div>}
+        <div className="ml-auto flex min-w-0 items-center gap-3 lg:gap-4">
+          {!home && <div className="hidden w-[clamp(200px,24vw,340px)] md:block"><GlobalSearch /></div>}
+          <GetFeaturedLink className="h-8 px-2.5 text-[12px] sm:h-9 sm:px-4 sm:text-[13px]" />
+        </div>
       </div>
     </header>
   );
