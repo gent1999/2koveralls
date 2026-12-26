@@ -94,43 +94,43 @@ export default function Home() {
     <div className="bg-ink text-bone">
       <PageMeta path="/" description="The hip-hop publication and reference database. News, features, interviews and reviews, plus artist career statistics, discographies, chart history, certifications and awards." jsonLd={ld} />
 
-      <div className="px-3 py-3 sm:px-6 sm:py-5 lg:px-8 xl:py-6">
+      <div className="mx-auto w-full max-w-[1500px] px-3 py-3 sm:px-6 sm:py-4 lg:px-8 xl:py-3">
         <h1 className="sr-only">2K Overalls, the hip hop publication and database</h1>
         <div className="relative z-30">
           <GlobalSearch size="hero" placeholder="Search artists, albums, songs, labels, articles..." />
         </div>
 
         {/* ── featured story | latest trends ── */}
-        <div className="mt-4 grid gap-5 sm:mt-6 sm:gap-7 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-8">
-          <section className="flex min-w-0 flex-col" aria-label="Featured story">
-            {lead === undefined ? <div className="min-h-[240px] flex-1 animate-pulse bg-ink-soft sm:min-h-[420px]" />
+        <div className="mt-3 grid gap-5 sm:mt-4 sm:gap-6 xl:mt-3 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-7">
+          <section className="flex min-w-0 flex-col xl:h-[360px]" aria-label="Featured story">
+            {lead === undefined ? <div className="min-h-[240px] flex-1 animate-pulse bg-ink-soft sm:min-h-[340px] xl:min-h-0" />
               : lead ? <FeaturedStory a={lead} isFeatured={!!featured} />
                 : <div className="flex min-h-[240px] flex-1 items-center justify-center border border-ink-line text-sm text-bone-dim">No stories yet.</div>}
           </section>
-          <section className="flex min-w-0 flex-col" aria-labelledby="home-trends">
+          <section className="flex min-w-0 flex-col xl:h-[360px]" aria-labelledby="home-trends">
             <SectionHead id="home-trends" to="/trends" linkLabel="All trends">Latest trends</SectionHead>
-            <ul className="flex flex-1 flex-col" aria-labelledby="home-trends">
+            <ul className="flex flex-1 flex-col xl:min-h-0" aria-labelledby="home-trends">
               {!trends ? Array.from({ length: 3 }).map((_, i) => <li key={i} className="flex gap-3 border-b border-ink-line py-3"><div className="aspect-[16/10] w-28 animate-pulse bg-ink-raised sm:w-40" /><div className="flex-1 space-y-2"><div className="h-4 animate-pulse bg-ink-raised" /><div className="h-4 w-2/3 animate-pulse bg-ink-raised" /></div></li>)
-                : trends.map((a) => <li key={keyOf(a)} className="flex border-b border-ink-line last:border-b-0 xl:flex-1"><TrendRow a={a} /></li>)}
+                : trends.map((a) => <li key={keyOf(a)} className="flex border-b border-ink-line last:border-b-0 xl:min-h-0 xl:flex-1"><TrendRow a={a} /></li>)}
             </ul>
             {trends && !trends.length && <p className="mt-3 text-sm text-bone-dim">New trends are on the way.</p>}
           </section>
         </div>
 
         {/* ── explore the database | latest articles ── */}
-        <div className="mt-6 grid gap-6 sm:mt-9 sm:gap-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="mt-5 grid gap-6 sm:mt-6 sm:gap-7 xl:mt-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <section className="flex min-w-0 flex-col" aria-labelledby="home-artists">
             <SectionHead id="home-artists" to="/artists" linkLabel="View all artists">Explore the database</SectionHead>
-            <ul className="mt-2 grid grid-cols-5 gap-x-1.5 gap-y-2.5 sm:mt-3 sm:gap-x-3 sm:gap-y-4" aria-labelledby="home-artists">
-              {!data ? Array.from({ length: 10 }).map((_, i) => <li key={i}><div className="aspect-[4/5] animate-pulse bg-ink-raised" /><div className="mt-1 h-2.5 w-3/4 animate-pulse bg-ink-raised sm:mt-2 sm:h-3.5" /></li>)
+            <ul className="mt-2 grid grid-cols-5 gap-x-1.5 gap-y-2.5 sm:mt-3 sm:gap-x-3 sm:gap-y-3 xl:mt-2.5 xl:gap-y-2" aria-labelledby="home-artists">
+              {!data ? Array.from({ length: 10 }).map((_, i) => <li key={i}><div className="aspect-[4/5] animate-pulse bg-ink-raised xl:aspect-[10/9]" /><div className="mt-1 h-2.5 w-3/4 animate-pulse bg-ink-raised sm:mt-2 sm:h-3.5" /></li>)
                 : artists.map((a) => <li key={a.id} className="min-w-0"><ArtistCard a={a} /></li>)}
             </ul>
             {data && !artists.length && <p className="mt-2 text-sm text-bone-dim">Artist profiles appear here as research is added.</p>}
 
         {/* database overview (public records, live from Server2K) */}
-        <div className="mt-3 sm:mt-4">
+        <div className="mt-3">
           <SectionHead id="home-overview" icon={Database} accent>Database overview</SectionHead>
-          <dl className="mt-2 grid grid-cols-5 sm:mt-2.5" aria-labelledby="home-overview">
+          <dl className="mt-2 grid grid-cols-5 sm:mt-2.5 xl:mt-2" aria-labelledby="home-overview">
             {COUNTERS.map((c, i) => {
               const v = data?.counters?.[c.key];
               const inner = (
@@ -138,7 +138,7 @@ export default function Home() {
                   <dt className="truncate text-[9px] font-medium text-bone/55 sm:text-[12.5px] 2xl:text-[13px]">{c.label}</dt>
                   <dd className="mb-1 text-[15px] font-extrabold leading-none tracking-tight text-bone tabular-nums transition-colors min-[400px]:text-[17px] sm:mb-1.5 sm:text-[26px] xl:text-[22px] 2xl:text-[26px]">{data ? (v != null ? num(v) : '—') : <span className="inline-block h-4 w-8 animate-pulse bg-ink-raised sm:h-6 sm:w-12" />}</dd>
                   {/* logo row: reserved in every cell so the numbers line up */}
-                  <span className="mb-1 flex h-3.5 items-center sm:mb-2 sm:h-5" aria-hidden>
+                  <span className="mb-1 flex h-3.5 items-center sm:mb-2 sm:h-5 xl:mb-1.5" aria-hidden>
                     {c.logo && <img src={c.logo} alt="" width="20" height="20" className="h-3.5 w-3.5 invert mix-blend-screen sm:h-5 sm:w-5" />}
                     {c.discs && c.discs.map(([name, src], j) => <img key={name} src={src} alt="" width="20" height="20" className={`relative h-3.5 w-3.5 rounded-full drop-shadow-[1px_0_1px_rgba(0,0,0,0.6)] sm:h-5 sm:w-5 ${j ? '-ml-2 sm:-ml-2.5' : ''}`} style={{ zIndex: j }} />)}
                   </span>
@@ -173,12 +173,12 @@ function ArtistCard({ a }) {
   const meta = [yearsActive(a), a.releases ? `${num(a.releases)} release${a.releases === 1 ? '' : 's'}` : null].filter(Boolean);
   return (
     <Link to={`/artists/${a.slug}`} className="group block">
-      <Portrait image={a.image} name={a.name} className="aspect-[4/5] w-full transition-opacity group-hover:opacity-90" sizes="(min-width: 1280px) 10vw, 18vw" />
-      <div className="mt-1 flex items-start gap-1 sm:mt-2">
+      <Portrait image={a.image} name={a.name} className="aspect-[4/5] w-full transition-opacity group-hover:opacity-90 xl:aspect-[10/9]" sizes="(min-width: 1280px) 170px, 18vw" />
+      <div className="mt-1 flex items-start gap-1 sm:mt-2 xl:mt-1.5">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[10.5px] font-semibold leading-tight text-bone group-hover:text-brand sm:line-clamp-2 sm:whitespace-normal sm:text-[14px] sm:leading-snug">{a.name}</p>
+          <p className="truncate text-[10.5px] font-semibold leading-tight text-bone group-hover:text-brand sm:line-clamp-2 sm:whitespace-normal sm:text-[14px] sm:leading-snug xl:line-clamp-none xl:truncate xl:whitespace-nowrap">{a.name}</p>
           {/* phones: the release count only (years active from 640px) */}
-          {meta.map((m, i) => <p key={m} className={`truncate text-[9.5px] leading-tight text-bone/60 sm:text-[12px] sm:leading-snug ${i < meta.length - 1 ? 'hidden sm:block' : ''}`}>{m}</p>)}
+          {meta.map((m, i) => <p key={m} className={`truncate text-[9.5px] leading-tight text-bone/60 sm:text-[12px] sm:leading-snug ${i < meta.length - 1 ? 'hidden sm:block xl:hidden' : ''}`}>{m}</p>)}
         </div>
         <ArrowRight className="mt-[3px] hidden h-3.5 w-3.5 shrink-0 text-brand sm:block transition-transform group-hover:translate-x-0.5" strokeWidth={2.25} aria-hidden />
       </div>
@@ -195,7 +195,7 @@ const Byline = ({ a, className = '' }) => (
 function FeaturedStory({ a, isFeatured }) {
   const img = a.image_url || a.thumbnail_url;
   return (
-    <Link to={generateNewsUrl(a.id, a.title)} className="group relative flex min-h-[260px] flex-1 flex-col justify-end overflow-hidden border border-ink-line bg-ink-soft sm:min-h-[440px]">
+    <Link to={generateNewsUrl(a.id, a.title)} className="group relative flex min-h-[260px] flex-1 flex-col justify-end overflow-hidden border border-ink-line bg-ink-soft sm:min-h-[340px] xl:min-h-0">
       {img && <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.015]" fetchPriority="high" decoding="async" />}
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/10" aria-hidden />
       <div className="relative p-4 sm:p-6 xl:p-7">
@@ -215,11 +215,11 @@ function FeaturedStory({ a, isFeatured }) {
 function TrendRow({ a }) {
   const img = a.thumbnail_url || a.image_url;
   return (
-    <Link to={generateNewsUrl(a.id, a.title)} className="group flex w-full items-center gap-3 py-3 sm:gap-4">
-      {img ? <img src={img} alt="" loading="lazy" decoding="async" className="aspect-[16/10] w-[38%] shrink-0 border border-ink-line object-cover transition-opacity group-hover:opacity-90 sm:w-[40%] sm:max-w-[220px] xl:max-w-none" />
-        : <div className="aspect-[16/10] w-[38%] shrink-0 border border-ink-line bg-ink-raised sm:w-[40%] sm:max-w-[220px] xl:max-w-none" />}
+    <Link to={generateNewsUrl(a.id, a.title)} className="group flex w-full items-center gap-3 py-3 sm:gap-4 xl:h-full xl:py-2">
+      {img ? <img src={img} alt="" loading="lazy" decoding="async" className="aspect-[16/10] w-[38%] shrink-0 border border-ink-line object-cover transition-opacity group-hover:opacity-90 sm:w-[40%] sm:max-w-[220px] xl:aspect-auto xl:h-full xl:w-[38%] xl:max-w-none" />
+        : <div className="aspect-[16/10] w-[38%] shrink-0 border border-ink-line bg-ink-raised sm:w-[40%] sm:max-w-[220px] xl:aspect-auto xl:h-full xl:w-[38%] xl:max-w-none" />}
       <div className="min-w-0 flex-1">
-        <p className="line-clamp-3 text-[15px] font-extrabold leading-[1.22] tracking-[-0.015em] text-bone group-hover:text-brand sm:text-[18px] xl:text-[17px] 2xl:text-[19px]">{a.title}</p>
+        <p className="line-clamp-3 text-[15px] font-extrabold leading-[1.22] tracking-[-0.015em] text-bone group-hover:text-brand sm:text-[18px] xl:text-[16px] 2xl:text-[17.5px]">{a.title}</p>
         <p className="mt-1.5 text-[12px] font-medium text-bone/55 sm:text-[12.5px]">{dateOf(a)}</p>
       </div>
     </Link>
