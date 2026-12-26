@@ -71,8 +71,9 @@ export default function Home() {
     refGet('/home').then(setData).catch(() => setData({ error: true }));
     Promise.all([getJson('/api/koveralls-articles').catch(() => null), getJson('/api/lowkeygrid/articles').catch(() => null)])
       .then(([own, trends]) => setFeeds({
-        own: newest(Array.isArray(own) ? own.map((a) => ({ ...a, own: true })) : []),
-        trends: newest(Array.isArray(trends) ? trends : []),
+        // Articles = 2K Overalls write-ups (reviews, features, interviews); Trends = trends posts only
+        own: newest(Array.isArray(own) ? own.filter((a) => a.category !== 'trends').map((a) => ({ ...a, own: true })) : []),
+        trends: newest(Array.isArray(trends) ? trends.filter((a) => !a.category || a.category === 'trends') : []),
       }));
     getJson('/api/koveralls-articles/featured/article').then((d) => setFeatured(d?.article ? { ...d.article, own: true } : null)).catch(() => setFeatured(null));
   }, []);
@@ -110,7 +111,7 @@ export default function Home() {
             <SectionHead id="home-trends" to="/trends" linkLabel="All trends">Latest trends</SectionHead>
             <ul className="flex flex-1 flex-col" aria-labelledby="home-trends">
               {!trends ? Array.from({ length: 3 }).map((_, i) => <li key={i} className="flex gap-3 border-b border-ink-line py-3"><div className="aspect-[16/10] w-28 animate-pulse bg-ink-raised sm:w-40" /><div className="flex-1 space-y-2"><div className="h-4 animate-pulse bg-ink-raised" /><div className="h-4 w-2/3 animate-pulse bg-ink-raised" /></div></li>)
-                : trends.map((a) => <li key={keyOf(a)} className="flex flex-1 border-b border-ink-line last:border-b-0"><StoryRow a={a} /></li>)}
+                : trends.map((a) => <li key={keyOf(a)} className="flex border-b border-ink-line last:border-b-0 xl:flex-1"><TrendRow a={a} /></li>)}
             </ul>
             {trends && !trends.length && <p className="mt-3 text-sm text-bone-dim">New trends are on the way.</p>}
           </section>
@@ -157,8 +158,8 @@ export default function Home() {
             <SectionHead id="home-articles" to="/articles" linkLabel="All articles">Latest articles</SectionHead>
             {!writeups ? <div className="mt-3 aspect-[16/9] animate-pulse bg-ink-soft" />
               : writeups.length ? (
-                <ul aria-labelledby="home-articles">
-                  {writeups.map((a, i) => <li key={keyOf(a)} className="border-b border-ink-line last:border-b-0">{i === 0 ? <ArticleLead a={a} /> : <StoryRow a={a} showKind />}</li>)}
+                <ul className="mt-3 grid grid-cols-2 gap-3 sm:gap-4" aria-labelledby="home-articles">
+                  {writeups.map((a) => <li key={keyOf(a)} className="flex min-w-0"><ArticleCard a={a} /></li>)}
                 </ul>
               ) : <p className="mt-3 text-sm text-bone-dim">More articles are on the way.</p>}
           </section>
@@ -197,12 +198,12 @@ function FeaturedStory({ a, isFeatured }) {
     <Link to={generateNewsUrl(a.id, a.title)} className="group relative flex min-h-[260px] flex-1 flex-col justify-end overflow-hidden border border-ink-line bg-ink-soft sm:min-h-[440px]">
       {img && <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.015]" fetchPriority="high" decoding="async" />}
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/10" aria-hidden />
-      <div className="relative p-4 sm:p-7 xl:p-8">
+      <div className="relative p-4 sm:p-6 xl:p-7">
         <p className="flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.14em] sm:text-[11.5px]">
           <span className="bg-brand px-1.5 py-0.5 text-ink sm:px-2">{isFeatured ? 'Featured' : 'Latest'}</span>
           <span className="text-bone/80">{kindOf(a)}</span>
         </p>
-        <h2 className="mt-2.5 max-w-3xl text-[22px] font-extrabold leading-[1.12] tracking-[-0.02em] text-bone group-hover:text-brand sm:mt-3.5 sm:text-[clamp(1.75rem,2.9vw,2.75rem)] sm:leading-[1.06]">{a.title}</h2>
+        <h2 className="mt-2.5 text-[22px] font-extrabold leading-[1.1] tracking-[-0.025em] text-bone [text-wrap:balance] group-hover:text-brand sm:mt-3.5 sm:text-[clamp(1.75rem,2.35vw,2.5rem)] sm:leading-[1.06]">{a.title}</h2>
         {excerpt(a) && <p className="mt-2 line-clamp-2 max-w-2xl text-[13px] leading-relaxed text-bone/80 sm:mt-3 sm:text-[15.5px]">{excerpt(a)}</p>}
         <Byline a={a} className="mt-3 text-[12px] text-bone/65 sm:text-[13px]" />
       </div>
@@ -210,36 +211,31 @@ function FeaturedStory({ a, isFeatured }) {
   );
 }
 
-/** Thumbnail + headline + date: Latest trends, and the smaller Latest articles rows. */
-function StoryRow({ a, showKind = false }) {
+/** Latest trends row: thumbnail ~40% of the row, headline and date centred beside it. */
+function TrendRow({ a }) {
   const img = a.thumbnail_url || a.image_url;
   return (
-    <Link to={generateNewsUrl(a.id, a.title)} className="group flex w-full items-start gap-3 py-3 sm:gap-4">
-      {img ? <img src={img} alt="" loading="lazy" decoding="async" className="aspect-[16/10] w-28 shrink-0 border border-ink-line object-cover sm:w-40" />
-        : <div className="aspect-[16/10] w-28 shrink-0 border border-ink-line bg-ink-raised sm:w-40" />}
+    <Link to={generateNewsUrl(a.id, a.title)} className="group flex w-full items-center gap-3 py-3 sm:gap-4">
+      {img ? <img src={img} alt="" loading="lazy" decoding="async" className="aspect-[16/10] w-[38%] shrink-0 border border-ink-line object-cover transition-opacity group-hover:opacity-90 sm:w-[40%] sm:max-w-[220px] xl:max-w-none" />
+        : <div className="aspect-[16/10] w-[38%] shrink-0 border border-ink-line bg-ink-raised sm:w-[40%] sm:max-w-[220px] xl:max-w-none" />}
       <div className="min-w-0 flex-1">
-        {showKind && <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-brand sm:text-[11px]">{kindOf(a)}</p>}
-        <p className={`line-clamp-3 text-[14.5px] font-bold leading-snug tracking-[-0.01em] text-bone group-hover:text-brand sm:text-[16.5px] ${showKind ? 'mt-0.5' : ''}`}>{a.title}</p>
-        <p className="mt-1.5 text-[12px] text-bone/55">{dateOf(a)}</p>
+        <p className="line-clamp-3 text-[15px] font-extrabold leading-[1.22] tracking-[-0.015em] text-bone group-hover:text-brand sm:text-[18px] xl:text-[17px] 2xl:text-[19px]">{a.title}</p>
+        <p className="mt-1.5 text-[12px] font-medium text-bone/55 sm:text-[12.5px]">{dateOf(a)}</p>
       </div>
     </Link>
   );
 }
 
-/** First of the Latest articles: big image, headline, byline. */
-function ArticleLead({ a }) {
-  const img = a.image_url || a.thumbnail_url;
+/** Latest articles: equal compact cards (image, category, headline, date). */
+function ArticleCard({ a }) {
+  const img = a.thumbnail_url || a.image_url;
   return (
-    // tablet to laptop (one column): image beside the text so it doesn't fill the screen
-    <Link to={generateNewsUrl(a.id, a.title)} className="group block py-3 sm:flex sm:items-start sm:gap-5 xl:block">
-      {img ? <img src={img} alt="" loading="lazy" decoding="async" className="aspect-[16/9] w-full border border-ink-line object-cover transition-opacity group-hover:opacity-90 sm:w-[46%] sm:shrink-0 xl:w-full" />
-        : <div className="aspect-[16/9] w-full border border-ink-line bg-ink-raised sm:w-[46%] sm:shrink-0 xl:w-full" />}
-      <div className="min-w-0 sm:flex-1">
-      <p className="mt-3 text-[10.5px] sm:mt-0 xl:mt-3 font-bold uppercase tracking-[0.12em] text-brand sm:text-[11px]">{kindOf(a)}</p>
-      <h3 className="mt-1 text-[18px] font-extrabold leading-[1.18] tracking-[-0.015em] text-bone group-hover:text-brand sm:text-[22px]">{a.title}</h3>
-      {excerpt(a, 140) && <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-bone/70 sm:text-[14px]">{excerpt(a, 140)}</p>}
-      <Byline a={a} className="mt-2 text-[12px] text-bone/55" />
-      </div>
+    <Link to={generateNewsUrl(a.id, a.title)} className="group flex w-full flex-col">
+      {img ? <img src={img} alt="" loading="lazy" decoding="async" className="aspect-[16/10] w-full border border-ink-line object-cover transition-opacity group-hover:opacity-90" />
+        : <div className="aspect-[16/10] w-full border border-ink-line bg-ink-raised" />}
+      <p className="mt-2.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-brand sm:text-[11px]">{kindOf(a)}</p>
+      <p className="mt-1 line-clamp-3 text-[14.5px] font-extrabold leading-[1.22] tracking-[-0.015em] text-bone group-hover:text-brand sm:text-[17px]">{a.title}</p>
+      <p className="mt-1.5 text-[12px] font-medium text-bone/55">{dateOf(a)}</p>
     </Link>
   );
 }
