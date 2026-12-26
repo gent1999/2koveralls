@@ -7,7 +7,7 @@ import logo from '../../assets/2koveralls_logo_header.webp'; // cropped to the v
 import icon from '../../assets/2ko_icon_web.webp';
 import GlobalSearch from './GlobalSearch';
 import { PRIMARY_NAV } from './siteNav';
-import GetFeaturedLink from './GetFeaturedLink';
+// import GetFeaturedLink from './GetFeaturedLink'; // Get Featured is off until submissions have a working destination
 
 export default function SiteHeader({ onMenu, menuOpen }) {
   const hdr = useRef(null);
@@ -38,7 +38,6 @@ export default function SiteHeader({ onMenu, menuOpen }) {
         </nav>
         <div className="ml-auto flex min-w-0 items-center gap-3 lg:gap-4">
           {!home && <div className="hidden w-[clamp(200px,24vw,340px)] md:block"><GlobalSearch /></div>}
-          <GetFeaturedLink className="h-8 px-2.5 text-[12px] sm:h-9 sm:px-4 sm:text-[13px]" />
         </div>
       </div>
     </header>

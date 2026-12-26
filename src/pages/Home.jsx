@@ -1,7 +1,6 @@
 // Home: publication first, database close behind.
 //   search
 //   featured story (60%) | latest trends (40%)
-//   "Get featured" banner
 //   explore the database: 10 artists + live overview (60%) | latest articles (40%)
 // Trends (/api/lowkeygrid/articles) and Articles (2K Overalls write-ups,
 // /api/koveralls-articles) stay separate. Everything is live data.
@@ -10,7 +9,6 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Database } from 'lucide-react';
 import { PageMeta, Portrait } from '../components/ref/ui';
 import GlobalSearch from '../components/ref/GlobalSearch';
-import GetFeaturedLink from '../components/ref/GetFeaturedLink';
 import { refGet, num, fmtDate, yearsActive } from '../lib/ref';
 import { generateNewsUrl } from '../utils/slugify';
 import billboardLogo from '../assets/billboard-logo-big-b-2015-billboard-650.webp';
@@ -118,17 +116,8 @@ export default function Home() {
           </section>
         </div>
 
-        {/* ── get featured ── */}
-        <section className="mt-5 flex flex-col gap-3 border border-brand/60 bg-ink-soft px-4 py-3.5 sm:mt-7 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6 sm:py-4" aria-labelledby="home-feature">
-          <div className="min-w-0">
-            <h2 id="home-feature" className="text-[17px] font-extrabold leading-tight tracking-tight text-bone sm:text-[20px]">Your music deserves to be heard.</h2>
-            <p className="mt-1 text-[13px] text-bone/70 sm:text-[14.5px]">Submit your music for a feature or interview.</p>
-          </div>
-          <GetFeaturedLink className="h-10 self-start px-5 text-[14px] sm:self-auto" />
-        </section>
-
         {/* ── explore the database | latest articles ── */}
-        <div className="mt-6 grid gap-6 sm:mt-8 sm:gap-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="mt-6 grid gap-6 sm:mt-9 sm:gap-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <section className="flex min-w-0 flex-col" aria-labelledby="home-artists">
             <SectionHead id="home-artists" to="/artists" linkLabel="View all artists">Explore the database</SectionHead>
             <ul className="mt-2 grid grid-cols-5 gap-x-1.5 gap-y-2.5 sm:mt-3 sm:gap-x-3 sm:gap-y-4" aria-labelledby="home-artists">
