@@ -30,11 +30,6 @@ const COUNTERS = [
   { key: 'chart_runs', label: 'Chart runs', logo: billboardLogo, logoAlt: 'Billboard' },
   { key: 'certifications', label: 'Certifications', discs: [['Gold', riaaGold], ['Platinum', riaaPlatinum], ['Diamond', riaaDiamond]] },
 ];
-// Get Featured banner (Cloud808 bucket 2koveralls, site-banners/): the artwork inside its orange frame,
-// trimmed of empty space top and bottom (4.8:1, never stretched); the frame is drawn in CSS.
-const BANNER = 'https://media.2koveralls.com/2koveralls/site-banners/2026/12/';
-const BANNER_SRCSET = [['cabdf2a9-6838-4696-a3f8-e7bb97918891', 640], ['5ae37d5f-ac70-4561-a299-eee95c448f30', 960], ['4710b37d-0cb6-4cee-aaf0-7e783879d5df', 1440], ['ef6c3dc4-9a3c-49de-b0dc-66479ab2f40e', 2158]]
-  .map(([id, w]) => `${BANNER}${id}.webp ${w}w`).join(', ');
 const KIND = { trends: 'Trends', review: 'Review', interview: 'Interview', article: 'Feature', editorial: 'Editorial', rating_update: 'Rating update', rankings: 'Rankings' };
 const kindOf = (a) => (a?.own ? (KIND[a.category] || 'Article') : 'Trends');
 const getJson = (path) => fetch(`${API_URL}${path}`).then((r) => (r.ok ? r.json() : null));
@@ -171,32 +166,18 @@ export default function Home() {
           </section>
         </div>
 
-        {/* ── explore the database | latest articles, Get Featured banner across both, overview | more articles ──
-             xl: three grid rows in DOM order. Phones keep the old order (artists, overview, banner, articles). */}
-        <div className="mt-5 grid gap-x-6 sm:mt-6 sm:gap-x-7 xl:mt-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <section className="order-1 flex min-w-0 flex-col xl:order-none" aria-labelledby="home-artists">
+        {/* ── explore the database | latest articles ── */}
+        <div className="mt-5 grid gap-6 sm:mt-6 sm:gap-7 xl:mt-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <section className="flex min-w-0 flex-col" aria-labelledby="home-artists">
             <SectionHead id="home-artists" to="/artists" linkLabel="View all artists">Explore the database</SectionHead>
             <ul className="mt-2 grid grid-cols-5 gap-x-1.5 gap-y-2.5 sm:mt-3 sm:gap-x-3 sm:gap-y-3 xl:mt-2.5 xl:gap-y-2" aria-labelledby="home-artists">
               {!data ? Array.from({ length: 10 }).map((_, i) => <li key={i}><div className="aspect-[4/5] animate-pulse bg-ink-raised xl:aspect-[10/9]" /><div className="mt-1 h-2.5 w-3/4 animate-pulse bg-ink-raised sm:mt-2 sm:h-3.5" /></li>)
                 : artists.map((a) => <li key={a.id} className="min-w-0"><ArtistCard a={a} /></li>)}
             </ul>
             {data && !artists.length && <p className="mt-2 text-sm text-bone-dim">Artist profiles appear here as research is added.</p>}
-          </section>
-
-          <section className="order-4 mt-6 flex min-w-0 flex-col sm:mt-7 xl:order-none xl:mt-0" aria-labelledby="home-articles">
-            <SectionHead id="home-articles" to="/articles" linkLabel="All articles">Latest articles</SectionHead>
-            {!writeups ? <div className="mt-3 aspect-[16/9] animate-pulse bg-ink-soft" />
-              : writeups.length ? (
-                <ul className="mt-3 grid grid-cols-2 gap-3 sm:gap-4" aria-labelledby="home-articles">
-                  {writeups.slice(0, 2).map((a) => <li key={keyOf(a)} className="flex min-w-0"><ArticleCard a={a} /></li>)}
-                </ul>
-              ) : <p className="mt-3 text-sm text-bone-dim">More articles are on the way.</p>}
-          </section>
-
-          <GetFeaturedBanner className="order-3 mt-4 xl:order-none xl:col-span-2 xl:mt-3.5" />
 
         {/* database overview (public records, live from Server2K) */}
-        <div className="order-2 mt-3 min-w-0 xl:order-none">
+        <div className="mt-3">
           <SectionHead id="home-overview" icon={Database} accent>Database overview</SectionHead>
           <dl className="mt-2 grid grid-cols-5 sm:mt-2.5 xl:mt-2" aria-labelledby="home-overview">
             {COUNTERS.map((c, i) => {
@@ -220,13 +201,20 @@ export default function Home() {
             })}
           </dl>
         </div>
+          </section>
 
-          {writeups?.length > 2 && (
-            <ul className="order-5 mt-3 grid min-w-0 grid-cols-2 gap-3 sm:mt-4 sm:gap-4 xl:order-none xl:mt-3.5" aria-label="More latest articles">
-              {writeups.slice(2).map((a) => <li key={keyOf(a)} className="flex min-w-0"><ArticleCard a={a} /></li>)}
-            </ul>
-          )}
+          <section className="flex min-w-0 flex-col" aria-labelledby="home-articles">
+            <SectionHead id="home-articles" to="/articles" linkLabel="All articles">Latest articles</SectionHead>
+            {!writeups ? <div className="mt-3 aspect-[16/9] animate-pulse bg-ink-soft" />
+              : writeups.length ? (
+                <ul className="mt-3 grid grid-cols-2 gap-3 sm:gap-4" aria-labelledby="home-articles">
+                  {writeups.map((a) => <li key={keyOf(a)} className="flex min-w-0"><ArticleCard a={a} /></li>)}
+                </ul>
+              ) : <p className="mt-3 text-sm text-bone-dim">More articles are on the way.</p>}
+          </section>
         </div>
+
+        <GetFeaturedBanner />
 
         {/* ── more stories: image grids and compact lists take turns ── */}
         {more.map((s, i) => (
@@ -348,19 +336,39 @@ function ListRow({ a }) {
   );
 }
 
-/** Get Featured banner: full content width, the whole image is the link (submission page per config/getFeatured.js). */
-function GetFeaturedBanner({ className = '' }) {
-  const img = (
-    <img src={`${BANNER}4710b37d-0cb6-4cee-aaf0-7e783879d5df.webp`} srcSet={BANNER_SRCSET} sizes="(min-width: 1500px) 1432px, 100vw"
-      width="2158" height="450" alt="Get featured on 2K Overalls. Independent artists, new music, your story. Submit music."
-      loading="lazy" decoding="async" className="block h-auto w-full transition-[filter] duration-200 group-hover:brightness-110" />
+/** Get Featured banner: native HTML/CSS (charcoal, faint orange glow, thin diagonal accents), whole
+ *  banner is one link to the submission page per config/getFeatured.js. Decorations are aria-hidden. */
+function GetFeaturedBanner() {
+  const inner = (
+    <>
+      {/* soft orange glows, left and right */}
+      <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_45%_120%_at_0%_100%,rgba(249,115,22,0.16),transparent_70%),radial-gradient(ellipse_40%_120%_at_100%_0%,rgba(249,115,22,0.12),transparent_70%)] opacity-75 transition-opacity duration-300 group-hover:opacity-100" aria-hidden />
+      {/* geometric accents */}
+      <svg className="pointer-events-none absolute inset-0 h-full w-full transition-transform duration-500 ease-out group-hover:translate-x-1.5" preserveAspectRatio="none" viewBox="0 0 1000 140" aria-hidden>
+        <g stroke="#f97316" strokeLinecap="round" fill="none">
+          <path d="M40 150 L150 -10" strokeWidth="3" strokeOpacity="0.22" />
+          <path d="M95 150 L180 25" strokeWidth="1.5" strokeOpacity="0.14" />
+          <path d="M850 150 L960 -10" strokeWidth="3" strokeOpacity="0.2" />
+          <path d="M905 150 L1000 12" strokeWidth="1.5" strokeOpacity="0.12" />
+        </g>
+      </svg>
+      <span className="pointer-events-none absolute left-[7%] top-1/2 hidden h-10 w-10 -translate-y-1/2 rounded-full bg-gradient-to-br from-brand/35 to-transparent sm:block" aria-hidden />
+      <span className="pointer-events-none absolute right-[12%] top-[22%] hidden h-3 w-3 rounded-full bg-brand/30 sm:block" aria-hidden />
+      <svg className="pointer-events-none absolute bottom-[22%] right-[20%] hidden h-3 w-3 text-bone/30 md:block" viewBox="0 0 12 12" aria-hidden><path d="M6 1v10M1 6h10" stroke="currentColor" strokeWidth="1.5" /></svg>
+      <svg className="pointer-events-none absolute left-[17%] top-[26%] hidden h-2.5 w-14 text-brand/35 md:block" viewBox="0 0 56 10" aria-hidden><path d="M1 5q3.5-4 7 0t7 0 7 0 7 0 7 0 7 0 7 0 6 0" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
+
+      <span className="relative flex flex-col items-center gap-2.5 text-center sm:gap-3">
+        <span className="text-[17px] font-extrabold uppercase leading-none tracking-[0.04em] text-bone sm:text-[22px] xl:text-[24px]">
+          Get featured on <span className="text-brand">2KOVERALLS</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5 bg-brand px-3.5 py-1.5 text-[12px] font-bold text-ink transition-colors group-hover:bg-[#fb8a3c] sm:px-4 sm:py-2 sm:text-[13px]">
+          Submit Your Music<ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2.5} aria-hidden />
+        </span>
+      </span>
+    </>
   );
-  const cls = 'group block w-full border-2 border-[#f1600f] bg-ink transition-colors hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
-  return (
-    <div className={`min-w-0 ${className}`}>
-      {GET_FEATURED_EXTERNAL
-        ? <a href={GET_FEATURED_HREF} target="_blank" rel="noopener" className={cls}>{img}</a>
-        : <Link to={GET_FEATURED_HREF} className={cls}>{img}</Link>}
-    </div>
-  );
+  const cls = 'group relative mt-5 flex min-h-[112px] w-full items-center justify-center overflow-hidden border border-ink-line bg-[#141414] px-4 py-5 transition-colors duration-300 hover:border-brand/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:mt-6 sm:min-h-[128px] xl:mt-5 xl:h-[136px]';
+  return GET_FEATURED_EXTERNAL
+    ? <a href={GET_FEATURED_HREF} target="_blank" rel="noopener" className={cls} aria-label="Get featured on 2K Overalls: submit your music">{inner}</a>
+    : <Link to={GET_FEATURED_HREF} className={cls} aria-label="Get featured on 2K Overalls: submit your music">{inner}</Link>;
 }
