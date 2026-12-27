@@ -2,6 +2,10 @@
 //   search
 //   featured story (60%) | latest trends (40%)
 //   explore the database: 10 artists + live overview (60%) | latest articles (40%)
+//   more stories (moreSections): New Music, Artist Spotlights, Interviews,
+//   Underground Radar, From the Archives, By the Numbers. Each fills from real
+//   published stories, never repeats a story shown higher up, and hides itself
+//   below MIN_STORIES. No Most Read: there is no per-article view tracking.
 // Trends (/api/lowkeygrid/articles) and Articles (2K Overalls write-ups,
 // /api/koveralls-articles) stay separate. Everything is live data.
 import { useEffect, useMemo, useState } from 'react';
@@ -36,6 +40,47 @@ const excerpt = (a, n = 180) => {
   const t = stripMarkdown(a?.content || '').replace(/\s+/g, ' ').trim();
   return t.length > n ? `${t.slice(0, n).replace(/\s+\S*$/, '')}…` : t;
 };
+
+// ── more stories, below the upper layout ──
+const MIN_STORIES = 4; // fewer than this and the section is hidden
+const MAX_STORIES = 5; // one desktop row
+const ARCHIVE_AGE_DAYS = 45; // "From the Archives" only takes stories at least this old
+const isOwn = (cats) => (a) => a.own && cats.includes(a.category);
+// Page order. Underground Radar = the trends feed (emerging artists and scenes),
+// so Trends and Articles stay separate. Archives come last so they never take a
+// recent story the other sections could use, but they get the leftovers of hidden ones.
+const MORE = [
+  { id: 'new-music', title: 'New Music', to: '/articles?type=review', link: 'All reviews', match: isOwn(['review']) },
+  { id: 'spotlights', title: 'Artist Spotlights', to: '/articles?type=article', link: 'All spotlights', match: isOwn(['article']) },
+  { id: 'interviews', title: 'Interviews', to: '/articles?type=interview', link: 'All interviews', match: isOwn(['interview']) },
+  { id: 'underground', title: 'Underground Radar', to: '/trends', link: 'All trends', match: (a) => !a.own },
+  { id: 'numbers', title: 'By the Numbers', to: '/articles?type=rating_update,rankings', link: 'View all', match: isOwn(['rating_update', 'rankings']) },
+  { id: 'archives', title: 'From the Archives', to: '/archive', link: 'Browse the archive', archive: true },
+];
+const RENDER_ORDER = ['new-music', 'spotlights', 'interviews', 'underground', 'archives', 'numbers'];
+/** Same order all day, a new order every day (UTC), so older stories rotate through. */
+function dailyShuffle(list, day = new Date().toISOString().slice(0, 10)) {
+  let h = 2166136261; for (const c of day) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  const rnd = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i -= 1) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+/** Splits the stories not already on the page into the extra sections (no story twice). */
+function moreSections(pool, used) {
+  const taken = new Set(used);
+  const out = {};
+  for (const s of MORE) {
+    const cutoff = Date.now() - ARCHIVE_AGE_DAYS * 864e5;
+    const fits = s.archive ? (a) => time(a) && time(a) < cutoff : s.match;
+    let items = pool.filter((a) => !taken.has(keyOf(a)) && fits(a));
+    items = (s.archive ? dailyShuffle(items) : items).slice(0, MAX_STORIES);
+    if (items.length < MIN_STORIES) continue; // hidden; its stories stay free for the archive
+    items.forEach((a) => taken.add(keyOf(a)));
+    out[s.id] = { ...s, items };
+  }
+  return RENDER_ORDER.map((id) => out[id]).filter(Boolean);
+}
 
 function SectionHead({ id, icon: Icon, children, to, linkLabel, accent = false }) {
   return (
@@ -82,6 +127,9 @@ export default function Home() {
   const notLead = (a) => !(lead && keyOf(a) === keyOf(lead));
   const trends = feeds && lead !== undefined ? feeds.trends.filter(notLead).slice(0, 3) : null;
   const writeups = feeds && lead !== undefined ? feeds.own.filter(notLead).slice(0, 4) : null;
+  const more = trends && writeups
+    ? moreSections(newest([...feeds.own, ...feeds.trends]), [lead, ...trends, ...writeups].filter(Boolean).map(keyOf))
+    : [];
   // A random 10 from the server's random pool, drawn again on every visit (pinned artists stay first).
   const artists = useMemo(() => pick10(data?.home_artists || []), [data]);
   const ld = {
@@ -164,6 +212,22 @@ export default function Home() {
               ) : <p className="mt-3 text-sm text-bone-dim">More articles are on the way.</p>}
           </section>
         </div>
+
+        {/* ── more stories: image grids and compact lists take turns ── */}
+        {more.map((s, i) => (
+          <section key={s.id} className="mt-5 min-w-0 sm:mt-6 xl:mt-5" aria-labelledby={`home-${s.id}`}>
+            <SectionHead id={`home-${s.id}`} to={s.to} linkLabel={s.link}>{s.title}</SectionHead>
+            {i % 2 === 0 ? (
+              <ul className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-4 sm:mt-3 sm:gap-x-4 lg:grid-cols-5" aria-labelledby={`home-${s.id}`}>
+                {s.items.map((a, j) => <li key={keyOf(a)} className={`flex min-w-0 ${j === 4 ? 'hidden lg:flex' : ''}`}><GridCard a={a} /></li>)}
+              </ul>
+            ) : (
+              <ul className="mt-1 grid grid-cols-1 sm:mt-1.5 sm:grid-cols-2 sm:gap-x-5 xl:grid-cols-5 xl:gap-x-4" aria-labelledby={`home-${s.id}`}>
+                {s.items.map((a) => <li key={keyOf(a)} className="min-w-0 border-b border-ink-line xl:border-b-0"><ListRow a={a} /></li>)}
+              </ul>
+            )}
+          </section>
+        ))}
       </div>
     </div>
   );
@@ -236,6 +300,35 @@ function ArticleCard({ a }) {
       <p className="mt-2.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-brand sm:text-[11px]">{kindOf(a)}</p>
       <p className="mt-1 line-clamp-3 text-[14.5px] font-extrabold leading-[1.22] tracking-[-0.015em] text-bone group-hover:text-brand sm:text-[17px]">{a.title}</p>
       <p className="mt-1.5 text-[12px] font-medium text-bone/55">{dateOf(a)}</p>
+    </Link>
+  );
+}
+
+/** More stories, image grid: 16/10 image, kind, headline, date. */
+function GridCard({ a }) {
+  const img = a.thumbnail_url || a.image_url;
+  return (
+    <Link to={generateNewsUrl(a.id, a.title)} className="group flex w-full flex-col">
+      {img ? <img src={img} alt="" loading="lazy" decoding="async" fetchPriority="low" className="aspect-[16/10] w-full border border-ink-line object-cover transition-opacity group-hover:opacity-90" />
+        : <div className="aspect-[16/10] w-full border border-ink-line bg-ink-raised" />}
+      <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.12em] text-brand sm:text-[10.5px]">{kindOf(a)}</p>
+      <p className="mt-0.5 line-clamp-3 text-[13.5px] font-extrabold leading-[1.22] tracking-[-0.01em] text-bone group-hover:text-brand sm:text-[15px]">{a.title}</p>
+      <p className="mt-1 text-[11.5px] font-medium text-bone/55">{dateOf(a)}</p>
+    </Link>
+  );
+}
+
+/** More stories, compact list: small thumbnail beside the headline. */
+function ListRow({ a }) {
+  const img = a.thumbnail_url || a.image_url;
+  return (
+    <Link to={generateNewsUrl(a.id, a.title)} className="group flex w-full items-center gap-3 py-2.5 xl:py-2">
+      {img ? <img src={img} alt="" loading="lazy" decoding="async" fetchPriority="low" className="aspect-[16/10] w-24 shrink-0 border border-ink-line object-cover transition-opacity group-hover:opacity-90 sm:w-28 xl:w-[42%]" />
+        : <div className="aspect-[16/10] w-24 shrink-0 border border-ink-line bg-ink-raised sm:w-28 xl:w-[42%]" />}
+      <div className="min-w-0 flex-1">
+        <p className="line-clamp-3 text-[13.5px] font-extrabold leading-[1.2] tracking-[-0.01em] text-bone group-hover:text-brand xl:text-[13.5px] 2xl:text-[14px]">{a.title}</p>
+        <p className="mt-1 text-[11px] font-medium text-bone/55">{dateOf(a)}</p>
+      </div>
     </Link>
   );
 }

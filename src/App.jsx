@@ -60,6 +60,7 @@ function AppShell() {
         <Route path="/news" element={<News />} />
         <Route path="/trends" element={<News kind="trends" />} />
         <Route path="/articles" element={<News kind="articles" />} />
+        <Route path="/archive" element={<News kind="archive" />} />
         <Route path="/news/:id" element={<NewsDetail />} />
         <Route path="/overalls" element={<Overalls />} />
         <Route path="/overalls/:slug" element={<OverallDetail />} />
