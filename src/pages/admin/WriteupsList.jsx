@@ -87,7 +87,8 @@ function WriteupsList() {
       if (response.ok) {
         fetchArticles();
       } else {
-        alert('Failed to update featured status');
+        const body = await response.json().catch(() => null);
+        alert(body?.error || 'Failed to update featured status'); // e.g. 409: up to 3 featured
       }
     } catch (error) {
       console.error('Error toggling featured status:', error);

@@ -10,7 +10,7 @@
 // /api/koveralls-articles) stay separate. Everything is live data.
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Database } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Database } from 'lucide-react';
 import { PageMeta, Portrait } from '../components/ref/ui';
 import GlobalSearch from '../components/ref/GlobalSearch';
 import { refGet, num, fmtDate, yearsActive } from '../lib/ref';
@@ -43,7 +43,7 @@ const excerpt = (a, n = 180) => {
 };
 
 // ── more stories, below the upper layout ──
-const MIN_STORIES = 4; // fewer than this and the section is hidden
+const MIN_STORIES = 3; // fewer than this and the section is hidden
 const MAX_STORIES = 5; // one desktop row
 const ARCHIVE_AGE_DAYS = 45; // "From the Archives" only takes stories at least this old
 const isOwn = (cats) => (a) => a.own && cats.includes(a.category);
@@ -58,7 +58,7 @@ const MORE = [
   { id: 'numbers', title: 'By the Numbers', to: '/articles?type=rating_update,rankings', link: 'View all', match: isOwn(['rating_update', 'rankings']) },
   { id: 'archives', title: 'From the Archives', to: '/archive', link: 'Browse the archive', archive: true },
 ];
-const RENDER_ORDER = ['new-music', 'spotlights', 'interviews', 'underground', 'archives', 'numbers'];
+const RENDER_ORDER = ['underground', 'new-music', 'spotlights', 'interviews', 'archives', 'numbers'];
 /** Same order all day, a new order every day (UTC), so older stories rotate through. */
 function dailyShuffle(list, day = new Date().toISOString().slice(0, 10)) {
   let h = 2166136261; for (const c of day) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
@@ -86,7 +86,7 @@ function moreSections(pool, used) {
 function SectionHead({ id, icon: Icon, children, to, linkLabel, accent = false }) {
   return (
     <div className={`flex items-end justify-between gap-4 border-b pb-1.5 sm:pb-2 ${accent ? 'border-brand/70' : 'border-ink-line'}`}>
-      <h2 id={id} className="flex items-center gap-2 text-[15px] font-extrabold tracking-tight text-bone sm:text-[18px]">
+      <h2 id={id} className="flex items-center gap-2 text-[16.5px] font-extrabold tracking-tight text-bone sm:text-[20px]">
         {Icon && <Icon className="h-4 w-4 text-brand sm:h-[18px] sm:w-[18px]" strokeWidth={2.25} aria-hidden />}{children}
       </h2>
       {to && (
@@ -112,7 +112,7 @@ function pick10(pool) {
 export default function Home() {
   const [data, setData] = useState(null);
   const [feeds, setFeeds] = useState(null); // { own: [...write-ups], trends: [...] }
-  const [featured, setFeatured] = useState(undefined);
+  const [featured, setFeatured] = useState(undefined); // [] or up to 3 admin-featured write-ups
   useEffect(() => {
     refGet('/home').then(setData).catch(() => setData({ error: true }));
     Promise.all([getJson('/api/koveralls-articles').catch(() => null), getJson('/api/lowkeygrid/articles').catch(() => null)])
@@ -121,15 +121,21 @@ export default function Home() {
         own: newest(Array.isArray(own) ? own.filter((a) => a.category !== 'trends').map((a) => ({ ...a, own: true })) : []),
         trends: newest(Array.isArray(trends) ? trends.filter((a) => !a.category || a.category === 'trends') : []),
       }));
-    getJson('/api/koveralls-articles/featured/article').then((d) => setFeatured(d?.article ? { ...d.article, own: true } : null)).catch(() => setFeatured(null));
+    // up to 3 featured write-ups (older API: the single featured one)
+    getJson('/api/koveralls-articles/featured/articles')
+      .then((d) => (Array.isArray(d?.articles) ? d.articles : getJson('/api/koveralls-articles/featured/article').then((s) => (s?.article ? [s.article] : []))))
+      .then((list) => setFeatured(list.slice(0, 3).map((a) => ({ ...a, own: true }))))
+      .catch(() => setFeatured([]));
   }, []);
-  // Lead story: the admin-featured write-up, else the newest story of either kind.
-  const lead = featured === undefined || !feeds ? undefined : (featured || newest([...feeds.own, ...feeds.trends])[0] || null);
-  const notLead = (a) => !(lead && keyOf(a) === keyOf(lead));
-  const trends = feeds && lead !== undefined ? feeds.trends.filter(notLead).slice(0, 3) : null;
-  const writeups = feeds && lead !== undefined ? feeds.own.filter(notLead).slice(0, 4) : null;
+  // Lead stories: the admin-featured write-ups (up to 3), else the newest story of either kind.
+  const leads = featured === undefined || !feeds ? undefined
+    : (featured.length ? featured : newest([...feeds.own, ...feeds.trends]).slice(0, 1));
+  const leadKeys = new Set((leads || []).map(keyOf));
+  const notLead = (a) => !leadKeys.has(keyOf(a));
+  const trends = feeds && leads ? feeds.trends.filter(notLead).slice(0, 4) : null;
+  const writeups = feeds && leads ? feeds.own.filter(notLead).slice(0, 4) : null;
   const more = trends && writeups
-    ? moreSections(newest([...feeds.own, ...feeds.trends]), [lead, ...trends, ...writeups].filter(Boolean).map(keyOf))
+    ? moreSections(newest([...feeds.own, ...feeds.trends]), [...leads, ...trends, ...writeups].map(keyOf))
     : [];
   // A random 10 from the server's random pool, drawn again on every visit (pinned artists stay first).
   const artists = useMemo(() => pick10(data?.home_artists || []), [data]);
@@ -151,15 +157,15 @@ export default function Home() {
 
         {/* ── featured story | latest trends ── */}
         <div className="mt-3 grid gap-5 sm:mt-4 sm:gap-6 xl:mt-3 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-7">
-          <section className="flex min-w-0 flex-col xl:h-[360px]" aria-label="Featured story">
-            {lead === undefined ? <div className="min-h-[240px] flex-1 animate-pulse bg-ink-soft sm:min-h-[340px] xl:min-h-0" />
-              : lead ? <FeaturedStory a={lead} isFeatured={!!featured} />
+          <section className="flex min-w-0 flex-col xl:h-[380px]" aria-label="Featured stories">
+            {leads === undefined ? <div className="min-h-[240px] flex-1 animate-pulse bg-ink-soft sm:min-h-[340px] xl:min-h-0" />
+              : leads.length ? <FeaturedCarousel slides={leads} isFeatured={!!featured?.length} />
                 : <div className="flex min-h-[240px] flex-1 items-center justify-center border border-ink-line text-sm text-bone-dim">No stories yet.</div>}
           </section>
-          <section className="flex min-w-0 flex-col xl:h-[360px]" aria-labelledby="home-trends">
+          <section className="flex min-w-0 flex-col xl:h-[380px]" aria-labelledby="home-trends">
             <SectionHead id="home-trends" to="/trends" linkLabel="All trends">Latest trends</SectionHead>
             <ul className="flex flex-1 flex-col xl:min-h-0" aria-labelledby="home-trends">
-              {!trends ? Array.from({ length: 3 }).map((_, i) => <li key={i} className="flex gap-3 border-b border-ink-line py-3"><div className="aspect-[16/10] w-28 animate-pulse bg-ink-raised sm:w-40" /><div className="flex-1 space-y-2"><div className="h-4 animate-pulse bg-ink-raised" /><div className="h-4 w-2/3 animate-pulse bg-ink-raised" /></div></li>)
+              {!trends ? Array.from({ length: 4 }).map((_, i) => <li key={i} className="flex gap-3 border-b border-ink-line py-3"><div className="aspect-[16/10] w-28 animate-pulse bg-ink-raised sm:w-40" /><div className="flex-1 space-y-2"><div className="h-4 animate-pulse bg-ink-raised" /><div className="h-4 w-2/3 animate-pulse bg-ink-raised" /></div></li>)
                 : trends.map((a) => <li key={keyOf(a)} className="flex border-b border-ink-line last:border-b-0 xl:min-h-0 xl:flex-1"><TrendRow a={a} /></li>)}
             </ul>
             {trends && !trends.length && <p className="mt-3 text-sm text-bone-dim">New trends are on the way.</p>}
@@ -259,12 +265,38 @@ const Byline = ({ a, className = '' }) => (
   </p>
 );
 
-function FeaturedStory({ a, isFeatured }) {
+/** Up to 3 featured stories with quiet manual controls (no autoplay). */
+function FeaturedCarousel({ slides, isFeatured }) {
+  const [i, setI] = useState(0);
+  const n = slides.length;
+  const at = Math.min(i, n - 1);
+  const go = (d) => setI((at + d + n) % n);
+  return (
+    <div className="relative flex min-h-0 flex-1 flex-col" aria-roledescription="carousel">
+      <FeaturedStory key={keyOf(slides[at])} a={slides[at]} isFeatured={isFeatured} first={at === 0} />
+      {n > 1 && (
+        <div className="absolute right-2.5 top-2.5 flex items-center gap-1 sm:right-3 sm:top-3">
+          <button type="button" onClick={() => go(-1)} aria-label="Previous featured story" className="flex h-7 w-7 items-center justify-center border border-white/15 bg-black/55 text-bone/80 backdrop-blur-sm transition-colors hover:border-brand/60 hover:text-brand"><ChevronLeft className="h-4 w-4" aria-hidden /></button>
+          <span className="flex h-7 items-center gap-1 border border-white/15 bg-black/55 px-2 backdrop-blur-sm" aria-live="polite">
+            {slides.map((s, j) => (
+              <button key={keyOf(s)} type="button" onClick={() => setI(j)} aria-label={`Featured story ${j + 1} of ${n}`} aria-current={j === at}
+                className={`h-1.5 transition-all ${j === at ? 'w-4 bg-brand' : 'w-1.5 bg-bone/40 hover:bg-bone/70'}`} />
+            ))}
+          </span>
+          <button type="button" onClick={() => go(1)} aria-label="Next featured story" className="flex h-7 w-7 items-center justify-center border border-white/15 bg-black/55 text-bone/80 backdrop-blur-sm transition-colors hover:border-brand/60 hover:text-brand"><ChevronRight className="h-4 w-4" aria-hidden /></button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FeaturedStory({ a, isFeatured, first = true }) {
   const img = a.image_url || a.thumbnail_url;
   return (
     <Link to={generateNewsUrl(a.id, a.title)} className="group relative flex min-h-[260px] flex-1 flex-col justify-end overflow-hidden border border-ink-line bg-ink-soft sm:min-h-[340px] xl:min-h-0">
-      {img && <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.015]" fetchPriority="high" decoding="async" />}
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/10" aria-hidden />
+      {/* faces sit in the upper part of most photos: anchor the crop near the top */}
+      {img && <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_22%] transition-transform duration-500 group-hover:scale-[1.015]" fetchPriority={first ? 'high' : 'auto'} decoding="async" />}
+      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 via-35% to-transparent to-75%" aria-hidden />
       <div className="relative p-4 sm:p-6 xl:p-7">
         <p className="flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.14em] sm:text-[11.5px]">
           <span className="bg-brand px-1.5 py-0.5 text-ink sm:px-2">{isFeatured ? 'Featured' : 'Latest'}</span>
@@ -282,12 +314,12 @@ function FeaturedStory({ a, isFeatured }) {
 function TrendRow({ a }) {
   const img = a.thumbnail_url || a.image_url;
   return (
-    <Link to={generateNewsUrl(a.id, a.title)} className="group flex w-full items-center gap-3 py-3 sm:gap-4 xl:h-full xl:py-2">
-      {img ? <img src={img} alt="" loading="lazy" decoding="async" className="aspect-[16/10] w-[38%] shrink-0 border border-ink-line object-cover transition-opacity group-hover:opacity-90 sm:w-[40%] sm:max-w-[220px] xl:aspect-auto xl:h-full xl:w-[38%] xl:max-w-none" />
-        : <div className="aspect-[16/10] w-[38%] shrink-0 border border-ink-line bg-ink-raised sm:w-[40%] sm:max-w-[220px] xl:aspect-auto xl:h-full xl:w-[38%] xl:max-w-none" />}
+    <Link to={generateNewsUrl(a.id, a.title)} className="group flex w-full items-center gap-3 py-2.5 sm:gap-4 xl:h-full xl:py-1.5">
+      {img ? <img src={img} alt="" loading="lazy" decoding="async" className="aspect-[16/10] w-[34%] shrink-0 border border-ink-line object-cover object-[50%_25%] transition-opacity group-hover:opacity-90 sm:w-[32%] sm:max-w-[200px] xl:h-full xl:w-auto xl:max-w-[40%]" />
+        : <div className="aspect-[16/10] w-[34%] shrink-0 border border-ink-line bg-ink-raised sm:w-[32%] sm:max-w-[200px] xl:h-full xl:w-auto xl:max-w-[40%]" />}
       <div className="min-w-0 flex-1">
-        <p className="line-clamp-3 text-[15px] font-extrabold leading-[1.22] tracking-[-0.015em] text-bone group-hover:text-brand sm:text-[18px] xl:text-[16px] 2xl:text-[17.5px]">{a.title}</p>
-        <p className="mt-1.5 text-[12px] font-medium text-bone/55 sm:text-[12.5px]">{dateOf(a)}</p>
+        <p className="line-clamp-2 text-[14.5px] font-extrabold leading-[1.22] tracking-[-0.015em] text-bone group-hover:text-brand sm:text-[17px] xl:text-[15px] 2xl:text-[16px]">{a.title}</p>
+        <p className="mt-1 text-[12px] font-medium text-bone/55">{dateOf(a)}</p>
       </div>
     </Link>
   );
@@ -342,32 +374,32 @@ function GetFeaturedBanner() {
   const inner = (
     <>
       {/* soft orange glows, left and right */}
-      <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_45%_120%_at_0%_100%,rgba(249,115,22,0.16),transparent_70%),radial-gradient(ellipse_40%_120%_at_100%_0%,rgba(249,115,22,0.12),transparent_70%)] opacity-75 transition-opacity duration-300 group-hover:opacity-100" aria-hidden />
+      <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_45%_120%_at_0%_100%,rgba(249,115,22,0.24),transparent_70%),radial-gradient(ellipse_40%_120%_at_100%_0%,rgba(249,115,22,0.19),transparent_70%)] opacity-75 transition-opacity duration-300 group-hover:opacity-100" aria-hidden />
       {/* geometric accents */}
       <svg className="pointer-events-none absolute inset-0 h-full w-full transition-transform duration-500 ease-out group-hover:translate-x-1.5" preserveAspectRatio="none" viewBox="0 0 1000 140" aria-hidden>
         <g stroke="#f97316" strokeLinecap="round" fill="none">
-          <path d="M40 150 L150 -10" strokeWidth="3" strokeOpacity="0.22" />
-          <path d="M95 150 L180 25" strokeWidth="1.5" strokeOpacity="0.14" />
-          <path d="M850 150 L960 -10" strokeWidth="3" strokeOpacity="0.2" />
-          <path d="M905 150 L1000 12" strokeWidth="1.5" strokeOpacity="0.12" />
+          <path d="M40 150 L150 -10" strokeWidth="3" strokeOpacity="0.32" />
+          <path d="M95 150 L180 25" strokeWidth="1.5" strokeOpacity="0.22" />
+          <path d="M850 150 L960 -10" strokeWidth="3" strokeOpacity="0.3" />
+          <path d="M905 150 L1000 12" strokeWidth="1.5" strokeOpacity="0.2" />
         </g>
       </svg>
-      <span className="pointer-events-none absolute left-[7%] top-1/2 hidden h-10 w-10 -translate-y-1/2 rounded-full bg-gradient-to-br from-brand/35 to-transparent sm:block" aria-hidden />
-      <span className="pointer-events-none absolute right-[12%] top-[22%] hidden h-3 w-3 rounded-full bg-brand/30 sm:block" aria-hidden />
-      <svg className="pointer-events-none absolute bottom-[22%] right-[20%] hidden h-3 w-3 text-bone/30 md:block" viewBox="0 0 12 12" aria-hidden><path d="M6 1v10M1 6h10" stroke="currentColor" strokeWidth="1.5" /></svg>
-      <svg className="pointer-events-none absolute left-[17%] top-[26%] hidden h-2.5 w-14 text-brand/35 md:block" viewBox="0 0 56 10" aria-hidden><path d="M1 5q3.5-4 7 0t7 0 7 0 7 0 7 0 7 0 7 0 6 0" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
+      <span className="pointer-events-none absolute left-[7%] top-1/2 hidden h-10 w-10 -translate-y-1/2 rounded-full bg-gradient-to-br from-brand/50 to-transparent sm:block" aria-hidden />
+      <span className="pointer-events-none absolute right-[12%] top-[22%] hidden h-3 w-3 rounded-full bg-brand/45 sm:block" aria-hidden />
+      <svg className="pointer-events-none absolute bottom-[22%] right-[20%] hidden h-3 w-3 text-bone/40 md:block" viewBox="0 0 12 12" aria-hidden><path d="M6 1v10M1 6h10" stroke="currentColor" strokeWidth="1.5" /></svg>
+      <svg className="pointer-events-none absolute left-[17%] top-[26%] hidden h-2.5 w-14 text-brand/50 md:block" viewBox="0 0 56 10" aria-hidden><path d="M1 5q3.5-4 7 0t7 0 7 0 7 0 7 0 7 0 7 0 6 0" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
 
-      <span className="relative flex flex-col items-center gap-2.5 text-center sm:gap-3">
-        <span className="text-[17px] font-extrabold uppercase leading-none tracking-[0.04em] text-bone sm:text-[22px] xl:text-[24px]">
+      <span className="relative flex flex-col items-center gap-2 text-center sm:gap-3">
+        <span className="whitespace-nowrap text-[18px] font-extrabold uppercase leading-none tracking-[0.02em] text-bone min-[400px]:text-[19.5px] sm:text-[28.5px] sm:tracking-[0.03em] xl:text-[31px]">
           Get featured on <span className="text-brand">2KOVERALLS</span>
         </span>
-        <span className="inline-flex items-center gap-1.5 bg-brand px-3.5 py-1.5 text-[12px] font-bold text-ink transition-colors group-hover:bg-[#fb8a3c] sm:px-4 sm:py-2 sm:text-[13px]">
-          Submit Your Music<ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2.5} aria-hidden />
+        <span className="inline-flex items-center gap-1.5 rounded-[5px] bg-brand px-4 py-[7px] text-[13px] font-bold text-ink transition-colors group-hover:bg-[#fb8a3c] sm:px-5 sm:py-2.5 sm:text-[14.5px]">
+          Submit Your Music<ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2.5} aria-hidden />
         </span>
       </span>
     </>
   );
-  const cls = 'group relative mt-5 flex min-h-[112px] w-full items-center justify-center overflow-hidden border border-ink-line bg-[#141414] px-4 py-5 transition-colors duration-300 hover:border-brand/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:mt-6 sm:min-h-[128px] xl:mt-5 xl:h-[136px]';
+  const cls = 'group relative mt-5 flex min-h-[112px] w-full items-center justify-center overflow-hidden border border-ink-line bg-[#141414] px-4 py-4 transition-colors duration-300 hover:border-brand/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:mt-6 sm:min-h-[128px] xl:mt-5 xl:h-[136px]';
   return GET_FEATURED_EXTERNAL
     ? <a href={GET_FEATURED_HREF} target="_blank" rel="noopener" className={cls} aria-label="Get featured on 2K Overalls: submit your music">{inner}</a>
     : <Link to={GET_FEATURED_HREF} className={cls} aria-label="Get featured on 2K Overalls: submit your music">{inner}</Link>;
