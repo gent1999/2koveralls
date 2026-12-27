@@ -60,9 +60,9 @@ export default function PublicLayout({ children }) {
       <SiteHeader onMenu={() => setDrawer(true)} menuOpen={drawer} />
       <div className="flex">
         <aside aria-label="Site" style={{ top: 'var(--hdr, 57px)', height: 'calc(100vh - var(--hdr, 57px))' }}
-          className={`sticky hidden shrink-0 overflow-y-auto overflow-x-hidden border-r border-ink-line bg-[#0c0c0c] [scrollbar-width:thin] lg:block ${collapsed ? 'w-14' : 'w-[220px]'}`}>
-          <div className={`flex border-b border-ink-line ${collapsed ? 'justify-center py-2' : 'justify-end px-2 py-1.5'}`}>
-            <button type="button" onClick={toggle} className="flex items-center gap-1.5 p-1.5 text-[12px] font-medium text-bone-dim hover:text-bone"
+          className={`sticky hidden shrink-0 overflow-y-auto overflow-x-hidden border-r border-[#2b1d14] bg-[#16110d] bg-[linear-gradient(180deg,rgba(154,52,18,0.10),rgba(154,52,18,0.03)_40%,rgba(0,0,0,0))] [scrollbar-width:thin] lg:block ${collapsed ? 'w-14' : 'w-[220px]'}`}>
+          <div className={`flex border-b border-[#2b1d14] ${collapsed ? 'justify-center py-2' : 'justify-end px-2 py-1.5'}`}>
+            <button type="button" onClick={toggle} className="flex items-center gap-1.5 p-1.5 text-[12px] font-medium text-bone-dim hover:text-brand"
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
               {collapsed ? <PanelLeftOpen className="h-4 w-4" aria-hidden /> : <><span>Hide</span><PanelLeftClose className="h-4 w-4" aria-hidden /></>}
             </button>
@@ -79,12 +79,12 @@ export default function PublicLayout({ children }) {
       <div className={`fixed inset-0 z-[60] lg:hidden ${drawer ? '' : 'pointer-events-none'}`} aria-hidden={!drawer}>
         <div className={`absolute inset-0 bg-black/70 transition-opacity ${drawer ? 'opacity-100' : 'opacity-0'}`} onClick={() => setDrawer(false)} />
         <div id="site-drawer" role="dialog" aria-modal="true" aria-label="Navigation" inert={!drawer}
-          className={`absolute inset-y-0 left-0 flex w-[290px] max-w-[85vw] flex-col border-r border-ink-line bg-[#0c0c0c] transition-transform duration-200 ${drawer ? 'translate-x-0' : '-translate-x-full'}`}>
-          <div className="flex h-14 shrink-0 items-center justify-between border-b border-brand px-4">
+          className={`absolute inset-y-0 left-0 flex w-[290px] max-w-[85vw] flex-col border-r border-[#2b1d14] bg-[#16110d] bg-[linear-gradient(180deg,rgba(154,52,18,0.10),rgba(154,52,18,0.03)_40%,rgba(0,0,0,0))] transition-transform duration-200 ${drawer ? 'translate-x-0' : '-translate-x-full'}`}>
+          <div className="flex h-14 shrink-0 items-center justify-between border-b-2 border-brand bg-ink bg-[linear-gradient(100deg,rgba(154,52,18,0.34)_0%,rgba(124,45,18,0.14)_45%,rgba(10,10,10,0)_75%,rgba(154,52,18,0.16)_100%)] px-4">
             <Link to="/" aria-label="2K Overalls home"><img src={logo} alt="2K Overalls" className="h-11 w-auto" width="132" height="44" /></Link>
             <button type="button" onClick={() => setDrawer(false)} className="-mr-2 p-2 text-bone hover:text-brand" aria-label="Close navigation"><X className="h-5 w-5" aria-hidden /></button>
           </div>
-          <div className="border-b border-ink-line p-3"><GlobalSearch size="drawer" onNavigate={() => setDrawer(false)} /></div>
+          <div className="border-b border-[#2b1d14] p-3"><GlobalSearch size="drawer" onNavigate={() => setDrawer(false)} /></div>
           <div className="flex-1 overflow-y-auto"><SideNav loc={loc} /></div>
         </div>
       </div>
@@ -96,8 +96,8 @@ function SideNav({ compact = false, loc }) {
   return (
     <nav aria-label="Sections" className="pb-6">
       {SIDEBAR.map((g, gi) => (
-        <div key={g.title} className={`${gi ? 'border-t border-ink-line' : ''} ${compact ? 'py-2' : 'px-2 pb-3 pt-3'}`}>
-          {!compact && <p className="mb-1 px-2.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-bone-dim">{g.title}</p>}
+        <div key={g.title} className={`${gi ? 'border-t border-[#2b1d14]' : ''} ${compact ? 'py-2' : 'px-2 pb-3 pt-3'}`}>
+          {!compact && <p className="mb-1 px-2.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-brand">{g.title}</p>}
           <ul className="space-y-px">
             {g.items.map((it) => {
               const on = isActive(it, loc);
@@ -105,7 +105,7 @@ function SideNav({ compact = false, loc }) {
               return (
                 <li key={it.to}>
                   <Link to={it.to} aria-current={on ? 'page' : undefined} title={compact ? it.label : undefined}
-                    className={`flex items-center gap-2.5 text-[14px] font-medium transition-colors ${compact ? 'justify-center py-2' : 'px-2.5 py-[7px]'} ${on ? 'bg-brand/[0.12] text-brand' : 'text-bone/80 hover:bg-white/[0.04] hover:text-bone'}`}>
+                    className={`flex items-center gap-2.5 text-[14px] font-medium transition-colors ${compact ? 'justify-center py-2' : 'px-2.5 py-[7px]'} ${on ? 'bg-brand text-white' : 'text-bone/80 hover:bg-brand/[0.12] hover:text-white'}`}>
                     <Icon className="h-4 w-4 shrink-0" strokeWidth={1.9} aria-hidden />
                     {compact ? <span className="sr-only">{it.label}</span> : <span className="truncate">{it.label}</span>}
                   </Link>
