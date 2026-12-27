@@ -1,7 +1,7 @@
 // Global database search: artists (incl. aliases), albums, songs, labels, plus
 // articles and 2K Overall rating pages. Keyboard: arrows + Enter; Enter with no
 // selection opens the full results page. size="hero" is the homepage search
-// (pill with the animated white border, see SearchGlow).
+// (a full-width charcoal bar with an orange Search button).
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { refGet, releaseType, yearOf } from '../../lib/ref';
@@ -119,14 +119,14 @@ export default function GlobalSearch({ size = 'md', placeholder = 'Search artist
   const hero = size === 'hero';
   const big = size === 'lg';
   const showList = open && q.trim().length >= 2 && (res || loading || failed);
-  const spinner = loading && <span className={`absolute top-1/2 -translate-y-1/2 animate-spin rounded-full border-2 ${hero ? 'border-black/15 border-t-black/70 right-5 h-4 w-4' : 'right-3 h-3.5 w-3.5'}`} aria-hidden />;
+  const spinner = loading && <span className={`absolute top-1/2 -translate-y-1/2 animate-spin rounded-full border-2 ${hero ? 'border-white/15 border-t-white/70 right-[104px] h-4 w-4 sm:right-[140px]' : 'right-3 h-3.5 w-3.5'}`} aria-hidden />;
   let lastGroup = null;
   return (
-    <div ref={box} className="relative w-full" role="search">
+    <div ref={box} className={`relative w-full ${hero ? 'theme-dark' : ''}`} role="search">
       <label className="sr-only" htmlFor={`gs-${size}`}>Search the database</label>
-      <div className={hero ? 'relative h-10 bg-white sm:h-14' : 'relative'}>
+      <div className={hero ? 'relative flex h-11 border border-black bg-[#181818] sm:h-14' : 'relative'}>
 
-        <svg className={`pointer-events-none absolute top-1/2 z-[1] -translate-y-1/2 ${hero ? 'left-4 h-4 w-4 text-ink sm:left-5 sm:h-5 sm:w-5' : `text-bone-dim ${big ? 'left-4 h-5 w-5' : 'left-3 h-4 w-4'}`}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+        <svg className={`pointer-events-none absolute top-1/2 z-[1] -translate-y-1/2 ${hero ? 'left-4 h-4 w-4 text-white/60 sm:left-5 sm:h-5 sm:w-5' : `text-bone-dim ${big ? 'left-4 h-5 w-5' : 'left-3 h-4 w-4'}`}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
           <path strokeLinecap={hero ? 'round' : 'square'} strokeWidth={2.2} d="M21 21l-5.2-5.2M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
         </svg>
         <input id={`gs-${size}`} type="search" value={q} autoFocus={autoFocus} autoComplete="off" spellCheck={false}
@@ -134,13 +134,19 @@ export default function GlobalSearch({ size = 'md', placeholder = 'Search artist
           placeholder={placeholder} role="combobox" aria-expanded={!!showList} aria-controls={`gs-list-${size}`} aria-autocomplete="list"
           aria-activedescendant={hi >= 0 ? `gs-opt-${size}-${hi}` : undefined}
           className={hero
-            ? 'relative h-full w-full text-ellipsis border-0 bg-white pl-11 pr-10 sm:pl-14 text-[15px] sm:pr-12 text-ink placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand sm:text-base [&::-webkit-search-cancel-button]:hidden'
+            ? 'relative h-full min-w-0 flex-1 text-ellipsis border-0 bg-transparent pl-11 pr-9 sm:pl-14 text-[15px] sm:pr-10 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand sm:text-base [&::-webkit-search-cancel-button]:hidden'
             : `w-full border bg-ink text-bone placeholder-bone-dim/70 focus:border-brand focus:outline-none ${big ? 'border-bone/25 py-4 pl-12 pr-4 text-base sm:text-lg' : 'border-ink-line py-2 pl-9 pr-3 text-sm'}`} />
         {spinner}
+        {hero && (
+          <button type="button" onClick={() => (q.trim() ? go(`/search?q=${encodeURIComponent(q.trim())}`) : document.getElementById(`gs-${size}`)?.focus())}
+            className="flex w-[92px] shrink-0 items-center justify-center gap-2 bg-brand text-[13px] font-extrabold uppercase tracking-[0.08em] text-black transition-colors hover:bg-[#ff8a2e] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-black sm:w-[128px] sm:text-[14px]">
+            <svg className="hidden h-4 w-4 sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden><path strokeLinecap="square" strokeWidth={2.6} d="M21 21l-5.2-5.2M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" /></svg>Search
+          </button>
+        )}
       </div>
       {showList && (
         <div id={`gs-list-${size}`} role="listbox" aria-busy={loading}
-          className={`absolute left-0 right-0 top-full z-40 overflow-y-auto bg-[#0e0e0e] shadow-2xl shadow-black ${hero ? 'mt-2.5 max-h-[min(70vh,560px)] rounded-2xl border border-bone/15 py-1.5' : 'mt-1 max-h-[70vh] border border-ink-line'}`}>
+          className={`absolute left-0 right-0 top-full z-40 overflow-y-auto bg-ink-soft shadow-xl shadow-black/30 ${hero ? 'mt-1 max-h-[min(70vh,560px)] border border-bone/15 py-1.5' : 'mt-1 max-h-[70vh] border border-ink-line'}`}>
           {!res ? <p className="px-4 py-3 text-sm text-bone-dim">{loading ? 'Searching…' : 'Search is unavailable right now. Try again.'}</p>
             : !items.length ? <p className="px-4 py-3 text-sm text-bone-dim">No public records match “{q.trim()}”.</p> : items.map((it, i) => {
               const head = it.group !== lastGroup; lastGroup = it.group;

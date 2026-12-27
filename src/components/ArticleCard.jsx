@@ -25,7 +25,7 @@ export default function ArticleCard({ article, to, featured = false, author }) {
     return (
       <Link
         to={to}
-        className="group relative block aspect-[16/10] overflow-hidden border border-ink-line transition-all duration-300 hover:-translate-y-1 hover:border-brand sm:aspect-[16/9] lg:aspect-auto lg:h-full"
+        className="theme-dark group relative block aspect-[16/10] overflow-hidden border border-ink-line transition-all duration-300 hover:-translate-y-1 hover:border-brand sm:aspect-[16/9] lg:aspect-auto lg:h-full"
       >
         {image && (
           <img

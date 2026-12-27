@@ -403,7 +403,7 @@ function Certifications({ d, sort }) {
   return (
     <section>
       <SectionTitle id="certifications" count={rows.filter((c) => c.is_current).length}
-        right={<label className="flex items-center gap-2 pb-0.5 text-xs text-bone-dim"><input type="checkbox" checked={history} onChange={(e) => setHistory(e.target.checked)} className="accent-[#f97316]" />Show upgrade history</label>}>
+        right={<label className="flex items-center gap-2 pb-0.5 text-xs text-bone-dim"><input type="checkbox" checked={history} onChange={(e) => setHistory(e.target.checked)} className="accent-brand" />Show upgrade history</label>}>
         Certifications
       </SectionTitle>
       <StatLine d={d} keys={['riaa_certified_works', 'riaa_gold', 'riaa_platinum', 'riaa_diamond', 'riaa_certified_units']} />

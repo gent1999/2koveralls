@@ -50,7 +50,7 @@ export default function IntroModal({ onClose, ctaLabel = 'Explore 2K Overalls' }
 
   const vis = shown && !leaving;
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6" onKeyDown={onKeyDown}>
+    <div className="theme-dark fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6" onKeyDown={onKeyDown}>
       <div className={`absolute inset-0 bg-black/70 backdrop-blur-[3px] transition-opacity duration-200 motion-reduce:transition-none ${vis ? 'opacity-100' : 'opacity-0'}`}
         onClick={() => close('outside')} aria-hidden />
       <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="intro-title" aria-describedby="intro-desc"

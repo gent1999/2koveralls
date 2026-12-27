@@ -1,7 +1,9 @@
-// Home: publication first, database close behind.
+// Home: publication first, database close behind (light "almanac" theme).
 //   search
-//   featured story (60%) | latest trends (40%)
-//   explore the database: 10 artists + live overview (60%) | latest articles (40%)
+//   database overview: five live counters in one strip
+//   featured story, split image | text (60%) | latest trends (40%)
+//   explore the database: 10 artists (60%) | latest articles (40%)
+//   get featured strip
 //   more stories (moreSections): New Music, Artist Spotlights, Interviews,
 //   Underground Radar, From the Archives, By the Numbers. Each fills from real
 //   published stories, never repeats a story shown higher up, and hides itself
@@ -87,15 +89,15 @@ function moreSections(pool, used) {
   return RENDER_ORDER.map((id) => out[id]).filter(Boolean);
 }
 
-function SectionHead({ id, icon: Icon, children, to, linkLabel, accent = false }) {
+function SectionHead({ id, icon: Icon, children, to, linkLabel }) {
   return (
-    <div className={`flex items-end justify-between gap-4 border-b pb-1.5 sm:pb-2 ${accent ? 'border-brand/70' : 'border-ink-line'}`}>
-      <h2 id={id} className="flex items-center gap-2 text-[16.5px] font-extrabold tracking-tight text-bone sm:text-[20px]">
-        {Icon && <Icon className="h-4 w-4 text-brand sm:h-[18px] sm:w-[18px]" strokeWidth={2.25} aria-hidden />}{children}
+    <div className="flex items-end justify-between gap-4 border-t-[3px] border-bone pb-1 pt-2 sm:pt-2.5">
+      <h2 id={id} className="flex items-center gap-2 font-head text-[17px] font-extrabold uppercase leading-none tracking-[0.01em] text-bone sm:text-[22px]">
+        {Icon && <Icon className="h-4 w-4 text-brand sm:h-[18px] sm:w-[18px]" strokeWidth={2.4} aria-hidden />}{children}
       </h2>
       {to && (
-        <Link to={to} className="group flex shrink-0 items-center gap-1 pb-px text-[11.5px] font-semibold text-bone/70 hover:text-brand sm:text-[13px]">
-          {linkLabel}<ArrowRight className="h-3.5 w-3.5 text-brand transition-transform group-hover:translate-x-0.5" aria-hidden />
+        <Link to={to} className="group flex shrink-0 items-center gap-1 text-[11.5px] font-bold text-brand hover:text-bone sm:text-[13px]">
+          {linkLabel}<ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={2.4} aria-hidden />
         </Link>
       )}
     </div>
@@ -174,6 +176,8 @@ export default function Home() {
           <GlobalSearch size="hero" placeholder="Search artists, albums, songs, labels, articles..." />
         </div>
 
+        <OverviewStrip data={data} />
+
         {/* ── featured story | latest trends ── */}
         <div className="mt-3 grid gap-5 sm:mt-4 sm:gap-6 xl:mt-3 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-7">
           <section className="flex min-w-0 flex-col xl:h-[380px]" aria-label="Featured stories">
@@ -201,31 +205,6 @@ export default function Home() {
             </ul>
             {data && !artists.length && <p className="mt-2 text-sm text-bone-dim">Artist profiles appear here as research is added.</p>}
 
-        {/* database overview (public records, live from Server2K) */}
-        <div className="mt-3">
-          <SectionHead id="home-overview" icon={Database} accent>Database overview</SectionHead>
-          <dl className="mt-2 grid grid-cols-5 sm:mt-2.5 xl:mt-2" aria-labelledby="home-overview">
-            {COUNTERS.map((c, i) => {
-              const v = data?.counters?.[c.key];
-              const inner = (
-                <>
-                  <dt className="truncate text-[9px] font-medium text-bone/55 sm:text-[12.5px] 2xl:text-[13px]">{c.label}</dt>
-                  <dd className="mb-1 text-[15px] font-extrabold leading-none tracking-tight text-bone tabular-nums transition-colors min-[400px]:text-[17px] sm:mb-1.5 sm:text-[26px] xl:text-[22px] 2xl:text-[26px]">{data ? (v != null ? num(v) : '—') : <span className="inline-block h-4 w-8 animate-pulse bg-ink-raised sm:h-6 sm:w-12" />}</dd>
-                  {/* logo row: reserved in every cell so the numbers line up */}
-                  <span className="mb-1 flex h-3.5 items-center sm:mb-2 sm:h-5 xl:mb-1.5" aria-hidden>
-                    {c.logo && <img src={c.logo} alt="" width="20" height="20" className="h-3.5 w-3.5 invert mix-blend-screen sm:h-5 sm:w-5" />}
-                    {c.discs && c.discs.map(([name, src], j) => <img key={name} src={src} alt="" width="20" height="20" className={`relative h-3.5 w-3.5 rounded-full drop-shadow-[1px_0_1px_rgba(0,0,0,0.6)] sm:h-5 sm:w-5 ${j ? '-ml-2 sm:-ml-2.5' : ''}`} style={{ zIndex: j }} />)}
-                  </span>
-                </>
-              );
-              return (
-                <div key={c.key} className={`min-w-0 py-1 ${i ? 'border-l border-white/10 pl-2 sm:pl-4 2xl:pl-5' : ''} pr-1 sm:pr-3`}>
-                  {c.to ? <Link to={c.to} className="flex flex-col-reverse hover:[&_dd]:text-brand">{inner}</Link> : <div className="flex flex-col-reverse">{inner}</div>}
-                </div>
-              );
-            })}
-          </dl>
-        </div>
           </section>
 
           <section className="flex min-w-0 flex-col" aria-labelledby="home-articles">
@@ -261,16 +240,53 @@ export default function Home() {
   );
 }
 
+/** Database overview: the five live counters in one strip. Large orange numbers, black
+ *  labels, thin rules between cells; Billboard and RIAA marks above their numbers. */
+function OverviewStrip({ data }) {
+  return (
+    <section className="mt-3 border border-ink-line bg-white sm:mt-4" aria-labelledby="home-overview">
+      <h2 id="home-overview" className="sr-only">Database overview</h2>
+      <dl className="grid grid-cols-5 lg:grid-cols-[auto_repeat(5,minmax(0,1fr))]">
+        <div className="hidden items-center gap-2.5 border-r border-ink-line bg-ink-soft px-5 lg:flex" aria-hidden>
+          <Database className="h-5 w-5 text-brand" strokeWidth={2.2} />
+          <span className="font-head text-[15px] font-extrabold uppercase leading-[1.05] tracking-[0.01em] text-bone">Database<br />overview</span>
+        </div>
+        {COUNTERS.map((c, i) => {
+          const v = data?.counters?.[c.key];
+          const inner = (
+            <>
+              <dt className="truncate text-[9px] font-bold text-bone min-[400px]:text-[9.5px] sm:text-[12px] sm:uppercase sm:tracking-[0.06em]">{c.label}</dt>
+              <dd className="font-head text-[17px] font-extrabold leading-none tracking-[-0.01em] text-brand tabular-nums min-[400px]:text-[19px] sm:text-[30px] xl:text-[34px]">{data ? (v != null ? num(v) : '—') : <span className="inline-block h-4 w-8 animate-pulse bg-ink-raised sm:h-7 sm:w-16" />}</dd>
+              {/* mark row: reserved in every cell so the numbers line up */}
+              <span className="flex h-3.5 items-center sm:h-5" aria-hidden>
+                {c.logo && <img src={c.logo} alt="" width="20" height="20" className="h-3.5 w-3.5 mix-blend-multiply sm:h-5 sm:w-5" />}
+                {c.discs && c.discs.map(([name, src], j) => <img key={name} src={src} alt="" width="20" height="20" className={`relative h-3.5 w-3.5 rounded-full drop-shadow-[1px_0_1px_rgba(0,0,0,0.35)] sm:h-5 sm:w-5 ${j ? '-ml-2 sm:-ml-2.5' : ''}`} style={{ zIndex: j }} />)}
+              </span>
+            </>
+          );
+          const cell = 'flex flex-col-reverse justify-center gap-1 px-1.5 py-2 sm:gap-1.5 sm:px-4 sm:py-3 xl:px-5';
+          return (
+            <div key={c.key} className={`min-w-0 ${i ? 'border-l border-ink-line' : ''}`}>
+              {c.to ? <Link to={c.to} className={`${cell} h-full transition-colors hover:bg-brand/[0.06]`}>{inner}</Link> : <div className={cell}>{inner}</div>}
+            </div>
+          );
+        })}
+      </dl>
+    </section>
+  );
+}
+
 function ArtistCard({ a }) {
   const meta = [yearsActive(a), a.releases ? `${num(a.releases)} release${a.releases === 1 ? '' : 's'}` : null].filter(Boolean);
+  const count = a.releases ? meta[meta.length - 1] : null;
   return (
-    <Link to={`/artists/${a.slug}`} className="group block">
+    <Link to={`/artists/${a.slug}`} className="group block h-full border border-ink-line bg-white p-1 transition-colors hover:border-brand sm:p-1.5">
       <Portrait image={a.image} name={a.name} className="aspect-[4/5] w-full transition-opacity group-hover:opacity-90 xl:aspect-[10/9]" sizes="(min-width: 1280px) 170px, 18vw" />
       <div className="mt-1 flex items-start gap-1 sm:mt-2 xl:mt-1.5">
         <div className="min-w-0 flex-1">
           <p className="truncate text-[10.5px] font-semibold leading-tight text-bone group-hover:text-brand sm:line-clamp-2 sm:whitespace-normal sm:text-[14px] sm:leading-snug xl:line-clamp-none xl:truncate xl:whitespace-nowrap">{a.name}</p>
           {/* phones: the release count only (years active from 640px) */}
-          {meta.map((m, i) => <p key={m} className={`truncate text-[9.5px] leading-tight text-bone/60 sm:text-[12px] sm:leading-snug ${i < meta.length - 1 ? 'hidden sm:block xl:hidden' : ''}`}>{m}</p>)}
+          {meta.map((m, i) => <p key={m} className={`truncate text-[9.5px] leading-tight sm:text-[12px] sm:leading-snug ${m === count ? 'font-semibold text-brand' : 'text-bone/60'} ${i < meta.length - 1 ? 'hidden sm:block xl:hidden' : ''}`}>{m}</p>)}
         </div>
         <ArrowRight className="mt-[3px] hidden h-3.5 w-3.5 shrink-0 text-brand sm:block transition-transform group-hover:translate-x-0.5" strokeWidth={2.25} aria-hidden />
       </div>
@@ -280,7 +296,7 @@ function ArtistCard({ a }) {
 
 const Byline = ({ a, className = '' }) => (
   <p className={className}>
-    {[a.author ? <span key="a">By <span className="font-semibold text-bone/90">{a.author}</span></span> : null, dateOf(a)].filter(Boolean).reduce((acc, x, i) => (i ? [...acc, ' · ', x] : [x]), [])}
+    {[a.author ? <span key="a">By <span className="font-semibold text-bone">{a.author}</span></span> : null, dateOf(a)].filter(Boolean).reduce((acc, x, i) => (i ? [...acc, ' · ', x] : [x]), [])}
   </p>
 );
 
@@ -292,38 +308,41 @@ function FeaturedCarousel({ slides, isFeatured }) {
   const go = (d) => setI((at + d + n) % n);
   return (
     <div className="relative flex min-h-0 flex-1 flex-col" aria-roledescription="carousel">
-      <FeaturedStory key={keyOf(slides[at])} a={slides[at]} isFeatured={isFeatured} first={at === 0} />
+      <FeaturedStory key={keyOf(slides[at])} a={slides[at]} isFeatured={isFeatured} first={at === 0} withNav={n > 1} />
       {n > 1 && (
-        <div className="absolute right-2.5 top-2.5 flex items-center gap-1 sm:right-3 sm:top-3">
-          <button type="button" onClick={() => go(-1)} aria-label="Previous featured story" className="flex h-7 w-7 items-center justify-center border border-white/15 bg-black/55 text-bone/80 backdrop-blur-sm transition-colors hover:border-brand/60 hover:text-brand"><ChevronLeft className="h-4 w-4" aria-hidden /></button>
-          <span className="flex h-7 items-center gap-1 border border-white/15 bg-black/55 px-2 backdrop-blur-sm" aria-live="polite">
+        <div className="absolute bottom-3 right-3 flex items-center gap-1 sm:bottom-4 sm:right-4">
+          <button type="button" onClick={() => go(-1)} aria-label="Previous featured story" className="flex h-7 w-7 items-center justify-center border border-ink-line bg-white text-bone transition-colors hover:border-brand hover:text-brand"><ChevronLeft className="h-4 w-4" aria-hidden /></button>
+          <span className="flex h-7 items-center gap-1 border border-ink-line bg-white px-2" aria-live="polite">
             {slides.map((s, j) => (
               <button key={keyOf(s)} type="button" onClick={() => setI(j)} aria-label={`Featured story ${j + 1} of ${n}`} aria-current={j === at}
-                className={`h-1.5 transition-all ${j === at ? 'w-4 bg-brand' : 'w-1.5 bg-bone/40 hover:bg-bone/70'}`} />
+                className={`h-1.5 transition-all ${j === at ? 'w-4 bg-brand' : 'w-1.5 bg-bone/25 hover:bg-bone/50'}`} />
             ))}
           </span>
-          <button type="button" onClick={() => go(1)} aria-label="Next featured story" className="flex h-7 w-7 items-center justify-center border border-white/15 bg-black/55 text-bone/80 backdrop-blur-sm transition-colors hover:border-brand/60 hover:text-brand"><ChevronRight className="h-4 w-4" aria-hidden /></button>
+          <button type="button" onClick={() => go(1)} aria-label="Next featured story" className="flex h-7 w-7 items-center justify-center border border-ink-line bg-white text-bone transition-colors hover:border-brand hover:text-brand"><ChevronRight className="h-4 w-4" aria-hidden /></button>
         </div>
       )}
     </div>
   );
 }
 
-function FeaturedStory({ a, isFeatured, first = true }) {
+/** Featured story, split: the photo on the left (on top on phones), headline, description,
+ *  author and date on the right. No text over the image. */
+function FeaturedStory({ a, isFeatured, first = true, withNav = false }) {
   const img = a.image_url || a.thumbnail_url;
   return (
-    <Link to={generateNewsUrl(a.id, a.title)} className="group relative flex min-h-[260px] flex-1 flex-col justify-end overflow-hidden border border-ink-line bg-ink-soft sm:min-h-[340px] xl:min-h-0">
-      {/* faces sit in the upper part of most photos: anchor the crop near the top */}
-      {img && <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_22%] transition-transform duration-500 group-hover:scale-[1.015]" fetchPriority={first ? 'high' : 'auto'} decoding="async" />}
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 via-35% to-transparent to-75%" aria-hidden />
-      <div className="relative p-4 sm:p-6 xl:p-7">
-        <p className="flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.14em] sm:text-[11.5px]">
-          <span className="bg-brand px-1.5 py-0.5 text-ink sm:px-2">{isFeatured ? 'Featured' : 'Latest'}</span>
-          <span className="text-bone/80">{kindOf(a)}</span>
+    <Link to={generateNewsUrl(a.id, a.title)} className="group flex min-h-0 flex-1 flex-col overflow-hidden border border-ink-line bg-white transition-colors hover:border-bone/40 sm:min-h-[320px] sm:flex-row xl:min-h-0">
+      <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-ink-raised sm:aspect-auto sm:w-[55%]">
+        {/* faces sit in the upper part of most photos: anchor the crop near the top */}
+        {img && <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_22%] transition-transform duration-500 group-hover:scale-[1.015]" fetchPriority={first ? 'high' : 'auto'} decoding="async" />}
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col p-4 sm:border-l sm:border-ink-line sm:p-5 xl:p-6">
+        <p className="flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.14em] sm:text-[11px]">
+          <span className="bg-brand px-1.5 py-0.5 text-black sm:px-2">{isFeatured ? 'Featured' : 'Latest'}</span>
+          <span className="text-brand">{kindOf(a)}</span>
         </p>
-        <h2 className="mt-2.5 text-[22px] font-extrabold leading-[1.1] tracking-[-0.025em] text-bone [text-wrap:balance] group-hover:text-brand sm:mt-3.5 sm:text-[clamp(1.75rem,2.35vw,2.5rem)] sm:leading-[1.06]">{a.title}</h2>
-        {excerpt(a) && <p className="mt-2 line-clamp-2 max-w-2xl text-[13px] leading-relaxed text-bone/80 sm:mt-3 sm:text-[15.5px]">{excerpt(a)}</p>}
-        <Byline a={a} className="mt-3 text-[12px] text-bone/65 sm:text-[13px]" />
+        <h2 className="mt-2.5 line-clamp-4 font-head text-[23px] font-extrabold leading-[1.06] tracking-[-0.015em] text-bone [text-wrap:balance] group-hover:text-brand sm:mt-3 sm:text-[26px] xl:text-[clamp(1.6rem,1.85vw,2.15rem)]">{a.title}</h2>
+        {excerpt(a) && <p className="mt-2 line-clamp-3 text-[13.5px] leading-relaxed text-bone/75 sm:mt-2.5 sm:text-[14.5px]">{excerpt(a)}</p>}
+        <Byline a={a} className={`mt-auto pt-3 text-[12px] text-bone-dim sm:text-[13px] ${withNav ? 'pr-[124px]' : ''}`} />
       </div>
     </Link>
   );
@@ -337,8 +356,8 @@ function TrendRow({ a }) {
       {img ? <img src={img} alt="" loading="lazy" decoding="async" className="aspect-[16/10] w-[34%] shrink-0 border border-ink-line object-cover object-[50%_25%] transition-opacity group-hover:opacity-90 sm:w-[32%] sm:max-w-[200px] xl:h-full xl:w-auto xl:max-w-[40%]" />
         : <div className="aspect-[16/10] w-[34%] shrink-0 border border-ink-line bg-ink-raised sm:w-[32%] sm:max-w-[200px] xl:h-full xl:w-auto xl:max-w-[40%]" />}
       <div className="min-w-0 flex-1">
-        <p className="line-clamp-2 text-[14.5px] font-extrabold leading-[1.22] tracking-[-0.015em] text-bone group-hover:text-brand sm:text-[17px] xl:text-[15px] 2xl:text-[16px]">{a.title}</p>
-        <p className="mt-1 text-[12px] font-medium text-bone/55">{dateOf(a)}</p>
+        <p className="line-clamp-2 font-head text-[14.5px] font-extrabold leading-[1.2] tracking-[-0.015em] text-bone group-hover:text-brand sm:text-[17px] xl:text-[15px] 2xl:text-[16px]">{a.title}</p>
+        <p className="mt-1 text-[12px] font-medium text-bone-dim">{dateOf(a)}</p>
       </div>
     </Link>
   );
@@ -352,7 +371,7 @@ function ArticleCard({ a }) {
       {img ? <img src={img} alt="" loading="lazy" decoding="async" className="aspect-[16/10] w-full border border-ink-line object-cover transition-opacity group-hover:opacity-90" />
         : <div className="aspect-[16/10] w-full border border-ink-line bg-ink-raised" />}
       <p className="mt-2.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-brand sm:text-[11px]">{kindOf(a)}</p>
-      <p className="mt-1 line-clamp-3 text-[14.5px] font-extrabold leading-[1.22] tracking-[-0.015em] text-bone group-hover:text-brand sm:text-[17px]">{a.title}</p>
+      <p className="mt-1 line-clamp-3 font-head text-[14.5px] font-extrabold leading-[1.2] tracking-[-0.015em] text-bone group-hover:text-brand sm:text-[17px]">{a.title}</p>
       <p className="mt-1.5 text-[12px] font-medium text-bone/55">{dateOf(a)}</p>
     </Link>
   );
@@ -366,7 +385,7 @@ function GridCard({ a }) {
       {img ? <img src={img} alt="" loading="lazy" decoding="async" fetchPriority="low" className="aspect-[16/10] w-full border border-ink-line object-cover transition-opacity group-hover:opacity-90" />
         : <div className="aspect-[16/10] w-full border border-ink-line bg-ink-raised" />}
       <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.12em] text-brand sm:text-[10.5px]">{kindOf(a)}</p>
-      <p className="mt-0.5 line-clamp-3 text-[13.5px] font-extrabold leading-[1.22] tracking-[-0.01em] text-bone group-hover:text-brand sm:text-[15px]">{a.title}</p>
+      <p className="mt-0.5 line-clamp-3 font-head text-[13.5px] font-extrabold leading-[1.2] tracking-[-0.01em] text-bone group-hover:text-brand sm:text-[15px]">{a.title}</p>
       <p className="mt-1 text-[11.5px] font-medium text-bone/55">{dateOf(a)}</p>
     </Link>
   );
@@ -380,45 +399,27 @@ function ListRow({ a }) {
       {img ? <img src={img} alt="" loading="lazy" decoding="async" fetchPriority="low" className="aspect-[16/10] w-24 shrink-0 border border-ink-line object-cover transition-opacity group-hover:opacity-90 sm:w-28 xl:w-[42%]" />
         : <div className="aspect-[16/10] w-24 shrink-0 border border-ink-line bg-ink-raised sm:w-28 xl:w-[42%]" />}
       <div className="min-w-0 flex-1">
-        <p className="line-clamp-3 text-[13.5px] font-extrabold leading-[1.2] tracking-[-0.01em] text-bone group-hover:text-brand xl:text-[13.5px] 2xl:text-[14px]">{a.title}</p>
+        <p className="line-clamp-3 font-head text-[13.5px] font-extrabold leading-[1.2] tracking-[-0.01em] text-bone group-hover:text-brand xl:text-[13.5px] 2xl:text-[14px]">{a.title}</p>
         <p className="mt-1 text-[11px] font-medium text-bone/55">{dateOf(a)}</p>
       </div>
     </Link>
   );
 }
 
-/** Get Featured banner: native HTML/CSS (charcoal, faint orange glow, thin diagonal accents), whole
- *  banner is one link to the submission page per config/getFeatured.js. Decorations are aria-hidden. */
+/** Get Featured: a compact black strip with an orange edge and button; the whole strip is one
+ *  link to the submission page per config/getFeatured.js. */
 function GetFeaturedBanner() {
   const inner = (
     <>
-      {/* soft orange glows, left and right */}
-      <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_45%_120%_at_0%_100%,rgba(249,115,22,0.24),transparent_70%),radial-gradient(ellipse_40%_120%_at_100%_0%,rgba(249,115,22,0.19),transparent_70%)] opacity-75 transition-opacity duration-300 group-hover:opacity-100" aria-hidden />
-      {/* geometric accents */}
-      <svg className="pointer-events-none absolute inset-0 h-full w-full transition-transform duration-500 ease-out group-hover:translate-x-1.5" preserveAspectRatio="none" viewBox="0 0 1000 140" aria-hidden>
-        <g stroke="#f97316" strokeLinecap="round" fill="none">
-          <path d="M40 150 L150 -10" strokeWidth="3" strokeOpacity="0.32" />
-          <path d="M95 150 L180 25" strokeWidth="1.5" strokeOpacity="0.22" />
-          <path d="M850 150 L960 -10" strokeWidth="3" strokeOpacity="0.3" />
-          <path d="M905 150 L1000 12" strokeWidth="1.5" strokeOpacity="0.2" />
-        </g>
-      </svg>
-      <span className="pointer-events-none absolute left-[7%] top-1/2 hidden h-10 w-10 -translate-y-1/2 rounded-full bg-gradient-to-br from-brand/50 to-transparent sm:block" aria-hidden />
-      <span className="pointer-events-none absolute right-[12%] top-[22%] hidden h-3 w-3 rounded-full bg-brand/45 sm:block" aria-hidden />
-      <svg className="pointer-events-none absolute bottom-[22%] right-[20%] hidden h-3 w-3 text-bone/40 md:block" viewBox="0 0 12 12" aria-hidden><path d="M6 1v10M1 6h10" stroke="currentColor" strokeWidth="1.5" /></svg>
-      <svg className="pointer-events-none absolute left-[17%] top-[26%] hidden h-2.5 w-14 text-brand/50 md:block" viewBox="0 0 56 10" aria-hidden><path d="M1 5q3.5-4 7 0t7 0 7 0 7 0 7 0 7 0 7 0 6 0" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
-
-      <span className="relative flex flex-col items-center gap-2 text-center sm:gap-3">
-        <span className="whitespace-nowrap text-[18px] font-extrabold uppercase leading-none tracking-[0.02em] text-bone min-[400px]:text-[19.5px] sm:text-[28.5px] sm:tracking-[0.03em] xl:text-[31px]">
-          Get featured on <span className="text-brand">2KOVERALLS</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5 rounded-[5px] bg-brand px-4 py-[7px] text-[13px] font-bold text-ink transition-colors group-hover:bg-[#fb8a3c] sm:px-5 sm:py-2.5 sm:text-[14.5px]">
-          Submit Your Music<ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2.5} aria-hidden />
-        </span>
+      <span className="min-w-0 font-head text-[17px] font-extrabold uppercase leading-[1.05] tracking-[0.01em] text-white min-[400px]:text-[18px] sm:text-[24px] xl:text-[26px]">
+        Get featured on <span className="text-brand">2KOVERALLS</span>
+      </span>
+      <span className="inline-flex shrink-0 items-center gap-1.5 bg-brand px-3 py-2 text-[12px] font-extrabold uppercase tracking-[0.06em] text-black transition-colors group-hover:bg-[#ff8a2e] sm:px-5 sm:py-2.5 sm:text-[13.5px]">
+        Submit your music<ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2.5} aria-hidden />
       </span>
     </>
   );
-  const cls = 'group relative mt-5 flex min-h-[112px] w-full items-center justify-center overflow-hidden border border-ink-line bg-[#141414] px-4 py-4 transition-colors duration-300 hover:border-brand/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:mt-6 sm:min-h-[128px] xl:mt-5 xl:h-[136px]';
+  const cls = 'theme-dark group mt-5 flex w-full items-center justify-between gap-3 border-l-[6px] border-brand bg-[#111111] px-4 py-3.5 transition-colors hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:mt-6 sm:gap-6 sm:px-6 sm:py-4 xl:mt-5';
   return GET_FEATURED_EXTERNAL
     ? <a href={GET_FEATURED_HREF} target="_blank" rel="noopener" className={cls} aria-label="Get featured on 2K Overalls: submit your music">{inner}</a>
     : <Link to={GET_FEATURED_HREF} className={cls} aria-label="Get featured on 2K Overalls: submit your music">{inner}</Link>;

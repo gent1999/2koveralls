@@ -9,22 +9,15 @@ export default {
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
         display: ['Anton', 'sans-serif'],
+        head: ['"Inter Tight"', 'Inter', 'sans-serif'], // editorial headings: bold, upright, slightly condensed
       },
       colors: {
-        ink: {
-          DEFAULT: '#0a0a0a',
-          soft: '#121212',
-          raised: '#181818',
-          line: '#2a2a2a',
-        },
-        bone: {
-          DEFAULT: '#f4f2ee',
-          dim: '#b3b0aa',
-        },
-        brand: {
-          DEFAULT: '#f97316',
-          dim: '#c2410c',
-        },
+        // Theme tokens (src/index.css): dark by default (admin); the public site
+        // switches to the light 'paper' theme with html.theme-paper, and .theme-dark
+        // scopes dark panels (sidebar, footer, photo overlays) inside it.
+        ink: { DEFAULT: 'rgb(var(--c-ink) / <alpha-value>)', soft: 'rgb(var(--c-ink-soft) / <alpha-value>)', raised: 'rgb(var(--c-ink-raised) / <alpha-value>)', line: 'rgb(var(--c-ink-line) / <alpha-value>)' },
+        bone: { DEFAULT: 'rgb(var(--c-bone) / <alpha-value>)', dim: 'rgb(var(--c-bone-dim) / <alpha-value>)' },
+        brand: { DEFAULT: 'rgb(var(--c-brand) / <alpha-value>)', dim: 'rgb(var(--c-brand-dim) / <alpha-value>)' },
         up: '#22c55e',
         down: '#ef4444',
       },

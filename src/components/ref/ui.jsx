@@ -107,8 +107,8 @@ export function NotFound({ kind = 'page', backTo = '/', backLabel = 'Home' }) {
 /** Neutral head-and-shoulders placeholder for artists without a portrait. */
 export function Silhouette({ name, className = '' }) {
   return (
-    <div className={`relative overflow-hidden bg-[#161616] ${className}`} role="img" aria-label={name ? `${name} (no portrait)` : 'No portrait'}>
-      <svg viewBox="0 0 100 125" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full text-[#2a2a2a]" aria-hidden>
+    <div className={`relative overflow-hidden bg-ink-raised ${className}`} role="img" aria-label={name ? `${name} (no portrait)` : 'No portrait'}>
+      <svg viewBox="0 0 100 125" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full text-bone/[0.12]" aria-hidden>
         <circle cx="50" cy="50" r="19" fill="currentColor" />
         <path d="M12 125c0-25 17-41 38-41s38 16 38 41z" fill="currentColor" />
       </svg>
@@ -164,7 +164,7 @@ export function Cover({ url, title, type, className = '', eager = false, sizes =
       onError={() => setBroken(url)} className={`aspect-square w-full bg-ink-raised object-cover ${className}`} />;
   }
   return (
-    <div className={`relative flex aspect-square w-full flex-col justify-between overflow-hidden border border-ink-line bg-[#141414] p-[8%] ${className}`} role="img" aria-label={`${title} (no artwork)`}>
+    <div className={`relative flex aspect-square w-full flex-col justify-between overflow-hidden border border-ink-line bg-ink-soft p-[8%] ${className}`} role="img" aria-label={`${title} (no artwork)`}>
       <span className="absolute right-0 top-0 h-[14%] w-[14%] bg-brand" aria-hidden />
       <span className="text-[8.5px] font-semibold uppercase tracking-[0.06em] text-bone-dim sm:text-[11.5px]">{type ? releaseType(type) : 'Release'}</span>
       <span className="line-clamp-4 font-display text-[clamp(0.7rem,4vw,1.6rem)] uppercase leading-[0.95] text-bone/85 [container-type:inline-size]">{title}</span>
@@ -175,7 +175,7 @@ export function Cover({ url, title, type, className = '', eager = false, sizes =
 /** Small artwork thumbnail for table rows (250 px variant); a quiet placeholder when missing or broken. */
 export function Thumb({ url, className = 'h-6 w-6 sm:h-8 sm:w-8' }) {
   const [broken, setBroken] = useState(null);
-  if (!url || broken === url) return <span className={`${className} shrink-0 rounded-[2px] border border-ink-line bg-[#141414]`} aria-hidden />;
+  if (!url || broken === url) return <span className={`${className} shrink-0 rounded-[2px] border border-ink-line bg-ink-soft`} aria-hidden />;
   return <img src={coverVariant(url, 'thumb')} alt="" loading="lazy" decoding="async" width="64" height="64" onError={() => setBroken(url)}
     className={`${className} shrink-0 rounded-[2px] bg-ink-raised object-cover`} />;
 }
@@ -334,12 +334,12 @@ export function DataTable({ columns, rows, defaultSort, defaultDir = 'asc', empt
       <table className="w-full border-collapse text-[11.5px] tabular-nums sm:text-[13px]">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>
-          <tr className="border-b border-ink-line bg-[#151515]">
+          <tr className="border-b border-ink-line bg-ink-soft">
             {columns.map((c, i) => {
               const active = sort.key === c.key;
               return (
                 <th key={c.key} scope="col" aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
-                  className={`${align(c)} ${i === 0 ? 'sticky left-0 z-10 bg-[#151515]' : ''} ${c.hideSm ? 'hidden md:table-cell' : ''} whitespace-nowrap px-1.5 py-1.5 text-[9.5px] font-semibold uppercase tracking-[0.05em] sm:px-2.5 sm:py-2 sm:text-[11.5px] sm:tracking-[0.06em] ${active ? 'text-brand' : 'text-bone-dim'}`}>
+                  className={`${align(c)} ${i === 0 ? 'sticky left-0 z-10 bg-ink-soft' : ''} ${c.hideSm ? 'hidden md:table-cell' : ''} whitespace-nowrap px-1.5 py-1.5 text-[9.5px] font-semibold uppercase tracking-[0.05em] sm:px-2.5 sm:py-2 sm:text-[11.5px] sm:tracking-[0.06em] ${active ? 'text-brand' : 'text-bone-dim'}`}>
                   {c.sort ? (
                     <button type="button" onClick={() => setSort({ key: c.key, dir: active && sort.dir === 'asc' ? 'desc' : active ? 'asc' : (c.firstDir || 'asc') })}
                       className={`inline-flex items-center gap-1 uppercase hover:text-bone ${active ? 'border-b border-brand' : ''}`}>
@@ -354,9 +354,9 @@ export function DataTable({ columns, rows, defaultSort, defaultDir = 'asc', empt
         </thead>
         <tbody>
           {shown.map((r, ri) => (
-            <tr key={rowKey(r)} className={`group border-b border-ink-line/60 last:border-0 hover:bg-brand/[0.06] ${ri % 2 ? 'bg-[#0e0e0e]' : 'bg-ink'}`}>
+            <tr key={rowKey(r)} className={`group border-b border-ink-line/60 last:border-0 hover:bg-brand/[0.06] ${ri % 2 ? 'zebra' : 'bg-ink'}`}>
               {columns.map((c, i) => (
-                <td key={c.key} className={`${align(c)} ${i === 0 ? `sticky left-0 z-[1] group-hover:bg-[#1c140e] ${ri % 2 ? 'bg-[#0e0e0e]' : 'bg-ink'}` : ''} ${c.hideSm ? 'hidden md:table-cell' : ''} ${dense ? 'py-1' : 'py-1'} px-1.5 align-top sm:px-2.5 ${dense ? '' : 'sm:py-1.5'} text-bone/90 ${c.className || ''}`}>
+                <td key={c.key} className={`${align(c)} ${i === 0 ? `sticky left-0 z-[1] group-hover:bg-[rgb(var(--c-hover-row))] ${ri % 2 ? 'zebra' : 'bg-ink'}` : ''} ${c.hideSm ? 'hidden md:table-cell' : ''} ${dense ? 'py-1' : 'py-1'} px-1.5 align-top sm:px-2.5 ${dense ? '' : 'sm:py-1.5'} text-bone/90 ${c.className || ''}`}>
                   {c.render ? c.render(r) : (r[c.key] ?? <span className="text-bone-dim/60">—</span>)}
                 </td>
               ))}

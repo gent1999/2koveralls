@@ -18,7 +18,7 @@ export default function OverallCard({ overall, size = 'medium', rank }) {
       to={`/overalls/${overall.slug}`}
       className="group relative block overflow-hidden border border-ink-line bg-ink-soft transition-colors hover:border-brand"
     >
-      <div className={`relative ${s.aspect} overflow-hidden`}>
+      <div className={`theme-dark relative ${s.aspect} overflow-hidden`}>
         <img
           src={overall.image_url}
           alt={overall.title}

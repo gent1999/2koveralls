@@ -4,7 +4,7 @@ export default function PlaylistCard({ playlist }) {
       href={playlist.spotify_url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group relative block aspect-square overflow-hidden border border-ink-line bg-ink-soft transition-colors hover:border-brand"
+      className="theme-dark group relative block aspect-square overflow-hidden border border-ink-line bg-ink-soft transition-colors hover:border-brand"
     >
       {playlist.cover_image_url ? (
         <img
