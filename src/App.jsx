@@ -36,6 +36,7 @@ import WriteupsList from './pages/admin/WriteupsList';
 import WriteupCreate from './pages/admin/WriteupCreate';
 import WriteupEdit from './pages/admin/WriteupEdit';
 import SpotifyManager from './pages/admin/SpotifyManager';
+import TvManager from './pages/admin/TvManager';
 import FinanceOverview from './pages/admin/FinanceOverview';
 import FinanceTransactions from './pages/admin/FinanceTransactions';
 import FinanceSources from './pages/admin/FinanceSources';
@@ -94,6 +95,7 @@ function AppShell() {
         <Route path="/admin/writeups/create" element={<WriteupCreate />} />
         <Route path="/admin/writeups/edit/:id" element={<WriteupEdit />} />
         <Route path="/admin/spotify" element={<SpotifyManager />} />
+        <Route path="/admin/tv" element={<TvManager />} />
         <Route path="/admin/research" element={<ResearchHome />} />
         <Route path="/admin/research/artists/:id" element={<ArtistWorkspace />} />
         <Route path="/admin/research/duplicates" element={<DuplicatesPage />} />

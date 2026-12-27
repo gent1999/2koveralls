@@ -14,6 +14,7 @@ const NAV_GROUPS = [
     { label: 'All Articles', icon: 'article', to: '/admin/writeups', match: (p) => p === '/admin/writeups' || p.startsWith('/admin/writeups/edit') },
     { label: 'New Trend', icon: 'add', to: '/admin/articles/create', match: (p) => p === '/admin/articles/create' },
     { label: 'All Trends', icon: 'list', to: '/admin/articles', match: (p) => p === '/admin/articles' || p.startsWith('/admin/articles/edit') },
+    { label: '2K Overalls TV', icon: 'tv', to: '/admin/tv', match: (p) => p === '/admin/tv' },
   ]],
   ['Research', [
     { label: 'Research Center', icon: 'research', to: '/admin/research', match: (p) => p === '/admin/research' || p.startsWith('/admin/research/artists') },

@@ -1,8 +1,10 @@
 // Home: publication first, database close behind (light "almanac" theme).
 //   search
-//   featured story, split image | text (60%) | latest trends (40%)
+//   featured story, split image | text (60%) | 2K Overalls TV: two latest videos (40%)
+//     (no published videos yet: latest trends take that column instead)
 //   explore the database: 10 artists + the database overview strip (60%) | latest articles (40%)
 //   get featured strip
+//   latest trends (when 2K Overalls TV has the top-right column)
 //   more stories (moreSections): New Music, Artist Spotlights, Interviews,
 //   Underground Radar, From the Archives, By the Numbers. Each fills from real
 //   published stories, never repeats a story shown higher up, and hides itself
@@ -23,6 +25,7 @@ import riaaDiamond from '../assets/badges/web/riaa_diamond.webp';
 import { stripMarkdown } from '../utils/markdownUtils';
 import { GET_FEATURED_HREF, GET_FEATURED_EXTERNAL } from '../config/getFeatured';
 import { INTRO_AUTO, INTRO_DELAY_MS, introSeen } from '../config/intro';
+import TvSection from '../components/TvSection';
 
 // Welcome modal: its own chunk, fetched only when it is about to open.
 const IntroModal = lazy(() => import('../components/IntroModal'));
@@ -88,17 +91,19 @@ function moreSections(pool, used) {
   return RENDER_ORDER.map((id) => out[id]).filter(Boolean);
 }
 
-function SectionHead({ id, icon: Icon, children, to, linkLabel }) {
+function SectionHead({ id, icon: Icon, children, to, linkLabel, external = false }) {
   return (
     <div className="flex items-end justify-between gap-4 border-t-[3px] border-bone pb-1 pt-2 sm:pt-2.5">
       <h2 id={id} className="flex items-center gap-2 font-head text-[17px] font-extrabold uppercase leading-none tracking-[0.01em] text-bone sm:text-[22px]">
         {Icon && <Icon className="h-4 w-4 text-brand sm:h-[18px] sm:w-[18px]" strokeWidth={2.4} aria-hidden />}{children}
       </h2>
-      {to && (
-        <Link to={to} className="group flex shrink-0 items-center gap-1 text-[11.5px] font-bold text-brand hover:text-bone sm:text-[13px]">
-          {linkLabel}<ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={2.4} aria-hidden />
-        </Link>
-      )}
+      {to && (external
+        ? <a href={to} target="_blank" rel="noopener noreferrer" className="group flex shrink-0 items-center gap-1 text-[11.5px] font-bold text-brand hover:text-bone sm:text-[13px]">
+            {linkLabel}<ArrowRight className="h-3.5 w-3.5 -rotate-45 transition-transform group-hover:translate-x-0.5" strokeWidth={2.4} aria-hidden />
+          </a>
+        : <Link to={to} className="group flex shrink-0 items-center gap-1 text-[11.5px] font-bold text-brand hover:text-bone sm:text-[13px]">
+            {linkLabel}<ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={2.4} aria-hidden />
+          </Link>)}
     </div>
   );
 }
@@ -118,6 +123,7 @@ export default function Home() {
   const [data, setData] = useState(null);
   const [feeds, setFeeds] = useState(null); // { own: [...write-ups], trends: [...] }
   const [featured, setFeatured] = useState(undefined); // [] or up to 3 admin-featured write-ups
+  const [tv, setTv] = useState(undefined); // 2K Overalls TV: [] or the two latest published videos
   const [intro, setIntro] = useState(false);
   // First visit only, ~2s after the page has loaded (never delays the page itself). /?intro=1 previews it.
   useEffect(() => {
@@ -140,6 +146,7 @@ export default function Home() {
         own: newest(Array.isArray(own) ? own.filter((a) => a.category !== 'trends').map((a) => ({ ...a, own: true })) : []),
         trends: newest(Array.isArray(trends) ? trends.filter((a) => !a.category || a.category === 'trends') : []),
       }));
+    getJson('/api/tv?limit=2').then((d) => setTv(Array.isArray(d?.videos) ? d.videos : [])).catch(() => setTv([]));
     // up to 3 featured write-ups (older API: the single featured one)
     getJson('/api/koveralls-articles/featured/articles')
       .then((d) => (Array.isArray(d?.articles) ? d.articles : getJson('/api/koveralls-articles/featured/article').then((s) => (s?.article ? [s.article] : []))))
@@ -182,14 +189,14 @@ export default function Home() {
               : leads.length ? <FeaturedCarousel slides={leads} isFeatured={!!featured?.length} />
                 : <div className="flex min-h-[240px] flex-1 items-center justify-center border border-ink-line text-sm text-bone-dim">No stories yet.</div>}
           </section>
-          <section className="flex min-w-0 flex-col xl:h-[380px]" aria-labelledby="home-trends">
-            <SectionHead id="home-trends" to="/trends" linkLabel="All trends">Latest trends</SectionHead>
-            <ul className="flex flex-1 flex-col xl:min-h-0" aria-labelledby="home-trends">
-              {!trends ? Array.from({ length: 4 }).map((_, i) => <li key={i} className="flex gap-3 border-b border-ink-line py-3"><div className="aspect-[16/10] w-28 animate-pulse bg-ink-raised sm:w-40" /><div className="flex-1 space-y-2"><div className="h-4 animate-pulse bg-ink-raised" /><div className="h-4 w-2/3 animate-pulse bg-ink-raised" /></div></li>)
-                : trends.map((a) => <li key={keyOf(a)} className="flex border-b border-ink-line last:border-b-0 xl:min-h-0 xl:flex-1"><TrendRow a={a} /></li>)}
-            </ul>
-            {trends && !trends.length && <p className="mt-3 text-sm text-bone-dim">New trends are on the way.</p>}
-          </section>
+          {tv === undefined ? (
+            <section className="flex min-w-0 flex-col xl:h-[380px]" aria-label="2K Overalls TV">
+              <SectionHead id="home-tv">2K Overalls TV</SectionHead>
+              <div className="mt-2 grid min-h-0 flex-1 grid-cols-2 gap-3 sm:gap-4 xl:flex">{[0, 1].map((i) => <div key={i} className="mx-auto aspect-[9/16] w-full max-w-[280px] animate-pulse bg-ink-raised xl:mx-0 xl:h-[calc(100%-44px)] xl:w-auto" />)}</div>
+            </section>
+          ) : tv.length ? (
+            <TvSection videos={tv} head={<SectionHead id="home-tv" to="https://www.instagram.com/2koveralls/" external linkLabel="Instagram">2K Overalls TV</SectionHead>} />
+          ) : <TrendsColumn trends={trends} />}
         </div>
 
         {/* ── explore the database | latest articles ── */}
@@ -219,6 +226,19 @@ export default function Home() {
         </div>
 
         <GetFeaturedBanner />
+
+        {/* ── latest trends, moved here while 2K Overalls TV has the top-right column ── */}
+        {tv?.length > 0 && (
+          <section className="mt-5 min-w-0 sm:mt-6 xl:mt-5" aria-labelledby="home-trends">
+            <SectionHead id="home-trends" to="/trends" linkLabel="All trends">Latest trends</SectionHead>
+            {!trends ? <div className="mt-3 h-40 animate-pulse bg-ink-soft" />
+              : trends.length ? (
+                <ul className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-4 sm:mt-3 sm:gap-x-4 lg:grid-cols-4" aria-labelledby="home-trends">
+                  {trends.map((a) => <li key={keyOf(a)} className="flex min-w-0"><GridCard a={a} /></li>)}
+                </ul>
+              ) : <p className="mt-3 text-sm text-bone-dim">New trends are on the way.</p>}
+          </section>
+        )}
 
         {/* ── more stories: image grids and compact lists take turns ── */}
         {more.map((s, i) => (
@@ -341,6 +361,20 @@ function FeaturedStory({ a, isFeatured, first = true, withNav = false }) {
         <Byline a={a} className={`mt-auto pt-3 text-[12px] text-bone-dim sm:text-[13px] ${withNav ? 'pr-[124px]' : ''}`} />
       </div>
     </Link>
+  );
+}
+
+/** Latest trends in the top-right column (when 2K Overalls TV has no published videos). */
+function TrendsColumn({ trends }) {
+  return (
+    <section className="flex min-w-0 flex-col xl:h-[380px]" aria-labelledby="home-trends">
+      <SectionHead id="home-trends" to="/trends" linkLabel="All trends">Latest trends</SectionHead>
+      <ul className="flex flex-1 flex-col xl:min-h-0" aria-labelledby="home-trends">
+        {!trends ? Array.from({ length: 4 }).map((_, i) => <li key={i} className="flex gap-3 border-b border-ink-line py-3"><div className="aspect-[16/10] w-28 animate-pulse bg-ink-raised sm:w-40" /><div className="flex-1 space-y-2"><div className="h-4 animate-pulse bg-ink-raised" /><div className="h-4 w-2/3 animate-pulse bg-ink-raised" /></div></li>)
+          : trends.map((a) => <li key={keyOf(a)} className="flex border-b border-ink-line last:border-b-0 xl:min-h-0 xl:flex-1"><TrendRow a={a} /></li>)}
+      </ul>
+      {trends && !trends.length && <p className="mt-3 text-sm text-bone-dim">New trends are on the way.</p>}
+    </section>
   );
 }
 
