@@ -1,8 +1,7 @@
 // Home: publication first, database close behind (light "almanac" theme).
 //   search
-//   database overview: five live counters in one strip
 //   featured story, split image | text (60%) | latest trends (40%)
-//   explore the database: 10 artists (60%) | latest articles (40%)
+//   explore the database: 10 artists + the database overview strip (60%) | latest articles (40%)
 //   get featured strip
 //   more stories (moreSections): New Music, Artist Spotlights, Interviews,
 //   Underground Radar, From the Archives, By the Numbers. Each fills from real
@@ -176,8 +175,6 @@ export default function Home() {
           <GlobalSearch size="hero" placeholder="Search artists, albums, songs, labels, articles..." />
         </div>
 
-        <OverviewStrip data={data} />
-
         {/* ── featured story | latest trends ── */}
         <div className="mt-3 grid gap-5 sm:mt-4 sm:gap-6 xl:mt-3 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-7">
           <section className="flex min-w-0 flex-col xl:h-[380px]" aria-label="Featured stories">
@@ -204,6 +201,9 @@ export default function Home() {
                 : artists.map((a) => <li key={a.id} className="min-w-0"><ArtistCard a={a} /></li>)}
             </ul>
             {data && !artists.length && <p className="mt-2 text-sm text-bone-dim">Artist profiles appear here as research is added.</p>}
+
+            {/* database overview (public records, live from Server2K), under the artists */}
+            <OverviewStrip data={data} />
 
           </section>
 
@@ -244,19 +244,15 @@ export default function Home() {
  *  labels, thin rules between cells; Billboard and RIAA marks above their numbers. */
 function OverviewStrip({ data }) {
   return (
-    <section className="mt-3 border border-ink-line bg-white sm:mt-4" aria-labelledby="home-overview">
-      <h2 id="home-overview" className="sr-only">Database overview</h2>
-      <dl className="grid grid-cols-5 lg:grid-cols-[auto_repeat(5,minmax(0,1fr))]">
-        <div className="hidden items-center gap-2.5 border-r border-ink-line bg-ink-soft px-5 lg:flex" aria-hidden>
-          <Database className="h-5 w-5 text-brand" strokeWidth={2.2} />
-          <span className="font-head text-[15px] font-extrabold uppercase leading-[1.05] tracking-[0.01em] text-bone">Database<br />overview</span>
-        </div>
+    <div className="mt-4">
+      <SectionHead id="home-overview" icon={Database}>Database overview</SectionHead>
+      <dl className="mt-2 grid grid-cols-5 border border-ink-line bg-white sm:mt-2.5" aria-labelledby="home-overview">
         {COUNTERS.map((c, i) => {
           const v = data?.counters?.[c.key];
           const inner = (
             <>
               <dt className="truncate text-[9px] font-bold text-bone min-[400px]:text-[9.5px] sm:text-[12px] sm:uppercase sm:tracking-[0.06em]">{c.label}</dt>
-              <dd className="font-head text-[17px] font-extrabold leading-none tracking-[-0.01em] text-brand tabular-nums min-[400px]:text-[19px] sm:text-[30px] xl:text-[34px]">{data ? (v != null ? num(v) : '—') : <span className="inline-block h-4 w-8 animate-pulse bg-ink-raised sm:h-7 sm:w-16" />}</dd>
+              <dd className="font-head text-[17px] font-extrabold leading-none tracking-[-0.01em] text-brand tabular-nums min-[400px]:text-[19px] sm:text-[28px] xl:text-[26px] 2xl:text-[30px]">{data ? (v != null ? num(v) : '—') : <span className="inline-block h-4 w-8 animate-pulse bg-ink-raised sm:h-7 sm:w-16" />}</dd>
               {/* mark row: reserved in every cell so the numbers line up */}
               <span className="flex h-3.5 items-center sm:h-5" aria-hidden>
                 {c.logo && <img src={c.logo} alt="" width="20" height="20" className="h-3.5 w-3.5 mix-blend-multiply sm:h-5 sm:w-5" />}
@@ -272,7 +268,7 @@ function OverviewStrip({ data }) {
           );
         })}
       </dl>
-    </section>
+    </div>
   );
 }
 
