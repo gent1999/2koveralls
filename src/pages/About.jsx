@@ -1,10 +1,27 @@
+import { lazy, Suspense, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { PlayCircle } from 'lucide-react';
+
+// Welcome modal again on demand ("Watch introduction"); loaded only when opened.
+const IntroModal = lazy(() => import('../components/IntroModal'));
 
 export default function About() {
+  const [intro, setIntro] = useState(false);
+  const navigate = useNavigate();
+  const closeIntro = (reason) => {
+    setIntro(false);
+    if (reason === 'cta') { navigate('/'); setTimeout(() => document.getElementById('gs-hero')?.focus(), 60); }
+  };
   return (
     <div className="min-h-screen bg-ink">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="border border-ink-line bg-ink-soft p-8 md:p-12">
           <h1 className="text-4xl font-bold mb-6 text-brand">About 2koveralls</h1>
+          <button type="button" onClick={() => setIntro(true)}
+            className="group -mt-2 mb-6 inline-flex items-center gap-2 rounded-[5px] border border-brand/50 px-3.5 py-2 text-sm font-semibold text-bone transition-colors hover:border-brand hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+            <PlayCircle className="h-4 w-4 text-brand" aria-hidden />Watch introduction
+          </button>
+          {intro && <Suspense fallback={null}><IntroModal onClose={closeIntro} /></Suspense>}
 
           <div className="space-y-4 text-bone-dim leading-relaxed">
             <p>

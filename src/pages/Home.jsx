@@ -8,7 +8,7 @@
 //   below MIN_STORIES. No Most Read: there is no per-article view tracking.
 // Trends (/api/lowkeygrid/articles) and Articles (2K Overalls write-ups,
 // /api/koveralls-articles) stay separate. Everything is live data.
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, Database } from 'lucide-react';
 import { PageMeta, Portrait } from '../components/ref/ui';
@@ -21,6 +21,10 @@ import riaaPlatinum from '../assets/badges/web/riaa_platinum.webp';
 import riaaDiamond from '../assets/badges/web/riaa_diamond.webp';
 import { stripMarkdown } from '../utils/markdownUtils';
 import { GET_FEATURED_HREF, GET_FEATURED_EXTERNAL } from '../config/getFeatured';
+import { INTRO_AUTO, INTRO_DELAY_MS, introSeen } from '../config/intro';
+
+// Welcome modal: its own chunk, fetched only when it is about to open.
+const IntroModal = lazy(() => import('../components/IntroModal'));
 
 const API_URL = import.meta.env.VITE_API_URL;
 const COUNTERS = [
@@ -113,6 +117,20 @@ export default function Home() {
   const [data, setData] = useState(null);
   const [feeds, setFeeds] = useState(null); // { own: [...write-ups], trends: [...] }
   const [featured, setFeatured] = useState(undefined); // [] or up to 3 admin-featured write-ups
+  const [intro, setIntro] = useState(false);
+  // First visit only, ~2s after the page has loaded (never delays the page itself). /?intro=1 previews it.
+  useEffect(() => {
+    const preview = new URLSearchParams(window.location.search).get('intro') === '1';
+    if (!preview && (!INTRO_AUTO || introSeen())) return undefined;
+    let timer;
+    const arm = () => { timer = setTimeout(() => setIntro(true), INTRO_DELAY_MS); };
+    if (document.readyState === 'complete') arm(); else window.addEventListener('load', arm, { once: true });
+    return () => { clearTimeout(timer); window.removeEventListener('load', arm); };
+  }, []);
+  const closeIntro = (reason) => {
+    setIntro(false);
+    if (reason === 'cta') setTimeout(() => document.getElementById('gs-hero')?.focus({ preventScroll: false }), 0);
+  };
   useEffect(() => {
     refGet('/home').then(setData).catch(() => setData({ error: true }));
     Promise.all([getJson('/api/koveralls-articles').catch(() => null), getJson('/api/lowkeygrid/articles').catch(() => null)])
@@ -147,6 +165,7 @@ export default function Home() {
 
   return (
     <div className="bg-ink text-bone">
+      {intro && <Suspense fallback={null}><IntroModal onClose={closeIntro} /></Suspense>}
       <PageMeta path="/" description="The hip-hop publication and reference database. News, features, interviews and reviews, plus artist career statistics, discographies, chart history, certifications and awards." jsonLd={ld} />
 
       <div className="mx-auto w-full max-w-[1500px] px-3 py-3 sm:px-6 sm:py-4 lg:px-8 xl:py-3">
