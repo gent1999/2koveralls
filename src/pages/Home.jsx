@@ -1,6 +1,6 @@
 // Home: publication first, database close behind (light "almanac" theme).
 //   search
-//   featured story, split image | text (60%) | 2K Overalls TV: two latest videos (40%)
+//   featured story, split image | text (60%) | 2K Overalls TV: three latest videos (40%)
 //     (no published videos yet: latest trends take that column instead)
 //   explore the database: 10 artists + the database overview strip (60%) | latest articles (40%)
 //   get featured strip
@@ -123,7 +123,7 @@ export default function Home() {
   const [data, setData] = useState(null);
   const [feeds, setFeeds] = useState(null); // { own: [...write-ups], trends: [...] }
   const [featured, setFeatured] = useState(undefined); // [] or up to 3 admin-featured write-ups
-  const [tv, setTv] = useState(undefined); // 2K Overalls TV: [] or the two latest published videos
+  const [tv, setTv] = useState(undefined); // 2K Overalls TV: [] or the three latest published videos
   const [intro, setIntro] = useState(false);
   // First visit only, ~2s after the page has loaded (never delays the page itself). /?intro=1 previews it.
   useEffect(() => {
@@ -146,7 +146,7 @@ export default function Home() {
         own: newest(Array.isArray(own) ? own.filter((a) => a.category !== 'trends').map((a) => ({ ...a, own: true })) : []),
         trends: newest(Array.isArray(trends) ? trends.filter((a) => !a.category || a.category === 'trends') : []),
       }));
-    getJson('/api/tv?limit=2').then((d) => setTv(Array.isArray(d?.videos) ? d.videos : [])).catch(() => setTv([]));
+    getJson('/api/tv?limit=3').then((d) => setTv(Array.isArray(d?.videos) ? d.videos : [])).catch(() => setTv([]));
     // up to 3 featured write-ups (older API: the single featured one)
     getJson('/api/koveralls-articles/featured/articles')
       .then((d) => (Array.isArray(d?.articles) ? d.articles : getJson('/api/koveralls-articles/featured/article').then((s) => (s?.article ? [s.article] : []))))
@@ -192,7 +192,7 @@ export default function Home() {
           {tv === undefined ? (
             <section className="flex min-w-0 flex-col xl:h-[380px]" aria-label="2K Overalls TV">
               <SectionHead id="home-tv">2K Overalls TV</SectionHead>
-              <div className="mt-2 grid min-h-0 flex-1 grid-cols-2 gap-3 sm:gap-4 xl:flex">{[0, 1].map((i) => <div key={i} className="mx-auto aspect-[9/16] w-full max-w-[280px] animate-pulse bg-ink-raised xl:mx-0 xl:h-[calc(100%-44px)] xl:w-auto" />)}</div>
+              <div className="mt-2 grid min-h-0 flex-1 grid-cols-3 gap-2.5 sm:gap-4 xl:gap-3">{[0, 1, 2].map((i) => <div key={i} className="mx-auto aspect-[9/16] w-full max-w-[240px] animate-pulse bg-ink-raised xl:aspect-auto xl:h-[calc(100%-42px)]" />)}</div>
             </section>
           ) : tv.length ? (
             <TvSection videos={tv} head={<SectionHead id="home-tv" to="https://www.instagram.com/2koveralls/" external linkLabel="Instagram">2K Overalls TV</SectionHead>} />

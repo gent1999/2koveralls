@@ -298,14 +298,14 @@ export default function TvManager() {
     load();
   };
 
-  // the two the homepage shows: published, processed, publication date reached, in list order
+  // the three the homepage shows: published, processed, publication date reached, in list order
   const live = (v) => v.is_published && v.status === 'ready' && new Date(v.published_at) <= new Date();
-  const onHome = new Set((videos || []).filter(live).slice(0, 2).map((v) => v.id));
+  const onHome = new Set((videos || []).filter(live).slice(0, 3).map((v) => v.id));
 
   const logout = () => { localStorage.removeItem('adminToken'); localStorage.removeItem('adminInfo'); navigate('/admin/login'); };
 
   return (
-    <AdminLayout admin={admin} onLogout={logout} title="2K Overalls TV" subtitle="Homepage videos: the top two published videos play on the homepage">
+    <AdminLayout admin={admin} onLogout={logout} title="2K Overalls TV" subtitle="Homepage videos: the top three published videos play on the homepage">
       <div className="space-y-6 p-6">
         <UploadForm token={token} onCreated={load} />
         <Panel title="Videos" subtitle="Order here = order on the homepage" icon="list">

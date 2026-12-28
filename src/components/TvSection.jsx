@@ -1,4 +1,6 @@
-// 2K Overalls TV on the homepage: the two latest published videos, side by side at 9:16.
+// 2K Overalls TV on the homepage: the three latest published videos, side by side at 9:16.
+// Desktop: the video height is the smaller of the column height (minus captions) and what three
+// 9:16 videos allow across the column width (container query units), so the section never grows.
 // Muted, looping, inline; they play only while on screen (IntersectionObserver) and the
 // tab is visible. Each has pause/play and sound controls; turning one's sound on mutes
 // the other. With prefers-reduced-motion, or when the browser blocks autoplay, the poster
@@ -52,8 +54,8 @@ function TvVideo({ v, soundOn, onSound, first }) {
 
   const ctl = 'flex h-7 w-7 items-center justify-center bg-black/65 text-white transition-colors hover:bg-brand hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand';
   return (
-    <figure className="flex min-h-0 min-w-0 flex-col xl:h-full xl:w-[164px] xl:flex-none">
-      <div className="relative mx-auto aspect-[9/16] w-full max-w-[280px] overflow-hidden border border-ink-line bg-black xl:mx-0 xl:min-h-0 xl:max-w-none xl:flex-1">
+    <figure className="flex min-h-0 min-w-0 flex-col xl:w-fit xl:flex-none">
+      <div className="relative mx-auto aspect-[9/16] w-full max-w-[240px] overflow-hidden border border-ink-line bg-black xl:mx-0 xl:h-[min(calc(100cqh_-_42px),calc((100cqw_-_24px)_*_16_/_27))] xl:w-auto xl:max-w-none">
         <video
           ref={ref}
           src={v.video_url}
@@ -86,11 +88,11 @@ function TvVideo({ v, soundOn, onSound, first }) {
           </button>
         </div>
       </div>
-      <figcaption className="mx-auto mt-1.5 w-full max-w-[280px] min-w-0 xl:mx-0 xl:max-w-none">
+      <figcaption className="mx-auto mt-1.5 w-full max-w-[240px] min-w-0 xl:mx-0 xl:w-0 xl:min-w-full xl:max-w-none">
         <p className="truncate font-head text-[13.5px] font-extrabold leading-tight text-bone" title={v.title}>{v.title}</p>
-        <a href={v.instagram_url} target="_blank" rel="noopener noreferrer" className="mt-0.5 inline-flex items-center gap-0.5 text-[12px] font-bold text-brand hover:text-bone">
-          Watch on Instagram<ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden />
-          <span className="sr-only"> (opens Instagram)</span>
+        <a href={v.instagram_url} target="_blank" rel="noopener noreferrer" className="mt-0.5 inline-flex items-center gap-0.5 whitespace-nowrap text-[12px] font-bold text-brand hover:text-bone">
+          <span className="hidden sm:inline xl:hidden 2xl:inline">Watch on&nbsp;</span>Instagram<ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden />
+          <span className="sr-only">: watch {v.title} (opens Instagram)</span>
         </a>
       </figcaption>
     </figure>
@@ -102,7 +104,7 @@ export default function TvSection({ videos, head }) {
   return (
     <section className="flex min-w-0 flex-col xl:h-[380px]" aria-labelledby="home-tv">
       {head}
-      <div className="mt-2 grid min-h-0 flex-1 grid-cols-2 gap-3 sm:gap-4 xl:flex xl:justify-evenly xl:gap-4">
+      <div className="mt-2 grid min-h-0 flex-1 grid-cols-3 gap-2.5 sm:gap-4 xl:flex xl:justify-between xl:gap-3 xl:[container-type:size]">
         {videos.map((v, i) => <TvVideo key={v.id} v={v} first={i === 0} soundOn={soundId === v.id} onSound={setSoundId} />)}
       </div>
     </section>
