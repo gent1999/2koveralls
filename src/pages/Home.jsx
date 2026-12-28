@@ -195,7 +195,7 @@ export default function Home() {
               <div className="mt-2 grid min-h-0 flex-1 grid-cols-3 gap-2.5 sm:gap-4 xl:gap-3">{[0, 1, 2].map((i) => <div key={i} className="mx-auto aspect-[9/16] w-full max-w-[240px] animate-pulse bg-ink-raised xl:aspect-auto xl:h-[calc(100%-42px)]" />)}</div>
             </section>
           ) : tv.length ? (
-            <TvSection videos={tv} head={<SectionHead id="home-tv" to="https://www.instagram.com/2koveralls/" external linkLabel="Instagram">2K Overalls TV</SectionHead>} />
+            <TvSection videos={tv} />
           ) : <TrendsColumn trends={trends} />}
         </div>
 
