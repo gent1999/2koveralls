@@ -102,7 +102,7 @@ function TvVideo({ v, soundOn, onSound, first }) {
 export default function TvSection({ videos, head }) {
   const [soundId, setSoundId] = useState(null); // one video with sound at a time
   return (
-    <section className="flex min-w-0 flex-col xl:h-[380px]" aria-labelledby="home-tv">
+    <section className="flex min-w-0 flex-col theme-dark bg-black px-3 pb-3 sm:px-4 [&>div:first-child]:border-t-0 [&>div:first-child]:pt-3 xl:h-[380px]" aria-labelledby="home-tv">
       {head}
       <div className="mt-2 grid min-h-0 flex-1 grid-cols-3 gap-2.5 sm:gap-4 xl:flex xl:justify-between xl:gap-3 xl:[container-type:size]">
         {videos.map((v, i) => <TvVideo key={v.id} v={v} first={i === 0} soundOn={soundId === v.id} onSound={setSoundId} />)}

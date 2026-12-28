@@ -190,7 +190,7 @@ export default function Home() {
                 : <div className="flex min-h-[240px] flex-1 items-center justify-center border border-ink-line text-sm text-bone-dim">No stories yet.</div>}
           </section>
           {tv === undefined ? (
-            <section className="flex min-w-0 flex-col xl:h-[380px]" aria-label="2K Overalls TV">
+            <section className="flex min-w-0 flex-col theme-dark bg-black px-3 pb-3 sm:px-4 [&>div:first-child]:border-t-0 [&>div:first-child]:pt-3 xl:h-[380px]" aria-label="2K Overalls TV">
               <SectionHead id="home-tv">2K Overalls TV</SectionHead>
               <div className="mt-2 grid min-h-0 flex-1 grid-cols-3 gap-2.5 sm:gap-4 xl:gap-3">{[0, 1, 2].map((i) => <div key={i} className="mx-auto aspect-[9/16] w-full max-w-[240px] animate-pulse bg-ink-raised xl:aspect-auto xl:h-[calc(100%-42px)]" />)}</div>
             </section>
