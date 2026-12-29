@@ -1,4 +1,4 @@
-// Music submissions (2koveralls.com/submit-music). Paid "Skip the Line" submissions (a $5
+// Music submissions (2koveralls.com/submit-music, plus the PluggPress.com/submit-2koveralls form). Paid "Skip the Line" submissions (a $5
 // published article) lead every list; editorial status and payment status are separate, and
 // payment status only ever changes through Stripe's verified webhook.
 import { Fragment, useCallback, useEffect, useState } from 'react';
@@ -50,6 +50,7 @@ function Row({ s, token, onChanged }) {
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <Pill tone={paid ? 'brand' : 'slate'}>{paid ? 'Skip the Line $5' : 'Free'}</Pill>
             {paid && <Pill tone={payTone}>{payLabel}</Pill>}
+            {s.origin_site === 'pluggpress' && <Pill tone="slate">via PluggPress.com</Pill>}
             <Pill tone={s.submission_status === 'published' ? 'up' : s.submission_status === 'declined' ? 'down' : 'slate'}>{STATUS[s.submission_status]}</Pill>
             <span className="text-xs text-bone-dim">#{s.id} · {new Date(s.created_at).toLocaleString()}{s.paid_at ? ` · paid ${new Date(s.paid_at).toLocaleString()}` : ''}</span>
           </div>
