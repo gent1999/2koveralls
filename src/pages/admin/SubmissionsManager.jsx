@@ -28,7 +28,7 @@ function Row({ s, token, onChanged }) {
   const [notes, setNotes] = useState(s.admin_notes || '');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const paid = s.package === 'skip_line';
+  const paid = s.package === 'skip_line' || s.package === 'bundle'; // bundle = PluggPress 3 in 1 Press Bundle (one $13 payment)
   const [payLabel, payTone] = PAY[s.payment_status] || [s.payment_status, 'slate'];
   const save = async (body) => {
     setBusy(true); setErr('');
@@ -48,7 +48,7 @@ function Row({ s, token, onChanged }) {
             <span className="font-semibold text-bone">{s.artist_name}</span><span className="truncate text-sm text-bone-dim">{s.title}</span>
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
-            <Pill tone={paid ? 'brand' : 'slate'}>{paid ? 'Skip the Line $5' : 'Free'}</Pill>
+            <Pill tone={paid ? 'brand' : 'slate'}>{s.package === 'bundle' ? '3 in 1 Bundle ($13 total, $4.33 here)' : paid ? 'Skip the Line $5' : 'Free'}</Pill>
             {paid && <Pill tone={payTone}>{payLabel}</Pill>}
             {s.origin_site === 'pluggpress' && <Pill tone="slate">via PluggPress.com</Pill>}
             <Pill tone={s.submission_status === 'published' ? 'up' : s.submission_status === 'declined' ? 'down' : 'slate'}>{STATUS[s.submission_status]}</Pill>
