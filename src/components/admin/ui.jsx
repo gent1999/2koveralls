@@ -16,6 +16,7 @@ const ICONS = {
   stack: 'M12 3 3 8l9 5 9-5-9-5Z M3 13l9 5 9-5 M3 18l9 5 9-5',
   research: 'M4 5h10M4 10h6M4 15h5M15 19a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM18 18l3 3',
   tv: 'M3 7h18v12H3z M8 3l4 4 4-4 M10 10.5v5l4-2.5z',
+  inbox: 'M3 13l3-8h12l3 8v6H3z M3 13h5l1 3h6l1-3h5',
   merge: 'M6 3v6a6 6 0 0 0 6 6h6M18 15l-3-3M18 15l-3 3M6 21v-6',
 };
 
