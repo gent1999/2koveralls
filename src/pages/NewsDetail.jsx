@@ -306,8 +306,9 @@ function NewsDetail() {
               </div>
             </div>
             {article.image_url && (
-              <div className="order-1 border-b border-ink-line bg-ink-raised lg:order-2 lg:border-b-0 lg:border-l">
-                <img src={article.image_url} alt={article.title} className="aspect-[16/10] h-full w-full object-cover lg:aspect-auto lg:max-h-[400px] lg:min-h-[280px]" data-testid="article-image" />
+              <div className="order-1 flex items-center justify-center border-b border-ink-line bg-[#141414] lg:order-2 lg:border-b-0 lg:border-l">
+                {/* full artwork, never cropped: natural aspect ratio, capped height, centred on black */}
+                <img src={article.image_url} alt={article.title} className="block h-auto max-h-[80vh] w-auto max-w-full object-contain lg:max-h-[560px]" data-testid="article-image" />
               </div>
             )}
           </div>
