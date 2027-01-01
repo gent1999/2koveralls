@@ -1,3 +1,14 @@
+// Attribute/text-safe output: titles like 'Kaspa Killa … "Heist"' would
+// otherwise break out of the meta content="" attributes.
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // middleware.js rewrites only crawler user agents here — humans never reach
 // this function, so there's no UA check needed. serveIndex() below is now
 // only an error fallback (backend fetch failure), not a UA branch.
@@ -26,7 +37,13 @@ export default async function handler(req, res) {
 
   try {
     const apiUrl = process.env.VITE_API_URL || 'https://server808.vercel.app';
-    const response = await fetch(`${apiUrl}/api/lowkeygrid/articles/${articleId}`);
+    // Same lookup order as the article page (src/pages/NewsDetail.jsx): native
+    // 2K write-ups first, then the Trends / cross-promoted feed. The two
+    // tables have separate id spaces.
+    let response = await fetch(`${apiUrl}/api/koveralls-articles/${articleId}`);
+    if (!response.ok) {
+      response = await fetch(`${apiUrl}/api/lowkeygrid/articles/${articleId}`);
+    }
 
     if (!response.ok) {
       res.status(404).send(`
@@ -50,7 +67,9 @@ export default async function handler(req, res) {
 
     // Strip markdown from content for description
     const stripMarkdown = (text) => {
-      return text
+      return String(text || '')
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
         .replace(/[#*_~`>\[\]]/g, '')
         .replace(/\n+/g, ' ')
         .trim();
@@ -102,10 +121,10 @@ export default async function handler(req, res) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${article.title} | 2K Overalls</title>
-  <meta name="description" content="${description}">
-  ${article.tags && article.tags.length > 0 ? `<meta name="keywords" content="${article.tags.join(', ')}, hip hop, rap, music news">` : ''}
-  <meta name="author" content="${article.author}">
+  <title>${escapeHtml(article.title)} | 2K Overalls</title>
+  <meta name="description" content="${escapeHtml(description)}">
+  ${article.tags && article.tags.length > 0 ? `<meta name="keywords" content="${escapeHtml(article.tags.join(', '))}, hip hop, rap, music news">` : ''}
+  <meta name="author" content="${escapeHtml(article.author)}">
   <link rel="canonical" href="${url}">
 
   <!-- Structured Data for Google Rich Results -->
@@ -116,29 +135,29 @@ export default async function handler(req, res) {
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="article">
   <meta property="og:url" content="${url}">
-  <meta property="og:title" content="${article.title}">
-  <meta property="og:description" content="${description}">
+  <meta property="og:title" content="${escapeHtml(article.title)}">
+  <meta property="og:description" content="${escapeHtml(description)}">
   <meta property="og:image" content="${ogImage || 'https://2koveralls.com/2koveralls-banner-20261222.jpg'}">
   <meta property="og:image:width" content="${ogImage ? 1200 : 1672}">
   <meta property="og:image:height" content="${ogImage ? 630 : 941}">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:site_name" content="2K Overalls">
   <meta property="article:published_time" content="${article.created_at}">
-  <meta property="article:author" content="${article.author}">
-  ${article.tags ? article.tags.map(tag => `<meta property="article:tag" content="${tag}">`).join('\n  ') : ''}
+  <meta property="article:author" content="${escapeHtml(article.author)}">
+  ${article.tags ? article.tags.map(tag => `<meta property="article:tag" content="${escapeHtml(tag)}">`).join('\n  ') : ''}
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="${url}">
-  <meta name="twitter:title" content="${article.title}">
-  <meta name="twitter:description" content="${description}">
+  <meta name="twitter:title" content="${escapeHtml(article.title)}">
+  <meta name="twitter:description" content="${escapeHtml(description)}">
   <meta name="twitter:image" content="${ogImage || 'https://2koveralls.com/2koveralls-banner-20261222.jpg'}">
 </head>
 <body>
-  <h1>${article.title}</h1>
-  <p>By ${article.author} | ${new Date(article.created_at).toLocaleDateString()}</p>
-  <p>${description}</p>
-  ${ogImage ? `<img src="${ogImage}" alt="${article.title}" style="max-width: 100%; height: auto;">` : ''}
+  <h1>${escapeHtml(article.title)}</h1>
+  <p>By ${escapeHtml(article.author)} | ${new Date(article.created_at).toLocaleDateString()}</p>
+  <p>${escapeHtml(description)}</p>
+  ${ogImage ? `<img src="${ogImage}" alt="${escapeHtml(article.title)}" style="max-width: 100%; height: auto;">` : ''}
   <p><a href="/news/${slug}">Read full article</a></p>
 </body>
 </html>`;
